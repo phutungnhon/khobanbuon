@@ -627,6 +627,8 @@
     .soan-p tr { break-inside: avoid; page-break-inside: avoid; }
     .soan-p .sp-mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; }
     .soan-p td.sp-mono { font-size: 14.5px; font-weight: 400; }
+    .soan-p tr.sp-alt td { background: #d1d5db !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .soan-p { padding: 0 1px; }
     .soan-p .sp-num { text-align: right; font-weight: 700; }
     .soan-p .sp-foot { margin-top: 8px; font-size: 12px; font-weight: 700; }
     @media print {
@@ -12520,7 +12522,14 @@
     const range = fromTxt === toTxt ? `ngày ${fromTxt}` : `từ ${fromTxt} đến ${toTxt}`;
     const totalQty = view.reduce((a, r) => a + r.qty, 0);
     const codeCnt = new Set(view.map(r => r.code.toUpperCase())).size;
-    const rowsHtml = view.map(r => `<tr>
+    // Tô màu xen kẽ theo số thùng: mỗi lần sang thùng khác thì đổi màu
+    let spPrevBox = null, spShade = true;
+    const rowShade = view.map(r => {
+      const k = String(r.box || "").trim().toUpperCase();
+      if (k !== spPrevBox) { spShade = !spShade; spPrevBox = k; }
+      return spShade;
+    });
+    const rowsHtml = view.map((r, i) => `<tr${rowShade[i] ? ' class="sp-alt"' : ""}>
       <td class="sp-mono">${escapeHtml(r.code)}</td>
       <td>${escapeHtml(r.name)}</td>
       <td class="sp-num">${fmtNum(r.qty)}</td>
