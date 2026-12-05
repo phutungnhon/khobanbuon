@@ -3901,7 +3901,7 @@
 
     // Nhớ tab đang dùng lần trước: mở lại app sẽ vào đúng tab đó
     try {
-      const lastTab = localStorage.getItem("a1_last_tab");
+      const lastTab = tabFromHash() || localStorage.getItem("a1_last_tab");
       if (lastTab && lastTab !== "home" && document.getElementById("pane-" + lastTab)) switchTab(lastTab);
       else if (lastTab === "home") switchTab("home");
     } catch (_) {}
@@ -3998,11 +3998,29 @@
     if (sbEl) sbEl.classList.toggle("collapsed");
   }
 
+  // ===== Mỗi tính năng một đường link riêng (…/#ton-kho) =====
+  const TAB_SLUGS = {
+    home: "trang-chu", voucher: "xuat-kho", orders: "don-hang", import_voucher: "nhap-kho",
+    soanhang: "soan-hang", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
+    inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop"
+  };
+  function tabFromHash() {
+    const h = location.hash.replace(/^#\/?/, "");
+    return Object.keys(TAB_SLUGS).find(k => TAB_SLUGS[k] === h) || "";
+  }
+  window.addEventListener("hashchange", () => {
+    const t = tabFromHash();
+    if (t && t !== a1ActiveTab) switchTab(t);
+  });
+
   function switchTab(name) {
     if (document.getElementById("pane-" + name)) {
       if (!a1OpenTabs.includes(name)) a1OpenTabs.push(name);
       a1ActiveTab = name;
       try { localStorage.setItem("a1_last_tab", name); } catch (_) {}
+      if (TAB_SLUGS[name] && tabFromHash() !== name) {
+        try { history.pushState(null, "", "#" + TAB_SLUGS[name]); } catch (_) {}
+      }
       renderA1TabStrip();
     }
     document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
