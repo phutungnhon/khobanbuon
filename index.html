@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v288</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v296</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -968,23 +968,200 @@
     }
     .a1-breadcrumb span.cur { color: #003b94; font-weight: 700; }
 
-    /* ==================== TRANG CHỦ KHO SỈ ==================== */
-    .hm-wrap { width: 100%; max-width: none; margin: 0; padding: 2px 0 18px; }
-    .hm-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; padding: 4px 2px 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-    .hm-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .6px; color: var(--muted); text-transform: uppercase; }
-    .hm-title { font-size: 26px; font-weight: 800; color: var(--text); margin: 2px 0 0; letter-spacing: -.3px; }
-    .hm-date { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .hm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .hm-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; min-height: max(460px, calc(100vh - 290px)); }
-    @media (max-width: 1000px) { .hm-cols { grid-template-columns: 1fr; min-height: 0; } }
-    .hm-sec { display: flex; flex-direction: column; min-width: 0; }
-    .hm-sec-title { font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; color: var(--primary); margin: 0 2px 10px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); }
-    .hm-grid { display: flex; flex-direction: column; gap: 12px; flex: 1; }
-    .hm-card { flex: 1; min-height: 96px; display: flex; gap: 14px; align-items: center; background: var(--surface, #fff); border: 1px solid var(--border); border-radius: 10px; padding: 13px 14px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-    .hm-card:hover { border-color: var(--primary); box-shadow: 0 4px 14px rgba(15, 23, 42, .08); }
-    .hm-ico { flex: 0 0 48px; height: 48px; border-radius: 12px; background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 22px; }
-    .hm-name { font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.3; }
-    .hm-desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+    /* ==================== TRANG CHỦ KHO SỈ (THIẾT KẾ GỌN GÀNG - CHUYÊN NGHIỆP) ==================== */
+    .hm-wrap { max-width: 1360px; margin: 0 auto; padding: 4px 0 24px; }
+    .hm-hero {
+      background: linear-gradient(125deg, #0f172a 0%, #1e3a8a 62%, #2563eb 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .hm-hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+    .hm-hero-left { position: relative; z-index: 1; }
+    .hm-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hm-title { font-size: 22px; font-weight: 800; color: #fff; margin: 0; letter-spacing: -0.2px; }
+    .hm-date { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; }
+    .hm-actions { display: flex; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+    .hm-btn-hero-main {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .hm-btn-hero-main:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22); }
+    .hm-btn-hero-sub {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s;
+    }
+    .hm-btn-hero-sub:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Thanh chỉ số nhanh */
+    .hm-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 960px) { .hm-kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .hm-kpi-strip { grid-template-columns: 1fr; } }
+    .hm-kpi {
+      background: var(--surface, #fff);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    .hm-kpi:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
+    .hm-kpi-lbl { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .hm-kpi-val { font-size: 17px; font-weight: 800; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .hm-kpi-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .hm-kpi-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* 3 cột chức năng gọn gàng - đồng chiều cao theo nội dung */
+    .hm-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+    @media (max-width: 1024px) { .hm-cols { grid-template-columns: 1fr; } }
+    .hm-sec {
+      background: var(--surface, #fff);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .hm-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hm-sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+    .hm-sec-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .hm-sec-cnt { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--slate-bg); padding: 2px 8px; border-radius: 999px; }
+
+    .hm-grid { display: flex; flex-direction: column; gap: 8px; }
+    .hm-card {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--surface-subtle, #f8fafc);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hm-card:hover {
+      background: var(--surface, #fff);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+      transform: translateX(2px);
+    }
+    .hm-ico {
+      flex: 0 0 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      transition: transform 0.15s;
+    }
+    .hm-card:hover .hm-ico { transform: scale(1.06); }
+    .hm-ico-blue { background: #dbeafe; color: #1d4ed8; }
+    .hm-ico-green { background: #d1fae5; color: #047857; }
+    .hm-ico-amber { background: #fef3c7; color: #b45309; }
+    .hm-ico-purple { background: #ede9fe; color: #6d28d9; }
+    .hm-ico-slate { background: #e2e8f0; color: #334155; }
+
+    .hm-body { flex: 1; min-width: 0; }
+    .hm-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; display: flex; align-items: center; gap: 6px; }
+    .hm-desc { font-size: 12px; color: var(--muted); line-height: 1.38; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hm-arrow { color: #94a3b8; font-size: 15px; font-weight: 700; flex-shrink: 0; transition: transform 0.15s, color 0.15s; }
+    .hm-card:hover .hm-arrow { color: var(--primary); transform: translateX(3px); }
+
+    body.dark-mode .hm-sec { background: #111827; border-color: #1f2937; }
+    body.dark-mode .hm-sec-head { border-bottom-color: #1f2937; }
+    body.dark-mode .hm-card { background: #1e293b; border-color: transparent; }
+    body.dark-mode .hm-card:hover { background: #0f172a; border-color: #3b82f6; }
+    body.dark-mode .hm-kpi { background: #111827; border-color: #1f2937; }
 
     /* Cố định thanh trên cùng & thanh tiêu đề tab cho đa số các tab khi kéo xuống */
     .a1-topbar {
@@ -1742,6 +1919,65 @@
       .table-wrap table thead th { position: static !important; box-shadow: none; }
     }
   </style>
+
+  <style id="compact-layout-v291">
+    /* Thu gọn topbar (82px), tabstrip (32px), breadcrumb mỏng 1 dòng (30px) -> tiết kiệm ~45px chiều cao & xóa khoảng trống thừa */
+    header.a1-topbar { height: 82px !important; }
+    header.a1-topbar .a1-brand { height: 44px !important; }
+    header.a1-topbar .header-right { height: 44px !important; }
+    header.a1-topbar .a1-mainnav { height: 36px !important; }
+    .a1-mn { height: 27px !important; font-size: 13px !important; padding: 0 12px !important; }
+
+    .a1-shell { padding-top: 82px !important; }
+    .a1-sidebar { top: 82px !important; height: calc(100vh - 82px) !important; }
+
+    .a1-tabstrip {
+      top: 82px !important;
+      height: 32px !important;
+      padding: 3px 12px 0 !important;
+    }
+    .a1-tab {
+      height: 28px !important;
+      font-size: 12px !important;
+      padding: 0 8px 0 10px !important;
+    }
+    .a1-tab.active { height: 29px !important; }
+
+    .a1-breadcrumb-bar {
+      top: 114px !important;
+      min-height: 30px !important;
+      height: 30px !important;
+      padding: 0 14px !important;
+      font-size: 12px !important;
+      flex-wrap: nowrap !important;
+    }
+    .a1-breadcrumb-bar .btn {
+      padding: 2px 8px !important;
+      font-size: 11.5px !important;
+      border-radius: 5px !important;
+      line-height: 1.35 !important;
+    }
+
+    /* Căn sát vùng nội dung chính với mép dưới breadcrumb (82 + 32 + 30 = 144px; a1-shell đã có padding-top 82px => a1-main padding-top = 62px) */
+    .a1-main { padding-top: 62px !important; }
+    .a1-main > .container { margin: 8px 0 12px !important; padding: 0 12px !important; }
+    .a1-main > .container > .tab-pane > .card { padding: 10px 14px !important; margin-bottom: 10px !important; }
+
+    /* Riêng tab Nhập kho breadcrumb static */
+    body:has(#pane-import_voucher.active) .a1-main { padding-top: 32px !important; }
+    body:has(#pane-import_voucher.active) .a1-breadcrumb-bar { height: 30px !important; min-height: 30px !important; }
+
+    /* Cập nhật mốc dính đầu phiếu xuất & chiều cao bảng dữ liệu cho khớp chiều cao mới */
+    #pane-voucher { --vStickyTop: 144px; }
+    #vStickyHead { margin: -10px -14px 0 !important; padding: 10px 14px 8px !important; }
+    .tab-pane:not(#pane-voucher) .table-wrap:not(.q-table-wrap) {
+      max-height: var(--tw-h, calc(100vh - 210px)) !important;
+    }
+
+    @media (max-width: 720px) {
+      .a1-breadcrumb-bar { left: 0 !important; }
+    }
+  </style>
 </head>
 <body>
 <!-- v285: MÀN ĐĂNG NHẬP -->
@@ -1863,10 +2099,9 @@
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-soft btn-sm" onclick="switchTab('home')">🏠 Trang chủ</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="switchTab('voucher')">+ Phiếu xuất mới</button>
-        <button type="button" class="btn btn-success btn-sm" onclick="switchTab('import_voucher')">📥 Nhập từ Yamaha</button>
+      <div id="a1BreadcrumbActions" style="display:flex; gap:6px; align-items:center;">
+        <button type="button" id="bcBtnHome" class="btn btn-soft btn-sm" onclick="switchTab('home')">🏠 Trang chủ</button>
+        <button type="button" id="bcBtnCtx" class="btn btn-outline btn-sm" onclick="switchTab('orders')">🗒 Danh mục đơn</button>
       </div>
     </div>
 
@@ -1908,44 +2143,180 @@
   <!-- ==================== TAB 0: TRANG CHỦ KHO PHỤ TÙNG SỈ NHƠN PORTAL (/HOME) ==================== -->
   <div class="tab-pane" id="pane-home">
     <div class="hm-wrap">
-      <div class="hm-head">
-        <div>
-          <div class="hm-eyebrow">Đại lý Yamaha 3S Nhơn</div>
-          <h1 class="hm-title">Kho Sỉ</h1>
+      <!-- Banner đầu trang gọn gàng -->
+      <div class="hm-hero">
+        <div class="hm-hero-left">
+          <div class="hm-eyebrow">⚡ ĐẠI LÝ YAMAHA 3S NHƠN • KHO SỈ 554 THĐ</div>
+          <h1 class="hm-title">Trung tâm Điều hành Kho Phụ Tùng Sỉ</h1>
           <div class="hm-date" id="hmDate"></div>
         </div>
         <div class="hm-actions">
-          <button class="btn btn-primary" onclick="switchTab('voucher')">📤 Lập phiếu xuất</button>
-          <button class="btn btn-outline" onclick="switchTab('import_voucher')">📥 Nhập kho</button>
+          <button type="button" class="hm-btn-hero-main" onclick="switchTab('voucher')">📤 Lập phiếu xuất</button>
+          <button type="button" class="hm-btn-hero-sub" onclick="switchTab('import_voucher')">📥 Nhập kho Yamaha</button>
+          <button type="button" class="hm-btn-hero-sub" onclick="switchTab('soanhang')">🧺 Soạn hàng</button>
         </div>
       </div>
+
+      <!-- 4 thẻ truy cập nhanh trạng thái -->
+      <div class="hm-kpi-strip">
+        <div class="hm-kpi" onclick="switchTab('orders')">
+          <div>
+            <div class="hm-kpi-lbl">Đơn xuất & Chuyển hàng</div>
+            <div class="hm-kpi-val">Danh mục đơn</div>
+            <div class="hm-kpi-sub">Quản lý đơn đã lưu & giao hàng</div>
+          </div>
+          <div class="hm-kpi-badge hm-ico-blue">🗒</div>
+        </div>
+        <div class="hm-kpi" onclick="switchTab('partners')">
+          <div>
+            <div class="hm-kpi-lbl">Danh bạ & Sổ công nợ</div>
+            <div class="hm-kpi-val" id="hmPartnerCount">104 khách sỉ</div>
+            <div class="hm-kpi-sub">Tra cứu MSKH, CK & xuất Excel</div>
+          </div>
+          <div class="hm-kpi-badge hm-ico-green">👥</div>
+        </div>
+        <div class="hm-kpi" onclick="switchTab('nxt')">
+          <div>
+            <div class="hm-kpi-lbl">Báo cáo Nhập – Xuất – Tồn</div>
+            <div class="hm-kpi-val">NXT Theo kỳ / ngày</div>
+            <div class="hm-kpi-sub">Tính trực tiếp trên Supabase</div>
+          </div>
+          <div class="hm-kpi-badge hm-ico-purple">📊</div>
+        </div>
+        <div class="hm-kpi" onclick="switchTab('inventory')">
+          <div>
+            <div class="hm-kpi-lbl">Tra cứu Tồn kho & Vị trí</div>
+            <div class="hm-kpi-val">Tồn thực tế</div>
+            <div class="hm-kpi-sub">Kiểm tra tồn âm & vị trí kệ</div>
+          </div>
+          <div class="hm-kpi-badge hm-ico-amber">📦</div>
+        </div>
+      </div>
+
+      <!-- 3 cột phân hệ chức năng cân đối, gọn gàng -->
       <div class="hm-cols">
-      <div class="hm-sec">
-        <div class="hm-sec-title">Nghiệp vụ</div>
-        <div class="hm-grid">
-        <div class="hm-card" onclick="switchTab('voucher')"><div class="hm-ico">📤</div><div><div class="hm-name">Lập Phiếu Xuất</div><div class="hm-desc">Xuất bán sỉ, áp chiết khấu theo cửa hàng, in phiếu công nợ và phiếu soạn hàng.</div></div></div>
-        <div class="hm-card" onclick="switchTab('import_voucher')"><div class="hm-ico">📥</div><div><div class="hm-name">Nhập Kho</div><div class="hm-desc">Nạp file Yamaha, đối chiếu Order No. SĐH, gán vị trí kệ cho mã chưa có vị trí.</div></div></div>
-        <div class="hm-card" onclick="switchTab('soanhang')"><div class="hm-ico">🧺</div><div><div class="hm-name">Soạn Hàng</div><div class="hm-desc">Chọn ngày, truy xuất hàng từ phiếu nhập Yamaha theo cửa hàng (Order No. – SĐH), in phiếu soạn A4.</div></div></div>
-        <div class="hm-card" onclick="switchTab('quote')"><div class="hm-ico">📝</div><div><div class="hm-name">Báo giá</div><div class="hm-desc">Lập và in báo giá cho khách, không trừ kho, tự xóa sau 7 ngày; chuyển thành phiếu xuất khi khách chốt.</div></div></div>
-        <div class="hm-card" onclick="switchTab('payment')"><div class="hm-ico">💳</div><div><div class="hm-name">Thanh toán</div><div class="hm-desc">Ghi nhận thu tiền và đối trừ công nợ khách sỉ.</div></div></div>
+        <div class="hm-sec">
+          <div class="hm-sec-head">
+            <h2 class="hm-sec-title"><span class="hm-sec-dot" style="background:#2563eb;"></span> Nghiệp vụ Kho & Bán sỉ</h2>
+            <span class="hm-sec-cnt">6 chức năng</span>
+          </div>
+          <div class="hm-grid">
+            <div class="hm-card" onclick="switchTab('voucher')">
+              <div class="hm-ico hm-ico-blue">📤</div>
+              <div class="hm-body">
+                <div class="hm-name">Lập Phiếu Xuất</div>
+                <div class="hm-desc">Xuất bán sỉ, áp chiết khấu tự động theo MSKH, in công nợ & soạn hàng.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('orders')">
+              <div class="hm-ico hm-ico-blue">🗒</div>
+              <div class="hm-body">
+                <div class="hm-name">Danh mục đơn hàng</div>
+                <div class="hm-desc">Theo dõi đơn đã lưu, xác nhận chuyển hàng và tính công nợ.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('import_voucher')">
+              <div class="hm-ico hm-ico-green">📥</div>
+              <div class="hm-body">
+                <div class="hm-name">Nhập Kho</div>
+                <div class="hm-desc">Nạp file Yamaha, đối chiếu Order No. SĐH và gán vị trí kệ.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('soanhang')">
+              <div class="hm-ico hm-ico-amber">🧺</div>
+              <div class="hm-body">
+                <div class="hm-name">Soạn Hàng</div>
+                <div class="hm-desc">Truy xuất hàng nhập Yamaha theo cửa hàng & thùng, in phiếu A4.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('quote')">
+              <div class="hm-ico hm-ico-purple">📝</div>
+              <div class="hm-body">
+                <div class="hm-name">Báo giá</div>
+                <div class="hm-desc">Lập và in báo giá không trừ kho; chuyển thành phiếu xuất khi chốt.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('payment')">
+              <div class="hm-ico hm-ico-green">💳</div>
+              <div class="hm-body">
+                <div class="hm-name">Thanh toán</div>
+                <div class="hm-desc">Ghi nhận thu tiền mặt, chuyển khoản và đối trừ công nợ khách sỉ.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="hm-sec">
-        <div class="hm-sec-title">Báo cáo</div>
-        <div class="hm-grid">
-        <div class="hm-card" onclick="switchTab('nxt')"><div class="hm-ico">📊</div><div><div class="hm-name">Nhập – Xuất – Tồn</div><div class="hm-desc">Tồn đầu kỳ, nhập, xuất, giá trị tồn; sửa vị trí kệ ngay trên bảng.</div></div></div>
-        <div class="hm-card" onclick="switchTab('daily_summary')"><div class="hm-ico">📋</div><div><div class="hm-name">Tổng hợp phiếu</div><div class="hm-desc">Đối chiếu số phiếu, doanh thu theo nhóm hàng, giảm giá và chi phí.</div></div></div>
-        <div class="hm-card" onclick="switchTab('history')"><div class="hm-ico">🗂</div><div><div class="hm-name">Lịch sử phiếu</div><div class="hm-desc">Lọc phiếu nhập / xuất theo ngày, chỉnh sửa, in lại hoặc hủy hoàn kho.</div></div></div>
+
+        <div class="hm-sec">
+          <div class="hm-sec-head">
+            <h2 class="hm-sec-title"><span class="hm-sec-dot" style="background:#7c3aed;"></span> Báo cáo & Đối chiếu</h2>
+            <span class="hm-sec-cnt">3 chức năng</span>
+          </div>
+          <div class="hm-grid">
+            <div class="hm-card" onclick="switchTab('nxt')">
+              <div class="hm-ico hm-ico-purple">📊</div>
+              <div class="hm-body">
+                <div class="hm-name">Nhập – Xuất – Tồn (NXT)</div>
+                <div class="hm-desc">Báo cáo tồn đầu, nhập, xuất, giá trị tồn theo mã hoặc theo ngày.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('daily_summary')">
+              <div class="hm-ico hm-ico-blue">📋</div>
+              <div class="hm-body">
+                <div class="hm-name">Tổng hợp phiếu</div>
+                <div class="hm-desc">Đối chiếu số phiếu, doanh thu nhóm hàng, giảm giá và chi phí.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('history')">
+              <div class="hm-ico hm-ico-slate">🗂</div>
+              <div class="hm-body">
+                <div class="hm-name">Lịch sử phiếu</div>
+                <div class="hm-desc">Tra cứu phiếu nhập/xuất theo ngày, chỉnh sửa, in lại hoặc hủy hoàn kho.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="hm-sec">
-        <div class="hm-sec-title">Danh mục & khách hàng</div>
-        <div class="hm-grid">
-        <div class="hm-card" onclick="switchTab('inventory')"><div class="hm-ico">📦</div><div><div class="hm-name">Tồn Kho</div><div class="hm-desc">Tra cứu mã phụ tùng, tồn thực tế, vị trí kệ và tồn tối thiểu.</div></div></div>
-        <div class="hm-card" onclick="switchTab('stockcard')"><div class="hm-ico">🧾</div><div><div class="hm-name">Thẻ kho</div><div class="hm-desc">Biến động nhập – xuất theo từng mã phụ tùng.</div></div></div>
-        <div class="hm-card" onclick="switchTab('partners')"><div class="hm-ico">👥</div><div><div class="hm-name">Khách sỉ & Công nợ</div><div class="hm-desc">Danh bạ cửa hàng, mức chiết khấu, phiếu ghi nợ chưa thu.</div></div></div>
+
+        <div class="hm-sec">
+          <div class="hm-sec-head">
+            <h2 class="hm-sec-title"><span class="hm-sec-dot" style="background:#059669;"></span> Danh mục & Khách hàng</h2>
+            <span class="hm-sec-cnt">3 chức năng</span>
+          </div>
+          <div class="hm-grid">
+            <div class="hm-card" onclick="switchTab('inventory')">
+              <div class="hm-ico hm-ico-amber">📦</div>
+              <div class="hm-body">
+                <div class="hm-name">Tồn Kho</div>
+                <div class="hm-desc">Tra cứu mã phụ tùng, tồn thực tế theo ngày, vị trí kệ và giá bán.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('stockcard')">
+              <div class="hm-ico hm-ico-slate">📇</div>
+              <div class="hm-body">
+                <div class="hm-name">Thẻ kho</div>
+                <div class="hm-desc">Xem chi tiết lịch sử biến động nhập – xuất từng mã phụ tùng.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+            <div class="hm-card" onclick="switchTab('partners')">
+              <div class="hm-ico hm-ico-green">👥</div>
+              <div class="hm-body">
+                <div class="hm-name">Khách sỉ & Công nợ</div>
+                <div class="hm-desc">Quản lý danh bạ theo MSKH, mức chiết khấu và xuất sổ công nợ tháng.</div>
+              </div>
+              <span class="hm-arrow">›</span>
+            </div>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   </div>
@@ -1989,7 +2360,7 @@
           </div>
           <div>
             <label>Số Phiếu</label>
-            <input type="text" id="vCode" style="font-weight:700;" />
+            <input type="text" id="vCode" style="font-weight:700;" oninput="onVCodeManualInput(this)" onblur="onVCodeManualBlur(this)" />
           </div>
           <div>
             <label>Thanh toán</label>
@@ -2492,8 +2863,7 @@
     <div class="card">
       <div class="card-title">
         <span>Báo cáo Nhập – Xuất – Tồn (NXT)</span>
-        <button class="btn btn-muted btn-sm" onclick="resetNxtTabToInitial()">↻ Tạo lại</button>
-        <button class="btn btn-success btn-sm" onclick="exportNxtToExcel()">⬇ Xuất Excel (.xlsx)</button>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><span id="nxtLockQuickBadge" style="font-size:12px; color:var(--muted);"></span><button type="button" class="btn btn-soft btn-sm" onclick="switchTab('kiemke')" title="Chuyển sang tab Kiểm kê để chốt kỳ hoặc mở khóa kỳ">🔒 Chốt kỳ…</button><button class="btn btn-muted btn-sm" onclick="resetNxtTabToInitial()">↻ Tạo lại</button><button class="btn btn-success btn-sm" onclick="exportNxtToExcel()">⬇ Xuất Excel (.xlsx)</button></div>
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom: 14px;">
@@ -2554,26 +2924,7 @@
         </div>
       </div>
 
-      <details id="nxtLockPanel" style="margin-bottom:10px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#f8fafc;">
-        <summary style="cursor:pointer; font-weight:700; font-size:13px; color:var(--primary);">🔒 Chốt kỳ &amp; chốt tồn cuối tháng <span id="nxtLockStatus" style="font-weight:500; color:var(--muted); margin-left:6px;">(đang kiểm tra...)</span></summary>
-        <div style="margin-top:8px; font-size:12px; color:var(--muted); line-height:1.5;">Chốt kỳ đến ngày X: lưu tồn kho cuối ngày X làm mốc (báo cáo sau đó chạy nhanh hơn) và <strong>khóa</strong> không cho lập / sửa / hủy phiếu có ngày từ X trở về trước.</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; margin-top:8px;">
-          <div style="width:170px;">
-            <label>Chốt đến ngày</label>
-            <div style="display:flex; align-items:center; gap:4px; position:relative;">
-              <input type="text" id="lockDateDisplay" placeholder="dd/mm/yyyy" maxlength="10" style="font-variant-numeric:tabular-nums; flex:1;"
-                oninput="onDdMmYyyyInput('lockDate', 'lockDateDisplay', this.value, null)"
-                onblur="syncDdMmYyyyFromIso('lockDate', 'lockDateDisplay')" />
-              <button type="button" onclick="openDatePickerFor('lockDate')" title="Mở lịch chọn ngày"
-                style="padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; cursor:pointer; font-size:13px; line-height:1; flex-shrink:0;">📅</button>
-              <input type="date" id="lockDate" onchange="onIsoDatePicked('lockDate', 'lockDateDisplay', this.value, null)"
-                style="position:absolute; right:32px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
-            </div>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="btnPeriodClose" onclick="closePeriod()">🔒 Chốt kỳ + lưu tồn</button>
-          <button type="button" class="btn btn-muted btn-sm" onclick="reopenPeriod()">🔓 Mở khóa (về ngày đã chọn / bỏ trống = mở hết)</button>
-        </div>
-      </details>
+
       <div id="nxtModeBar" style="display:flex; gap:6px; margin-bottom:10px;">
         <button type="button" class="btn btn-primary btn-sm" id="btnNxtModeCode" onclick="setNxtMode('code')">Theo mã phụ tùng</button>
         <button type="button" class="btn btn-soft btn-sm" id="btnNxtModeDaily" onclick="setNxtMode('daily')">Theo ngày</button>
@@ -2610,14 +2961,7 @@
         </table>
       </div>
       </div>
-      <div style="margin-top:10px; padding:8px 10px; border:1px dashed var(--border); border-radius:8px; background:#f8fafc;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <strong style="font-size:12.5px; color:var(--primary);">🔍 Soi phiếu (đối chiếu sổ cái):</strong>
-          <input type="text" id="nxtDiagCode" placeholder="Nhập số phiếu, VD: 051126-01" style="width:230px;" onkeydown="if(event.key==='Enter'){nxtDiagnoseVoucher();}" />
-          <button type="button" class="btn btn-soft btn-sm" id="btnNxtDiag" onclick="nxtDiagnoseVoucher()">Soi</button>
-        </div>
-        <div id="nxtDiagOut" style="margin-top:8px; font-size:12px; overflow-x:auto;"></div>
-      </div>
+
       <div id="nxtReconNote" style="margin-top:8px; font-size:12px; color:var(--muted); line-height:1.5;"></div>
       <div id="nxtLimitNote" style="margin-top:8px; font-size:12px; color:var(--muted);"></div>
     </div>
@@ -3011,8 +3355,8 @@
         </div>
       </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px;">
-        <div style="width:155px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; margin-bottom:8px;">
+        <div style="width:150px;">
           <label>Từ ngày</label>
           <div style="position:relative; display:flex; align-items:center;">
               <input type="text" id="histFromDateDisplay" placeholder="dd/mm/yyyy" maxlength="10"
@@ -3025,7 +3369,7 @@
               <span style="position:absolute; right:8px; pointer-events:none; font-size:13px;">📅</span>
             </div>
         </div>
-        <div style="width:155px;">
+        <div style="width:150px;">
           <label>Đến ngày</label>
           <div style="position:relative; display:flex; align-items:center;">
               <input type="text" id="histToDateDisplay" placeholder="dd/mm/yyyy" maxlength="10"
@@ -3050,20 +3394,30 @@
           <label>Tìm số phiếu / Khách hàng / SĐT</label>
           <input type="text" id="histSearch" placeholder="Gõ số phiếu hoặc tên khách hàng..." oninput="renderVouchersTable()" />
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; row-gap:8px;">
+        <div style="display:flex; gap:6px; align-items:center;">
           <button type="button" class="btn btn-soft btn-sm" onclick="setHistoryToday()">Hôm nay</button>
           <button type="button" class="btn btn-muted btn-sm" onclick="clearHistoryDates()">Tất cả ngày</button>
           <button type="button" class="btn btn-primary" id="btnRunHistory" onclick="loadVouchers()">Truy xuất</button>
-          <span style="display:inline-flex; align-items:center; gap:6px; margin-left:10px; padding-left:10px; border-left:1.5px solid #1b1a17;">
-            <label style="margin:0; white-space:nowrap;">Xuất file theo tháng:</label>
-            <select id="histExportMonthM" style="width:104px;" onchange="syncVnMonthInput('histExportMonth','histExportMonthM','histExportMonthY')"></select>
-            <select id="histExportMonthY" style="width:82px;" onchange="syncVnMonthInput('histExportMonth','histExportMonthM','histExportMonthY')"></select>
-            <input type="hidden" id="histExportMonth" />
-            <button type="button" class="btn btn-success btn-sm" onclick="exportMonthlyWorkbook('IMPORT')" title="Tạo file NHAP_yyyy_mm.xlsx: 31 sheet ngày + sheet TH">⬇ File NHẬP tháng</button>
-            <button type="button" class="btn btn-success btn-sm" onclick="exportMonthlyWorkbook('EXPORT')" title="Tạo file XUAT_yyyy_mm.xlsx: 31 sheet ngày + sheet T.Hop">⬇ File XUẤT tháng</button>
-          </span>
         </div>
       </div>
+
+      <!-- Thanh tiện ích gọn: Xuất sổ tháng & Soi phiếu đối chiếu sổ cái -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:7px 10px; margin-bottom:10px; background:var(--surface-subtle, #f8fafc); border:1px solid var(--border); border-radius:8px;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:700; color:var(--primary);">📅 Xuất sổ tháng:</span>
+          <select id="histExportMonthM" style="width:104px; padding:4px 8px; font-size:12.5px;" onchange="syncVnMonthInput('histExportMonth','histExportMonthM','histExportMonthY')"></select>
+          <select id="histExportMonthY" style="width:82px; padding:4px 8px; font-size:12.5px;" onchange="syncVnMonthInput('histExportMonth','histExportMonthM','histExportMonthY')"></select>
+          <input type="hidden" id="histExportMonth" />
+          <button type="button" class="btn btn-success btn-sm" onclick="exportMonthlyWorkbook('IMPORT')" title="Tạo file NHAP_yyyy_mm.xlsx: 31 sheet ngày + sheet TH">⬇ File NHẬP tháng</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="exportMonthlyWorkbook('EXPORT')" title="Tạo file XUAT_yyyy_mm.xlsx: 31 sheet ngày + sheet T.Hop">⬇ File XUẤT tháng</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:700; color:var(--text);">🔍 Soi phiếu (sổ cái):</span>
+          <input type="text" id="nxtDiagCode" placeholder="Số phiếu, VD: 051126-01" style="width:185px; padding:4px 8px; font-size:12.5px;" onkeydown="if(event.key==='Enter'){nxtDiagnoseVoucher();}" />
+          <button type="button" class="btn btn-soft btn-sm" id="btnNxtDiag" onclick="nxtDiagnoseVoucher()">Soi</button>
+        </div>
+      </div>
+      <div id="nxtDiagOut" style="margin-bottom:8px; font-size:12px; overflow-x:auto;"></div>
 
       <div class="table-wrap">
         <table style="min-width: 900px;">
@@ -3232,6 +3586,28 @@
       <div class="card-title"><span>📋 KIỂM KÊ — ĐỔ LẠI DỮ LIỆU TỒN KHO &amp; GIÁ</span></div>
       <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">Các thao tác dưới đây ghi đè dữ liệu hàng loạt. Làm lần lượt từ trên xuống. Chỉ người được cấp quyền Kiểm kê mới thấy tab này.</div>
       <div style="display:flex; flex-direction:column; gap:12px;">
+        <div id="nxtLockPanel" style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:12px; padding:14px 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <div style="font-weight:800; color:#0f172a;">🔒 Chốt kỳ &amp; khóa sổ cuối tháng <span id="nxtLockStatus" style="font-weight:600; color:var(--primary); margin-left:6px;">(đang kiểm tra...)</span></div>
+          </div>
+          <div style="font-size:12.5px; color:var(--muted); line-height:1.5; margin-bottom:10px;">Chốt kỳ đến ngày X: lưu tồn kho cuối ngày X làm mốc (báo cáo NXT chạy nhanh hơn) và <strong>khóa</strong> không cho lập / sửa / hủy phiếu có ngày từ X trở về trước.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+            <div style="width:170px;">
+              <label>Chốt đến ngày</label>
+              <div style="display:flex; align-items:center; gap:4px; position:relative;">
+                <input type="text" id="lockDateDisplay" placeholder="dd/mm/yyyy" maxlength="10" style="font-variant-numeric:tabular-nums; flex:1;"
+                  oninput="onDdMmYyyyInput('lockDate', 'lockDateDisplay', this.value, null)"
+                  onblur="syncDdMmYyyyFromIso('lockDate', 'lockDateDisplay')" />
+                <button type="button" onclick="openDatePickerFor('lockDate')" title="Mở lịch chọn ngày"
+                  style="padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; cursor:pointer; font-size:13px; line-height:1; flex-shrink:0;">📅</button>
+                <input type="date" id="lockDate" onchange="onIsoDatePicked('lockDate', 'lockDateDisplay', this.value, null)"
+                  style="position:absolute; right:32px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnPeriodClose" onclick="closePeriod()">🔒 Chốt kỳ + lưu tồn</button>
+            <button type="button" class="btn btn-muted btn-sm" onclick="reopenPeriod()">🔓 Mở khóa (về ngày đã chọn / bỏ trống = mở hết)</button>
+          </div>
+        </div>
         <div style="border:1px solid #bfdbfe; background:#eff6ff; border-radius:12px; padding:14px 16px; display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
           <div style="min-width:240px; flex:1;">
             <div style="font-weight:800; color:#1e3a8a;">① Cập nhật lại tồn kho từ Excel</div>
@@ -3927,7 +4303,7 @@
         p_target_bytes: targetBytes
       });
       if (error) {
-        return showToast("Lỗi hiệu chỉnh Egress chung: " + error.message, true);
+        return showToast(vnErr(error, "Lỗi hiệu chỉnh Egress chung"), true);
       }
       if (data && typeof data === "object") {
         _sharedEgressState = {
@@ -4347,6 +4723,39 @@
     }
     const bcEl = document.getElementById("a1BreadcrumbCur");
     if (bcEl) bcEl.textContent = mapBreadcrumb[name] || name;
+    try {
+      const bcHome = document.getElementById("bcBtnHome");
+      const bcCtx = document.getElementById("bcBtnCtx");
+      if (bcHome) bcHome.style.display = (name === "home") ? "none" : "";
+      if (bcCtx) {
+        const ctxMap = {
+          home: { label: "📤 Lập phiếu xuất", tab: "voucher", cls: "btn btn-primary btn-sm" },
+          voucher: { label: "🗒 Danh mục đơn", tab: "orders", cls: "btn btn-outline btn-sm" },
+          orders: { label: "+ Phiếu xuất mới", tab: "voucher", cls: "btn btn-primary btn-sm" },
+          import_voucher: { label: "🧺 Soạn hàng", tab: "soanhang", cls: "btn btn-outline btn-sm" },
+          soanhang: { label: "📥 Nhập kho Yamaha", tab: "import_voucher", cls: "btn btn-success btn-sm" },
+          quote: { label: "📤 Lập phiếu xuất", tab: "voucher", cls: "btn btn-outline btn-sm" },
+          payment: { label: "👥 Khách sỉ & Công nợ", tab: "partners", cls: "btn btn-outline btn-sm" },
+          partners: { label: "💳 Thanh toán", tab: "payment", cls: "btn btn-outline btn-sm" },
+          inventory: { label: "📇 Thẻ kho", tab: "stockcard", cls: "btn btn-outline btn-sm" },
+          stockcard: { label: "📦 Tồn kho", tab: "inventory", cls: "btn btn-outline btn-sm" },
+          nxt: { label: "🔒 Chốt kỳ…", tab: "kiemke", cls: "btn btn-outline btn-sm" },
+          history: { label: "📋 Tổng hợp phiếu", tab: "daily_summary", cls: "btn btn-outline btn-sm" },
+          daily_summary: { label: "🗂 Lịch sử phiếu", tab: "history", cls: "btn btn-outline btn-sm" },
+          kiemke: { label: "📊 Báo cáo NXT", tab: "nxt", cls: "btn btn-outline btn-sm" },
+          phanquyen: { label: "🏠 Trang chủ", tab: "home", cls: "btn btn-outline btn-sm" }
+        };
+        const cfg = ctxMap[name];
+        if (cfg && name !== "phanquyen") {
+          bcCtx.style.display = "";
+          bcCtx.textContent = cfg.label;
+          bcCtx.className = cfg.cls;
+          bcCtx.onclick = () => switchTab(cfg.tab);
+        } else {
+          bcCtx.style.display = "none";
+        }
+      }
+    } catch (_) {}
     try { a1SyncGroupFromTab(name); } catch (_) {}
 
     if (name === "voucher") prewarmVoucherStock();
@@ -4649,7 +5058,7 @@
   async function pqLoad(selectId) {
     if (!can("phanquyen")) return;
     const { data, error } = await sb.from("nhan_vien").select("*").order("created_at", { ascending: true });
-    if (error) return showToast("Lỗi tải nhân viên: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi tải nhân viên"), true);
     pqUsers = data || [];
     const keep = selectId || pqDraft?.user_id;
     pqDraft = null;
@@ -4742,7 +5151,7 @@
     const d = pqDraft;
     if (!d) return;
     const { error } = await sb.from("nhan_vien").update({ full_name: (d.full_name || "").trim(), role: d.role, perms: d.perms, specials: d.specials }).eq("user_id", d.user_id);
-    if (error) return showToast("Lỗi lưu quyền: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi lưu quyền"), true);
     showToast("✔ Đã lưu quyền cho " + (d.full_name || d.username) + ". Nhân viên mở lại app để áp dụng.", false);
     pqLoad(d.user_id);
   }
@@ -4759,7 +5168,7 @@
     const pass = (document.getElementById("pqResetPass")?.value || "").trim();
     if (pass.length < 4) return showToast("Mật khẩu mới tối thiểu 4 ký tự.", true);
     const { error } = await sb.rpc("admin_set_password", { p_user: pqDraft.user_id, p_password: pass });
-    if (error) return showToast("Lỗi đặt mật khẩu: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi đặt mật khẩu"), true);
     showToast("✔ Đã đặt mật khẩu mới cho " + pqDraft.username, false);
     document.getElementById("pqResetPass").value = "";
   }
@@ -4769,7 +5178,7 @@
     const ok = await uiConfirm(`Xóa hẳn nhân viên "${d.full_name || d.username}"?\nNếu chỉ tạm nghỉ, nên bỏ tích "Cho phép đăng nhập" thay vì xóa.`, "Xóa nhân viên");
     if (!ok) return;
     const { error } = await sb.rpc("admin_delete_user", { p_user: d.user_id });
-    if (error) return showToast("Lỗi xóa: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi xóa"), true);
     showToast("Đã xóa nhân viên.", false);
     pqDraft = null;
     pqLoad();
@@ -4784,7 +5193,7 @@
     if (pass.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự.", true);
     const pr = pqPreset(role);
     const { data, error } = await sb.rpc("admin_create_user", { p_username: user, p_full_name: name, p_password: pass, p_role: role, p_perms: pr.perms, p_specials: pr.specials });
-    if (error) return showToast("Lỗi thêm nhân viên: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi thêm nhân viên"), true);
     ["pqNewUser", "pqNewName", "pqNewPass"].forEach(id => document.getElementById(id).value = "");
     showToast(`✔ Đã thêm "${user}". Đăng nhập bằng tên này và mật khẩu vừa đặt.`, false);
     pqLoad(data);
@@ -4797,8 +5206,8 @@
       authStart();
     } catch (err) {
       document.getElementById("connBadge").textContent = "○ Lỗi kết nối";
-      showToast("Lỗi kết nối Supabase: " + err.message, true);
-      authShow("Lỗi kết nối Supabase: " + err.message);
+      showToast(vnErr(err, "Lỗi kết nối Supabase"), true);
+      authShow(vnErr(err, "Lỗi kết nối Supabase"));
     }
   }
 
@@ -4821,66 +5230,24 @@
         if (el && cachedTxt) el.textContent = cachedTxt;
       }
     } catch (err) {
-      showToast("Lỗi tải dữ liệu: " + err.message, true);
+      showToast(vnErr(err, "Lỗi tải dữ liệu"), true);
     }
   }
 
 
-  async function generateVoucherCode() {
+  async function generateVoucherCode(opts = {}) {
     const codeInput = document.getElementById("vCode");
     if (!codeInput) return;
+    if (codeInput.dataset.manual === "1" && !opts.force) return;
 
     const vType = document.getElementById("vType")?.value || "EXPORT_WHOLESALE";
-
-    // 1. Nếu là Nhập hàng trả lại (NHTL) -> sinh mã riêng NHTL-ddmmyy-01 tránh trùng khóa chính
-    if (vType === "RETURN_CUSTOMER") {
-      const vDateStr = document.getElementById("vDate")?.value || toInputDate(new Date());
-      const [yyyy, mm, dd] = vDateStr.split("-");
-      const prefix = `NHTL-${dd}${mm}${yyyy.slice(-2)}-`;
-      let nextSeq = 1;
-
-      if (sb) {
-        try {
-          const { data, error } = await sb
-            .from("stock_vouchers")
-            .select("voucher_code")
-            .like("voucher_code", `${prefix}%`)
-            .order("voucher_code", { ascending: false })
-            .limit(1);
-
-          if (!error && Array.isArray(data) && data.length > 0) {
-            const m = String(data[0].voucher_code || "").trim().match(/(\d+)$/);
-            if (m) nextSeq = parseInt(m[1], 10) + 1;
-          }
-        } catch (_) {}
-      }
-
-      codeInput.value = `${prefix}${String(nextSeq).padStart(2, "0")}`;
-      return;
-    }
-
-    // 2. Phiếu xuất: XDDMMYY01, XDDMMYY02, ... (theo ngày lập phiếu)
-    const _xDateStr = document.getElementById("vDate")?.value || toInputDate(new Date());
-    const [_xy, _xm, _xd] = _xDateStr.split("-");
-    const xPrefix = `X${_xd}${_xm}${String(_xy).slice(-2)}`;
-    let maxSeq = 0;
-    if (sb) {
-      try {
-        const { data, error } = await sb
-          .from("stock_vouchers")
-          .select("voucher_code")
-          .like("voucher_code", `${xPrefix}%`)
-          .limit(5000);
-        if (!error && Array.isArray(data)) {
-          const re = new RegExp(`^${xPrefix}(\\d+)$`);
-          for (const row of data) {
-            const m = String(row.voucher_code || "").trim().toUpperCase().match(re);
-            if (m) { const q = parseInt(m[1], 10); if (!isNaN(q) && q > maxSeq) maxSeq = q; }
-          }
-        }
-      } catch (_) {}
-    }
-    codeInput.value = `${xPrefix}${String(maxSeq + 1).padStart(2, "0")}`;
+    const vDateStr = document.getElementById("vDate")?.value || toInputDate(new Date());
+    const myToken = ++_vCodeGenToken;
+    const nextCode = await computeNextExportVoucherCode(vType, vDateStr, 0);
+    if (myToken !== _vCodeGenToken) return;
+    if (codeInput.dataset.manual === "1" && !opts.force) return;
+    codeInput.value = nextCode;
+    codeInput.dataset.manual = "";
   }
 
   function getSelectedVoucherIso() {
@@ -5025,7 +5392,7 @@
     if (btn) btn.disabled = false;
 
     if (error) {
-      if (!silent) showToast("Lỗi lưu chiết khấu khách hàng: " + error.message, true);
+      if (!silent) showToast(vnErr(error, "Lỗi lưu chiết khấu khách hàng"), true);
       return;
     }
 
@@ -5164,7 +5531,7 @@
       .limit(100); // v259: lấy rộng rồi mới xếp theo tồn, để mã còn hàng không bị cắt mất
 
     if (error) {
-      showToast("Lỗi tra cứu phụ tùng: " + error.message, true);
+      showToast(vnErr(error, "Lỗi tra cứu phụ tùng"), true);
       return [];
     }
     const list = (data || []).map(normalizePart);
@@ -6487,7 +6854,7 @@
           originalEditingVoucherObj = null; updateTransferBtn();
           showToast(`✔ Đã xóa phụ tùng & cộng trả tồn kho ${itemsToRestore.length} mã của phiếu ${wasEditingCode}!`, false);
         } catch (err) {
-          showToast("Lỗi cộng lại tồn kho: " + err.message, true);
+          showToast(vnErr(err, "Lỗi cộng lại tồn kho"), true);
         } finally {
           showUpdatingOverlay(false);
         }
@@ -6525,7 +6892,8 @@
     const vTypeEl = document.getElementById("vType");
     if (vTypeEl) vTypeEl.value = "EXPORT_WHOLESALE";
     updateVoucherTypeHighlight();
-    generateVoucherCode();
+    { const _vc = document.getElementById("vCode"); if (_vc) _vc.dataset.manual = ""; }
+    generateVoucherCode({ force: true });
     renderCart();
   }
 
@@ -6558,8 +6926,15 @@
     const validCart = cart.filter(x => !x.is_draft && x.part_code);
     if (validCart.length === 0) return showToast("Phiếu chưa có phụ tùng nào!", true);
 
-    const voucherCode = document.getElementById("vCode").value.trim();
+    const vCodeEl = document.getElementById("vCode");
+    const rawVoucherInput = cleanCode(vCodeEl ? vCodeEl.value : "");
+    let voucherCode = rawVoucherInput;
     const txType = document.getElementById("vType").value;
+    const _isAutoExpCode = !editingOldVoucherCode && (
+      (vCodeEl && vCodeEl.dataset.manual !== "1") ||
+      /^X\d{6}\d{2,}$/i.test(rawVoucherInput) ||
+      /^NHTL-\d{6}-\d+$/i.test(rawVoucherInput)
+    );
     const paymentStatus = document.getElementById("vPaymentStatus").value;
     const rawPartnerMskh = (document.getElementById("vPartnerMskh")?.value || "").trim().toUpperCase();
     const _matchedPForSave = (rawPartnerMskh ? findPartnerByMskh(rawPartnerMskh) : null)
@@ -6667,7 +7042,29 @@
     const matchedPartner = findPartnerByInputName(document.getElementById("vPartnerSelect")?.value) || findPartnerByInputName(partnerName);
     const shouldUpdatePartnerCk = matchedPartner && Number(matchedPartner.default_discount_pct || 0) !== curCk;
 
+    // v296: Kiểm tra trùng số phiếu trước khi hủy phiếu cũ / lưu phiếu mới
+    // - Số phiếu giấy quay vòng (>= 75 ngày, khoảng 3-6 tháng): tự gắn mã kỳ ngầm ~yymm, in ra vẫn giữ nguyên số phiếu giấy
+    // - Số phiếu gõ tay trùng gần ngày (< 75 ngày): hiện hộp cảnh báo chống 2 máy nhập đúp 1 tờ phiếu
+    // - Số phiếu tự động Xddmmyy.. khi nhiều máy mở cùng lúc: tự nhảy sang số kế tiếp
+    const _codeRes = await resolveVoucherCodeForSave({
+      rawCode: rawVoucherInput,
+      txDateIso,
+      isAutoCode: _isAutoExpCode,
+      vType: txType,
+      editingCode: editingOldVoucherCode
+    });
+    if (!_codeRes.ok) {
+      btn1.disabled = false;
+      btn1.textContent = origBtnText;
+      showUpdatingOverlay(false);
+      return;
+    }
+    voucherCode = _codeRes.dbCode;
+    let _codeNoteExtra = _codeRes.bumped ? ` (tự chuyển sang số ${cleanCode(voucherCode)} do máy khác vừa dùng ${rawVoucherInput})` : "";
+
     if (editingOldVoucherCode) {
+      const _wasSameBaseEdit = cleanCode(editingOldVoucherCode).toUpperCase() === rawVoucherInput.toUpperCase();
+      const _prevEditDbCode = editingOldVoucherCode;
       const { error: cancelErr } = await cancelVoucherTx({
         p_voucher_code: editingOldVoucherCode,
         p_reason: "Cập nhật sửa phiếu",
@@ -6677,9 +7074,10 @@
         btn1.disabled = false;
         btn1.textContent = origBtnText;
         showUpdatingOverlay(false);
-        return showToast("Lỗi hoàn kho phiếu cũ khi sửa: " + cancelErr.message, true);
+        return showToast(vnErr(cancelErr, "Lỗi hoàn kho phiếu cũ khi sửa"), true);
       }
       await archiveAndDeleteVoucher(editingOldVoucherCode, _editReason ? ("EDIT: " + _editReason) : "EDIT");
+      if (_wasSameBaseEdit) voucherCode = _prevEditDbCode; // giữ đúng mã khóa DB của phiếu đang sửa
       editingOldVoucherCode = null;
       originalEditingVoucherObj = null; updateTransferBtn();
     }
@@ -6716,6 +7114,21 @@
       p_tx_date: txDateIso
     });
     let { data, error } = await _callRecordRpc();
+
+    // v296: Nếu 2 máy bấm Lưu đúng cùng 1 tích tắc dẫn tới trùng khóa -> tự động cấp mã kế tiếp / gắn hậu tố và lưu lại ngay
+    for (let _try = 0; _try < 4 && error && /duplicate key|stock_vouchers_pkey|already exists/i.test(String(error.message || "")); _try++) {
+      if (_isAutoExpCode) {
+        const dIso = vnDayOf(txDateIso) || toInputDate(new Date());
+        const mSeq = cleanCode(voucherCode).match(/(\d+)$/);
+        voucherCode = await computeNextExportVoucherCode(txType, dIso, mSeq ? parseInt(mSeq[1], 10) : 0);
+        _codeNoteExtra = ` (tự chuyển sang số ${cleanCode(voucherCode)})`;
+      } else {
+        const [ty, tm] = (vnDayOf(txDateIso) || toInputDate(new Date())).split("-");
+        const pTag = `${String(ty).slice(-2)}${tm}`;
+        voucherCode = `${rawVoucherInput}~${pTag}#${_try + 2}`;
+      }
+      ({ data, error } = await _callRecordRpc());
+    }
 
     // Hàm SQL kiểm tra tồn bằng inventory.qty_on_hand (có thể bị ép về 0 sai).
     // Nếu tồn thật (tính theo sổ cái) đủ thì đồng bộ lại cột này rồi lưu lại 1 lần.
@@ -6859,7 +7272,7 @@
     btn1.textContent = origBtnText;
     showUpdatingOverlay(false);
 
-    if (error) return showToast("Lỗi lưu phiếu: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi lưu phiếu"), true);
 
     const savedVoucherObj = {
       voucher_code: voucherCode,
@@ -6888,11 +7301,12 @@
       try { refreshHistoryIfQueried(); } catch (_) {}
       try { loadDebtVouchers(); } catch (_) {}
     }
-    showToast(_transferNow
-      ? `✔ Đã lưu & chuyển hàng đơn ${voucherCode} (${itemsPayload.length} mã) — đã tính công nợ!`
+    const _dispSavedCode = cleanCode(voucherCode);
+    showToast((_transferNow
+      ? `✔ Đã lưu & chuyển hàng đơn ${_dispSavedCode} (${itemsPayload.length} mã) — đã tính công nợ!`
       : _makeSaved
-      ? `Đã lưu đơn hàng ${voucherCode} (${itemsPayload.length} mã) — đã trừ tồn, chưa tính công nợ. Vào Danh mục đơn hàng bấm Chuyển hàng!`
-      : `Đã cập nhật đơn ${voucherCode} (${itemsPayload.length} mã) — tồn kho, công nợ và báo cáo đã tính theo đơn mới!`, false);
+      ? `Đã lưu đơn hàng ${_dispSavedCode} (${itemsPayload.length} mã) — đã trừ tồn, chưa tính công nợ. Vào Danh mục đơn hàng bấm Chuyển hàng!`
+      : `Đã cập nhật đơn ${_dispSavedCode} (${itemsPayload.length} mã) — tồn kho, công nợ và báo cáo đã tính theo đơn mới!`) + _codeNoteExtra, false);
     try { window._ordersQueried = false; } catch (_) {}
     // v272: phiếu lập từ báo giá -> đánh dấu báo giá "Đã chuyển PX"
     try {
@@ -6961,9 +7375,9 @@
   function quoteErrText(error) {
     const m = String(error?.message || error || "");
     if (String(error?.code) === "42P01" || /relation .*quotes.* does not exist|Could not find the table/i.test(m)) {
-      return "Chưa tạo bảng quotes trên Supabase. Chạy file quotes.sql trong SQL Editor rồi thử lại.";
+      return "Lỗi báo giá: Chưa tạo bảng báo giá (quotes) trên Supabase.";
     }
-    return "Lỗi báo giá: " + m;
+    return vnErr(error, "Lỗi báo giá");
   }
 
   function quoteInit() {
@@ -7099,7 +7513,7 @@
     if (!safe) return [];
     const { data, error } = await sb.from("parts_master").select("part_code, part_name, retail_price")
       .or(`part_code.ilike.%${safe}%,part_name.ilike.%${safe}%`).limit(40);
-    if (error) { showToast("Lỗi tra cứu phụ tùng: " + error.message, true); return []; }
+    if (error) { showToast(vnErr(error, "Lỗi tra cứu phụ tùng"), true); return []; }
     const rank = p => {
       const c = String(p.part_code || "").toUpperCase();
       return c === up ? 0 : c.startsWith(up) ? 1 : c.includes(up) ? 2 : 3;
@@ -7140,7 +7554,7 @@
     let found = null;
     if (sb) {
       const { data, error } = await sb.from("parts_master").select("part_code, part_name, retail_price").eq("part_code", code).limit(1);
-      if (error) return showToast("Lỗi tra cứu phụ tùng: " + error.message, true);
+      if (error) return showToast(vnErr(error, "Lỗi tra cứu phụ tùng"), true);
       found = (data || [])[0] || null;
     }
     if (qState !== st || !st.drafts.includes(d)) return;
@@ -7282,7 +7696,7 @@
     const found = new Map();
     for (let n = 0; n < codes.length; n += 100) {
       const { data, error } = await sb.from("parts_master").select("part_code, part_name, retail_price").in("part_code", codes.slice(n, n + 100));
-      if (error) return showToast("Lỗi tra cứu phụ tùng: " + error.message, true);
+      if (error) return showToast(vnErr(error, "Lỗi tra cứu phụ tùng"), true);
       (data || []).forEach(p => found.set(String(p.part_code).toUpperCase(), p));
     }
     if (qState !== st) return;
@@ -8693,9 +9107,11 @@
   }
   function renderPeriodLockStatus(extra) {
     const el = document.getElementById("nxtLockStatus");
-    if (!el) return;
+    const qBadge = document.getElementById("nxtLockQuickBadge");
     const lk = window._periodLockedUntil;
-    el.textContent = extra || (lk ? `(đang khóa đến ${lk.split("-").reverse().join("/")})` : "(chưa chốt kỳ nào)");
+    const txt = extra || (lk ? `(đang khóa đến ${lk.split("-").reverse().join("/")})` : "(chưa chốt kỳ nào)");
+    if (el) el.textContent = txt;
+    if (qBadge) qBadge.textContent = lk ? `🔒 Khóa đến ${lk.split("-").reverse().join("/")}` : "";
   }
   async function loadPeriodLock() {
     if (!sb) return;
@@ -8784,7 +9200,7 @@
       renderPeriodLockStatus();
       showToast(`✔ Đã chốt kỳ đến ${dateIso.split("-").reverse().join("/")} – ${fmtNum(rows.length)} mã có tồn được lưu.`, false);
     } catch (e) {
-      showToast("Chốt kỳ lỗi: " + e.message, true);
+      showToast(vnErr(e, "Lỗi chốt kỳ"), true);
     } finally {
       showUpdatingOverlay(false);
       if (btn) btn.disabled = false;
@@ -8809,7 +9225,7 @@
       window._periodLockedUntil = dateIso || "";
       renderPeriodLockStatus();
       showToast("Đã mở khóa kỳ.", false);
-    } catch (e) { showToast("Mở khóa lỗi: " + e.message, true); }
+    } catch (e) { showToast(vnErr(e, "Lỗi mở khóa kỳ"), true); }
   }
 
   async function startEditNxtBin(tdEl, partCode, rIdx) {
@@ -8839,7 +9255,7 @@
             { onConflict: "part_code" }
           );
           if (error) {
-            showToast("Lỗi lưu vị trí kệ: " + error.message, true);
+            showToast(vnErr(error, "Lỗi lưu vị trí kệ"), true);
           } else {
             showToast(`Đã cập nhật vị trí ${partCode}: ${nextVal || "—"}`, false);
           }
@@ -9076,6 +9492,7 @@
     populatePartnerDropdown();
     populatePartnerProvinceFilter();
     renderPartnersTable();
+    const _hmPCnt = document.getElementById('hmPartnerCount'); if (_hmPCnt && Array.isArray(partnersList)) _hmPCnt.textContent = partnersList.length + ' khách sỉ';
   }
 
   function populatePartnerDropdown() {
@@ -9334,7 +9751,7 @@
         if (partnersList.length === 0) await loadPartners();
         await ensurePartnerMonthVouchersLoaded(true);
       } catch (err) {
-        showToast("Lỗi tải phát sinh trong kỳ: " + err.message, true);
+        showToast(vnErr(err, "Lỗi tải phát sinh trong kỳ"), true);
       } finally {
         showUpdatingOverlay(false);
       }
@@ -9352,7 +9769,7 @@
       try {
         await ensurePartnerMonthVouchersLoaded(true);
       } catch (err) {
-        showToast("Lỗi tải phát sinh tháng: " + err.message, true);
+        showToast(vnErr(err, "Lỗi tải phát sinh tháng"), true);
       } finally {
         showUpdatingOverlay(false);
       }
@@ -9457,7 +9874,7 @@
       wsSum.getCell(r, 3).value = { formula: `'${sn}'!$H$6` };
       wsSum.getCell(r, 4).value = { formula: `'${sn}'!$H$7` };
       wsSum.getCell(r, 5).value = { formula: `'${sn}'!$H$8` };
-      wsSum.getCell(r, 6).value = `${entry.v.voucher_code || ""}${isRet ? " (NHTL)" : (isInt ? " (Nội bộ)" : "")}`;
+      wsSum.getCell(r, 6).value = `${cleanCode(entry.v.voucher_code)}${isRet ? " (NHTL)" : (isInt ? " (Nội bộ)" : "")}`;
 
       mxStyle(wsSum.getCell(r, 1), { font: FONT, size: 12, bold: true, border: true, align: "center" });
       mxStyle(wsSum.getCell(r, 2), { font: FONT, size: 12, border: true, align: "center", nf: "dd/mm/yyyy" });
@@ -9529,7 +9946,7 @@
       ws.getCell("E1").value = {
         richText: [
           { text: "Số phiếu: ", font: { name: FONT, size: 11, bold: true } },
-          { text: String(v.voucher_code || ""), font: { name: FONT, size: 11 } }
+          { text: cleanCode(v.voucher_code), font: { name: FONT, size: 11 } }
         ]
       };
       ws.getCell("E1").alignment = { horizontal: "right", vertical: "middle" };
@@ -10017,7 +10434,7 @@
 
     if (res.error) {
       btn.disabled = false;
-      return showToast("Lỗi lưu khách hàng: " + res.error.message, true);
+      return showToast(vnErr(res.error, "Lỗi lưu khách hàng"), true);
     }
 
     let syncSummary = "";
@@ -10062,7 +10479,7 @@
   async function deletePartner(id, name) {
     if (!await uiConfirm(`Xóa đối tác "${name}" khỏi danh bạ?`)) return;
     const { error } = await sb.from("partners").delete().eq("id", id);
-    if (error) return showToast("Lỗi xóa: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi xóa"), true);
     showToast("Đã xóa đối tác!", false);
     loadPartners(true);
   }
@@ -10144,7 +10561,7 @@
     tbody.innerHTML = filtered.map(v => `
       <tr>
         <td style="white-space:nowrap;">${fmtDate(v.created_at).split(" ")[0]}</td>
-        <td class="code">${v.voucher_code}</td>
+        <td class="code">${escapeHtml(cleanCode(v.voucher_code))}</td>
         <td>
           <div style="font-weight:600;">${escapeHtml(v.partner_name || "Khách lẻ")}</div>
           ${v.partner_phone ? `<div class="sub-info">${escapeHtml(v.partner_phone)}</div>` : ""}
@@ -10177,7 +10594,7 @@
         <tr>
           <td class="ctr">${idx + 1}</td>
           <td class="ctr">${fmtDate(v.created_at).split(" ")[0]}</td>
-          <td style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(v.voucher_code)}</td>
+          <td style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(cleanCode(v.voucher_code))}</td>
           ${!custFilter ? `<td>${(() => { const rp = resolvePartnerDisplayInfo(v); return (rp.mskh ? `<span class="code" style="font-size:11.5px; margin-right:5px;">[${escapeHtml(rp.mskh)}]</span>` : "") + escapeHtml(rp.name || "Khách lẻ"); })()}</td>` : ""}
           <td>${escapeHtml(v.note || (itemCount + " mã phụ tùng"))}</td>
           <td class="num" style="font-weight:bold;">${fmtNum(computeVoucherNetRounded(v))}</td>
@@ -10267,7 +10684,7 @@
       .update({ payment_status: newStatus })
       .eq("voucher_code", voucherCode);
 
-    if (error) return showToast("Lỗi cập nhật thanh toán: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi cập nhật thanh toán"), true);
     showToast(`Phiếu ${voucherCode} đã chuyển sang ${label}!`, false);
     loadDebtVouchers();
   }
@@ -10567,7 +10984,7 @@
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="p-voucher-meta">
-            <div><strong>Số phiếu:</strong> ${escapeHtml(v.voucher_code)}</div>
+            <div><strong>Số phiếu:</strong> ${escapeHtml(cleanCode(v.voucher_code))}</div>
             <div><strong>Ngày lập:</strong> ${fmtDateOnly(v.created_at)}</div>
             <div><strong>Thanh toán:</strong> ${PAY_LABELS[v.payment_status] || " Công nợ"}</div>
           </div>
@@ -10932,7 +11349,7 @@
       }
       if (q === 0) continue;
       const t = String(v.tx_type || "").trim().toUpperCase();
-      events.push({ ts, order: 1, kind: "delta", delta: sign * q, label: TYPE_LABELS[t] || t, ref: v.voucher_code || "", partner: String(v.partner_name || "").trim() });
+      events.push({ ts, order: 1, kind: "delta", delta: sign * q, label: TYPE_LABELS[t] || t, ref: cleanCode(v.voucher_code), partner: String(v.partner_name || "").trim() });
     }
 
     for (const r of (allLedger || [])) {
@@ -10947,7 +11364,7 @@
       const qChange = Number(r.qty_change || 0);
       if (qChange === 0) continue;
       if (ref && voucherIdx.has(ref) && voucherIdx.get(ref).has(code)) continue;
-      events.push({ ts, order: 1, kind: "delta", delta: qChange, label: TYPE_LABELS[txType] || txType || "Sổ cái", ref: r.ref_doc_code || "" });
+      events.push({ ts, order: 1, kind: "delta", delta: qChange, label: TYPE_LABELS[txType] || txType || "Sổ cái", ref: cleanCode(r.ref_doc_code) });
     }
 
     // Các đợt chốt tồn SET- trong kỳ (đợt >= 20 mã đặt lại mã không có trong đợt về 0, giống computeStockCore)
@@ -11434,7 +11851,7 @@
       const positiveCount = upsertBatch.filter(x => x.qty_on_hand > 0).length;
       showToast(`✔ Đã tính lại tồn kho đến ${dispDate}: ${fmtNum(positiveCount)} mã còn tồn (trên ${fmtNum(upsertBatch.length)} mã có lịch sử)!`, false);
     } catch (err) {
-      showToast("Lỗi cập nhật tồn kho theo ngày: " + err.message, true);
+      showToast(vnErr(err, "Lỗi cập nhật tồn kho theo ngày"), true);
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -11540,7 +11957,7 @@
       await reloadInventoryIfShown();
       showToast(`✔ Đã cập nhật tồn kho 1 ngày (${dispDate}) cho ${fmtNum(upsertBatch.length)} mã phát sinh!`, false);
     } catch (err) {
-      showToast("Lỗi cập nhật tồn 1 ngày: " + err.message, true);
+      showToast(vnErr(err, "Lỗi cập nhật tồn 1 ngày"), true);
     } finally {
       if (btn) {
         btn.disabled = false;
@@ -11702,7 +12119,7 @@
       await reloadInventoryIfShown();
       showToast(`✔ Đã nạp thành công ${fmtNum(items.length)} mã Tồn đầu kho ngày ${dispDate}!`, false);
     } catch (err) {
-      showToast("Lỗi nạp file Tồn đầu kho: " + err.message, true);
+      showToast(vnErr(err, "Lỗi nạp file tồn đầu kho"), true);
     } finally {
       showUpdatingOverlay(false);
       input.value = "";
@@ -11937,7 +12354,7 @@
       { onConflict: "part_code" }
     );
     btn.disabled = false;
-    if (error) return showToast("Lỗi lưu vị trí kệ: " + error.message, true);
+    if (error) return showToast(vnErr(error, "Lỗi lưu vị trí kệ"), true);
     showToast(`Đã cập nhật kệ cho ${selectedBinPart.part_code}`, false);
     closeBinModal();
     // Chỉ cập nhật dòng vừa sửa trên màn hình, không tải lại cả bảng tồn kho (tiết kiệm Egress)
@@ -12071,7 +12488,7 @@
           <td class="code">
             <a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')"
               style="color:var(--primary); text-decoration:underline; font-weight:700; cursor:pointer;"
-              title="Bấm để mở và chỉnh sửa phiếu này">${escapeHtml(v.voucher_code)}</a>
+              title="Bấm để mở và chỉnh sửa phiếu này">${escapeHtml(cleanCode(v.voucher_code))}</a>
           </td>
           <td><span class="badge ${isImp ? 'badge-import' : 'badge-export'}">${TYPE_LABELS[v.tx_type] || v.tx_type}</span></td>
           <td>
@@ -12254,7 +12671,7 @@
           name: String(it.part_name || "").trim(),
           qty,
           price: Math.round(Number(it.retail_price || it.unit_price || 0)),
-          invoice: kind === "IMPORT" ? String(it.invoice_code || (isRet ? v.voucher_code : "") || "") : String(v.voucher_code || ""),
+          invoice: kind === "IMPORT" ? String(it.invoice_code || (isRet ? cleanCode(v.voucher_code) : "") || "") : cleanCode(v.voucher_code),
           tag: kind === "IMPORT" ? String(it.box_no || (isRet ? ("Khách trả - " + String(v.partner_name || "Khách lẻ").trim()) : "")) : String(v.partner_name || "Khách lẻ").trim(),
           internal: t === "EXPORT_SERVICE",
           partner: String(v.partner_name || "Khách lẻ").trim()
@@ -12678,12 +13095,12 @@
       setPairDateIso("ordFromDate", "ordFromDateDisplay", `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`);
     }
     if (t && !t.value) setPairDateIso("ordToDate", "ordToDateDisplay", toInputDate(new Date()));
-    if (!window._ordersQueried) loadOrdersCatalog();
-    else renderOrdersTable();
+    renderOrdersTable();
   }
   function resetOrdersTab() {
     ["ordFromDate", "ordToDate", "ordFromDateDisplay", "ordToDateDisplay", "ordCodeSearch", "ordCustSearch"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
     const sel = document.getElementById("ordStatusFilter"); if (sel) sel.value = "SAVED";
+    ordersList = [];
     window._ordersQueried = false;
     initOrdersTab();
   }
@@ -12722,7 +13139,7 @@
     renderOrdersTable();
   }
   function _ordCmp(a, b) {
-    const ca = String(a.voucher_code || ""), cb = String(b.voucher_code || "");
+    const ca = cleanCode(a.voucher_code), cb = cleanCode(b.voucher_code);
     const ta = parseSafeTs(a.created_at) || 0, tb = parseSafeTs(b.created_at) || 0;
     let r;
     if (_ordSort.key === "code") {
@@ -12744,16 +13161,29 @@
     const codeKw = (document.getElementById("ordCodeSearch")?.value || "").trim().toLowerCase();
     const custKw = (document.getElementById("ordCustSearch")?.value || "").trim().toLowerCase();
     const st = document.getElementById("ordStatusFilter")?.value || "ALL";
-    const pendCnt = ordersList.filter(isSavedPending).length;
+    if (!window._ordersQueried) {
+      const pb = document.getElementById("ordersPendingBadge"), db = document.getElementById("ordersDoneBadge");
+      const rb = document.getElementById("ordTotalRevBadge"), nb = document.getElementById("ordTotalDebtBadge");
+      if (pb) pb.textContent = "Đã lưu: 0";
+      if (db) db.textContent = "Đã chuyển hàng: 0";
+      if (rb) rb.textContent = "Doanh thu: 0 đ";
+      if (nb) nb.textContent = "Công nợ: 0 đ";
+      body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">Chọn khoảng ngày / bộ lọc rồi bấm <strong>Truy xuất</strong> để tải danh mục đơn hàng.</td></tr>`;
+      return;
+    }
+    const filteredBySearch = ordersList.filter(v => {
+      if (codeKw && !String(v.voucher_code || "").toLowerCase().includes(codeKw)) return false;
+      if (custKw && !`${v.partner_name || ""} ${v.partner_phone || ""}`.toLowerCase().includes(custKw)) return false;
+      return true;
+    });
+    const pendCnt = filteredBySearch.filter(isSavedPending).length;
     const pb = document.getElementById("ordersPendingBadge"), db = document.getElementById("ordersDoneBadge");
     if (pb) pb.textContent = `Đã lưu: ${pendCnt}`;
-    if (db) db.textContent = `Đã chuyển hàng: ${ordersList.length - pendCnt}`;
-    const rows = ordersList.filter(v => {
+    if (db) db.textContent = `Đã chuyển hàng: ${filteredBySearch.length - pendCnt}`;
+    const rows = filteredBySearch.filter(v => {
       const pend = isSavedPending(v);
       if (st === "SAVED" && !pend) return false;
       if (st === "DONE" && pend) return false;
-      if (codeKw && !String(v.voucher_code || "").toLowerCase().includes(codeKw)) return false;
-      if (custKw && !`${v.partner_name || ""} ${v.partner_phone || ""}`.toLowerCase().includes(custKw)) return false;
       return true;
     }).sort(_ordCmp);
     // v259: tổng theo các đơn đang hiển thị; đơn Đã lưu (chưa chuyển hàng) không tính, giống tab Lịch sử
@@ -12785,7 +13215,7 @@
         <td style="text-align:center;">${chk}</td>
         <td style="text-align:center;">${i + 1}</td>
         <td>${fmtDate(v.created_at)}</td>
-        <td class="code"><a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')" style="color:var(--primary); text-decoration:underline; font-weight:700; cursor:pointer;" title="Bấm để chỉnh sửa đơn hàng">${code}</a></td>
+        <td class="code"><a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')" style="color:var(--primary); text-decoration:underline; font-weight:700; cursor:pointer;" title="Bấm để chỉnh sửa đơn hàng">${escapeHtml(cleanCode(v.voucher_code))}</a></td>
         <td>${escapeHtml(v.partner_name || "Khách lẻ")}</td>
         <td>${escapeHtml(v.note || "")}</td>
         <td class="num">${fmtNum(computeVoucherRevenue(v))} đ</td>
@@ -13106,7 +13536,7 @@
       return `
         <tr>
           <td style="white-space:nowrap; font-variant-numeric:tabular-nums;">${fmtStcDateTime(parseSafeTs(v.created_at))}</td>
-          <td style="font-family:Consolas,monospace; font-weight:700;">${escapeHtml(v.voucher_code || "")}</td>
+          <td style="font-family:Consolas,monospace; font-weight:700;">${escapeHtml(cleanCode(v.voucher_code))}</td>
           <td style="font-family:Consolas,monospace; font-size:12.5px;">${short(invs)}</td>
           <td style="font-family:Consolas,monospace; font-size:12.5px;">${short(ords)}</td>
           <td class="num">${fmtNum(itemCount)} / ${fmtNum(totalQty)}</td>
@@ -13181,7 +13611,7 @@
       originalEditingImportObj = (!isCancelled && v.voucher_code) ? JSON.parse(JSON.stringify(v)) : null;
       setImportDateIso(isoDate);
       _impFromYamaha = false;
-      document.getElementById("impCode").value = v.voucher_code || document.getElementById("impCode").value || "";
+      document.getElementById("impCode").value = cleanCode(v.voucher_code) || document.getElementById("impCode").value || "";
       document.getElementById("impCode").dataset.manual = "1";
       updateImpCodeVisibility();
       document.getElementById("impPartner").value = v.partner_name || "";
@@ -13210,8 +13640,8 @@
       renderImportCart();
       showToast(
         isCancelled
-          ? `Đã nạp phiếu đã hủy ${v.voucher_code} để lập lại!`
-          : `Đang chỉnh sửa Phiếu Nhập ${v.voucher_code} — sửa xong bấm Lưu phiếu nhập!`,
+          ? `Đã nạp phiếu đã hủy ${cleanCode(v.voucher_code)} để lập lại!`
+          : `Đang chỉnh sửa Phiếu Nhập ${cleanCode(v.voucher_code)} — sửa xong bấm Lưu phiếu nhập!`,
         false
       );
       return;
@@ -13227,7 +13657,8 @@
     updateVoucherTypeHighlight();
     setVoucherDateIso(isoDate);
     updateTransferBtn();
-    document.getElementById("vCode").value = v.voucher_code || "";
+    document.getElementById("vCode").value = cleanCode(v.voucher_code) || "";
+    document.getElementById("vCode").dataset.manual = "1";
     document.getElementById("vPaymentStatus").value = payBase(v.payment_status);
     const _editResolvedP = resolvePartnerDisplayInfo(v);
     if (document.getElementById("vPartnerMskh")) document.getElementById("vPartnerMskh").value = _editResolvedP.mskh || "";
@@ -13278,8 +13709,8 @@
     renderCart();
     showToast(
       isCancelled
-        ? `Đã nạp phiếu đã hủy ${v.voucher_code} để lập lại!`
-        : `Đang chỉnh sửa phiếu ${v.voucher_code} — sửa xong bấm Lưu phiếu!`,
+        ? `Đã nạp phiếu đã hủy ${cleanCode(v.voucher_code)} để lập lại!`
+        : `Đang chỉnh sửa phiếu ${cleanCode(v.voucher_code)} — sửa xong bấm Lưu phiếu!`,
       false
     );
   }
@@ -15724,17 +16155,27 @@
       } catch (_) {}
     }
 
-    // v241: nếu số phiếu đã có người dùng (máy khác lưu trước / mã sinh lúc cũ) thì tự cấp số mới rồi lưu lại, không báo lỗi trùng khóa
-    let voucherCode = voucherCodeInput;
+    // v296: hỗ trợ cả tự nhảy số tự động khi nhiều máy nhập cùng lúc LẪN số phiếu nhập gõ tay quay vòng 3-6 tháng
+    const _cleanImpInput = cleanCode(voucherCodeInput);
+    let voucherCode = _cleanImpInput;
     const _prefixMatch = voucherCode.match(/^N(\d{6})(\d{2,})$/) || voucherCode.match(/^(\d{6})-(\d+)$/);
     const _impPrefix = _prefixMatch ? _prefixMatch[1] : getImportDateDdMmYy();
     let _bumped = false;
-    const _manualCode = !_impFromYamaha && document.getElementById("impCode")?.dataset.manual === "1";
-    if (_manualCode && await importVoucherCodeExists(voucherCode)) {
-      if (btn) btn.disabled = false;
-      return showToast(`Số phiếu nhập "${voucherCode}" đã tồn tại — vui lòng nhập số khác!`, true);
-    }
-    if (!_manualCode && await importVoucherCodeExists(voucherCode)) {
+    const _manualCode = !_impFromYamaha && document.getElementById("impCode")?.dataset.manual === "1" && !/^N\d{6}\d{2,}$/i.test(_cleanImpInput);
+    if (_manualCode) {
+      const _impRes = await resolveVoucherCodeForSave({
+        rawCode: _cleanImpInput,
+        txDateIso,
+        isAutoCode: false,
+        vType: "IMPORT",
+        editingCode: null
+      });
+      if (!_impRes.ok) {
+        if (btn) btn.disabled = false;
+        return;
+      }
+      voucherCode = _impRes.dbCode;
+    } else if (await importVoucherCodeExists(voucherCode)) {
       voucherCode = await computeNextImportCode(_impPrefix, _prefixMatch ? parseInt(_prefixMatch[2], 10) : 0);
       _bumped = true;
     }
@@ -15766,7 +16207,7 @@
       const dupHint = /duplicate key|stock_vouchers_pkey/i.test(String(error.message || ""))
         ? " — Bảng stock_vouchers báo trùng khóa chính dù đã đổi số phiếu: cần đồng bộ lại bộ đếm id trên Supabase (SQL Editor): SELECT setval(pg_get_serial_sequence('stock_vouchers','id'), (SELECT COALESCE(MAX(id),1) FROM stock_vouchers));"
         : "";
-      return showToast("Lỗi lưu phiếu nhập: " + error.message + dupHint, true);
+      return showToast(vnErr(error, "Lỗi lưu phiếu nhập"), true);
     }
     if (_bumped) {
       const ci = document.getElementById("impCode");
@@ -15786,7 +16227,7 @@
     if (retSelReset) retSelReset.value = "";
     patchVoucherStockCache("IMPORT", txDateIso, itemsPayload);
     persistLastImportVoucherDate(document.getElementById("impDate")?.value);
-    showToast(`Đã lưu Phiếu Nhập ${voucherCode} (${itemsPayload.length} mã)!`, false);
+    showToast(`Đã lưu Phiếu Nhập ${cleanCode(voucherCode)} (${itemsPayload.length} mã)!`, false);
     resetImportVoucherForm();
   }
 
@@ -15925,7 +16366,7 @@
       let debtBranchTotal = 0;
 
       const sortedCodes = vouchers
-        .map(v => String(v.voucher_code || "").trim())
+        .map(v => cleanCode(v.voucher_code))
         .filter(Boolean)
         .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
@@ -16121,7 +16562,7 @@
           <td style="white-space:nowrap;">${fmtDateOnly(v.created_at)}</td>
           <td class="code">
             <a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')" style="color:var(--primary); text-decoration:underline; font-weight:700;">
-              ${escapeHtml(v.voucher_code)}
+              ${escapeHtml(cleanCode(v.voucher_code))}
             </a>
           </td>
           <td>${escapeHtml(v.partner_name || "Khách lẻ")}</td>
@@ -16269,7 +16710,7 @@
     const detailExcel = (d.detailRows || []).map((r, i) => ({
       "STT": i + 1,
       "Ngày": fmtDateOnly(r.voucher.created_at),
-      "Số phiếu": r.voucher.voucher_code,
+      "Số phiếu": cleanCode(r.voucher.voucher_code),
       "Khách hàng": r.voucher.partner_name || "Khách lẻ",
       "Nhóm KH": r.partnerTypeLabel,
       "Doanh thu lẻ": r.vRetail,
@@ -16290,6 +16731,196 @@
     const stamp = d.toVal.split("-").reverse().join("");
     XLSX.writeFile(wb, `Bao_Cao_Tong_Hop_Phieu_${stamp}.xlsx`);
     showToast("Đã xuất file Excel Báo cáo Tổng hợp Phiếu!", false);
+  }
+
+
+  // Dịch thông báo lỗi kỹ thuật từ Supabase / Postgres / mạng sang tiếng Việt dễ hiểu (kèm mã/chi tiết khi cần)
+  function vnErr(err, ctx = "") {
+    const raw = String((err && (err.message || err.details || err.hint)) || err || "").trim();
+    const code = String((err && err.code) || "").trim();
+    const low = raw.toLowerCase();
+    let msg = "";
+
+    if (low.includes("duplicate key value violates unique constraint")) {
+      const m = raw.match(/"([^"]+)"/);
+      const kName = m ? m[1] : "";
+      if (kName.includes("stock_vouchers_pkey") || kName.includes("voucher_code")) {
+        msg = "Trùng mã/số phiếu đã có trong hệ thống (có thể do bộ đếm ID phiếu lệch hoặc phiếu đã tồn tại).";
+      } else if (kName.includes("parts_master_pkey") || kName.includes("part_code")) {
+        msg = "Trùng mã phụ tùng đã có trong danh mục.";
+      } else if (kName.includes("partners")) {
+        msg = "Trùng thông tin khách hàng / đối tác đã có trong danh bạ.";
+      } else {
+        msg = `Dữ liệu bị trùng khóa${kName ? " (" + kName + ")" : ""}.`;
+      }
+    } else if (low.includes("violates foreign key constraint")) {
+      msg = "Dữ liệu đang được liên kết ở bảng khác nên không thể xóa hoặc lưu.";
+    } else if (low.includes("violates not-null constraint") || low.includes("null value in column")) {
+      msg = "Thiếu dữ liệu bắt buộc trên phiếu hoặc biểu mẫu.";
+    } else if (low.includes("permission denied") || low.includes("row-level security") || code === "42501") {
+      msg = "Tài khoản chưa được cấp quyền thực hiện thao tác này trên cơ sở dữ liệu.";
+    } else if (low.includes("could not find the table") || low.includes("relation") && low.includes("does not exist") || code === "42P01") {
+      msg = "Thiếu bảng dữ liệu trên Supabase.";
+    } else if (low.includes("could not find the function") || low.includes("function") && low.includes("does not exist") || code === "42883") {
+      msg = "Thiếu hàm xử lý trên Supabase.";
+    } else if (low.includes("failed to fetch") || low.includes("networkerror") || low.includes("load failed") || low.includes("timeout")) {
+      msg = "Mất kết nối mạng hoặc máy chủ phản hồi chậm, vui lòng thử lại.";
+    } else if (low.includes("invalid login credentials")) {
+      msg = "Sai tên đăng nhập hoặc mật khẩu.";
+    } else {
+      msg = raw || "Có lỗi xảy ra.";
+    }
+
+    const hint = (raw.includes("stock_vouchers_pkey") || low.includes("duplicate key") && low.includes("stock_vouchers"))
+      ? " Hãy chạy lại bộ đếm ID bảng phiếu trên Supabase (SELECT setval(pg_get_serial_sequence('stock_vouchers','id'), (SELECT COALESCE(MAX(id),1) FROM stock_vouchers));)."
+      : "";
+
+    return (ctx ? ctx + ": " : "") + msg + hint;
+  }
+
+
+  // ===== v296: Hỗ trợ số phiếu giấy quay vòng (3-6 tháng) & nhiều máy mở cùng lúc =====
+  // Tách phần mã kỳ lưu ngầm (~yymm hoặc ~yymm#2) để hiển thị/in/xuất Excel đúng số phiếu giấy gốc
+  function cleanCode(code) {
+    return String(code ?? "").replace(/~\d{4}(?:#\d+)?$/i, "").trim();
+  }
+
+  let _vCodeGenToken = 0;
+  function onVCodeManualInput(el) {
+    if (!el) return;
+    el.dataset.manual = String(el.value || "").trim() ? "1" : "";
+    _vCodeGenToken++;
+  }
+  function onVCodeManualBlur(el) {
+    if (!el) return;
+    const v = String(el.value || "").trim();
+    if (!v) {
+      el.dataset.manual = "";
+      generateVoucherCode({ force: true });
+    }
+  }
+
+  // Tính số phiếu xuất / NHTL tự động kế tiếp theo ngày lập phiếu
+  async function computeNextExportVoucherCode(vType, dateIso, minSeq = 0) {
+    const dStr = dateIso || toInputDate(new Date());
+    const [yyyy, mm, dd] = dStr.split("-");
+    if (vType === "RETURN_CUSTOMER") {
+      const prefix = `NHTL-${dd}${mm}${String(yyyy).slice(-2)}-`;
+      let maxSeq = Number(minSeq || 0);
+      if (sb) {
+        try {
+          const { data, error } = await sb.from("stock_vouchers").select("voucher_code").like("voucher_code", `${prefix}%`).limit(2000);
+          if (!error && Array.isArray(data)) {
+            for (const row of data) {
+              const m = cleanCode(row.voucher_code).match(/(\d+)$/);
+              if (m) { const q = parseInt(m[1], 10); if (!isNaN(q) && q > maxSeq) maxSeq = q; }
+            }
+          }
+        } catch (_) {}
+      }
+      return `${prefix}${String(maxSeq + 1).padStart(2, "0")}`;
+    }
+
+    const xPrefix = `X${dd}${mm}${String(yyyy).slice(-2)}`;
+    let maxSeq = Number(minSeq || 0);
+    if (sb) {
+      try {
+        const { data, error } = await sb.from("stock_vouchers").select("voucher_code").like("voucher_code", `${xPrefix}%`).limit(5000);
+        if (!error && Array.isArray(data)) {
+          const re = new RegExp(`^${xPrefix}(\d+)$`, "i");
+          for (const row of data) {
+            const m = cleanCode(row.voucher_code).toUpperCase().match(re);
+            if (m) { const q = parseInt(m[1], 10); if (!isNaN(q) && q > maxSeq) maxSeq = q; }
+          }
+        }
+      } catch (_) {}
+    }
+    return `${xPrefix}${String(maxSeq + 1).padStart(2, "0")}`;
+  }
+
+  // Xử lý chống trùng khóa cho số phiếu (cả gõ tay quay vòng 3-6 tháng lẫn nhiều máy lưu cùng lúc)
+  // Ngưỡng cảnh báo nhập đúp gần ngày: 75 ngày (~2.5 tháng). Cách >= 75 ngày (quay vòng 3-6 tháng) -> tự gắn ~yymm ngầm và lưu thẳng.
+  const VOUCHER_ROTATE_MIN_DAYS = 75;
+  async function resolveVoucherCodeForSave({ rawCode, txDateIso, isAutoCode, vType, editingCode }) {
+    const base = cleanCode(rawCode);
+    if (!base || !sb) return { ok: true, dbCode: base, displayCode: base, bumped: false, rotated: false };
+
+    // Nếu đang sửa chính phiếu đó và giữ nguyên số hiển thị -> dùng lại đúng khóa DB gốc của phiếu đang sửa
+    if (editingCode && cleanCode(editingCode).toUpperCase() === base.toUpperCase()) {
+      return { ok: true, dbCode: base, displayCode: base, bumped: false, rotated: false };
+    }
+
+    // 1. Trường hợp mã tự sinh (Xddmmyy.. / NHTL-ddmmyy-..): nếu máy khác vừa lưu trước -> tự nhảy sang số kế tiếp
+    if (isAutoCode) {
+      const { data: hit } = await sb.from("stock_vouchers").select("voucher_code").eq("voucher_code", base).limit(1);
+      if (Array.isArray(hit) && hit.length > 0) {
+        const dIso = vnDayOf(txDateIso) || toInputDate(new Date());
+        const mSeq = base.match(/(\d+)$/);
+        const nextCode = await computeNextExportVoucherCode(vType, dIso, mSeq ? parseInt(mSeq[1], 10) : 0);
+        return { ok: true, dbCode: nextCode, displayCode: nextCode, bumped: true, rotated: false };
+      }
+      return { ok: true, dbCode: base, displayCode: base, bumped: false, rotated: false };
+    }
+
+    // 2. Trường hợp gõ tay số phiếu giấy: tìm tất cả bản ghi có cùng số phiếu gốc (base hoặc base~yymm...)
+    const { data: existingRows, error } = await sb
+      .from("stock_vouchers")
+      .select("voucher_code, partner_name, total_amount, created_by, created_at, status")
+      .or(`voucher_code.eq.${base},voucher_code.like.${base}~%`)
+      .order("created_at", { ascending: false })
+      .limit(30);
+
+    if (error || !Array.isArray(existingRows) || existingRows.length === 0) {
+      return { ok: true, dbCode: base, displayCode: base, bumped: false, rotated: false };
+    }
+
+    const usedDbCodes = new Set(existingRows.map(r => String(r.voucher_code || "").trim().toUpperCase()));
+    const targetDayIso = vnDayOf(txDateIso) || toInputDate(new Date());
+    const targetTs = new Date(`${targetDayIso}T12:00:00+07:00`).getTime();
+    const [ty, tm] = targetDayIso.split("-");
+    const periodTag = `${String(ty).slice(-2)}${tm}`; // VD: 2612
+
+    // Kiểm tra xem có phiếu nào CÒN HIỆU LỰC được lập gần đây (< 75 ngày) trùng số không (chống 2 máy nhập đúp 1 tờ phiếu giấy)
+    const activeRecent = existingRows.find(r => {
+      if (String(r.status || "").toUpperCase() === "CANCELLED") return false;
+      if (editingCode && String(r.voucher_code || "").toUpperCase() === String(editingCode).toUpperCase()) return false;
+      const rDay = vnDayOf(r.created_at);
+      if (!rDay) return false;
+      const diffDays = Math.abs(targetTs - new Date(`${rDay}T12:00:00+07:00`).getTime()) / 86400000;
+      return diffDays < VOUCHER_ROTATE_MIN_DAYS;
+    });
+
+    if (activeRecent) {
+      const dTxt = fmtDateOnly(activeRecent.created_at);
+      const pTxt = activeRecent.partner_name || "Khách lẻ";
+      const uTxt = activeRecent.created_by || "—";
+      const amtTxt = fmtNum(Number(activeRecent.total_amount || 0)) + " đ";
+      const allowDup = await uiConfirm(
+        `Số phiếu "${base}" vừa mới được lập gần đây (chưa tới chu kỳ quay vòng 3–6 tháng):\n\n` +
+        `• Ngày lập: ${dTxt}\n` +
+        `• Khách hàng: ${pTxt}\n` +
+        `• Số tiền: ${amtTxt} (Người lập: ${uTxt})\n\n` +
+        `Có thể máy khác vừa nhập phiếu này rồi. Bạn có chắc chắn vẫn muốn lưu thêm một phiếu nữa cùng số "${base}" không?`,
+        "Cảnh báo trùng số phiếu gần ngày"
+      );
+      if (!allowDup) {
+        return { ok: false, cancelled: true };
+      }
+    }
+
+    // Nếu bản thân mã gốc `base` chưa bị chiếm (ví dụ phiếu cũ chỉ mang đuôi ~...) thì dùng `base`
+    if (!usedDbCodes.has(base.toUpperCase())) {
+      return { ok: true, dbCode: base, displayCode: base, bumped: false, rotated: false };
+    }
+
+    // Sinh khóa lưu ngầm `base~yymm` (hoặc `base~yymm#2`, `#3` nếu trong cùng tháng có 2 cuốn trùng số)
+    let candidate = `${base}~${periodTag}`;
+    let seq = 2;
+    while (usedDbCodes.has(candidate.toUpperCase())) {
+      candidate = `${base}~${periodTag}#${seq}`;
+      seq++;
+    }
+    return { ok: true, dbCode: candidate, displayCode: base, bumped: false, rotated: true };
   }
 
   function escapeHtml(str) {
@@ -16455,7 +17086,7 @@
       const curIso = document.getElementById("vDate")?.value || "";
       if (curIso === origIso) {
         const c = document.getElementById("vCode");
-        if (c) c.value = originalEditingVoucherObj.voucher_code || c.value;
+        if (c) { c.value = cleanCode(originalEditingVoucherObj.voucher_code) || c.value; c.dataset.manual = "1"; }
         return;
       }
     }
@@ -16615,7 +17246,7 @@
           ledData.forEach(r => {
             rows.push({
               tx_date: r.tx_date || r.created_at || new Date().toISOString(),
-              invoice_code: r.invoice_code || r.voucher_code || "",
+              invoice_code: cleanCode(r.invoice_code || r.voucher_code || ""),
               store_name: r.store_name || r.partner_name || "Khách lẻ",
               category: r.category || "Thu nợ khách hàng",
               description: r.description || r.note || "",
@@ -16642,7 +17273,7 @@
             if (paySt === "PAID_CASH" || paySt === "PAID_BANK") {
               rows.push({
                 tx_date: v.created_at,
-                invoice_code: v.voucher_code || "",
+                invoice_code: cleanCode(v.voucher_code || ""),
                 store_name: v.partner_name || "Khách lẻ",
                 category: paySt === "PAID_CASH" ? "Thu tiền mặt" : "Thu chuyển khoản",
                 description: v.note || (TYPE_LABELS[v.tx_type] || "Phiếu xuất"),
@@ -16870,7 +17501,7 @@
       : storeVouchers.map(v => `
           <tr>
             <td>${fmtDateOnly(v.created_at)}</td>
-            <td class="code">${escapeHtml(v.voucher_code)}</td>
+            <td class="code">${escapeHtml(cleanCode(v.voucher_code))}</td>
             <td>${TYPE_LABELS[v.tx_type] || v.tx_type}</td>
             <td class="num" style="font-weight:700;">${fmtNum(computeVoucherNetRounded(v))} đ</td>
             <td>${PAY_LABELS[v.payment_status] || v.payment_status || "Công nợ"}</td>
@@ -16963,8 +17594,8 @@
       const cleanInv = String(invoiceCode || "").trim().toUpperCase();
       const ordered = cleanInv
         ? [
-            ...debtRows.filter(r => String(r.voucher_code || "").trim().toUpperCase() === cleanInv),
-            ...debtRows.filter(r => String(r.voucher_code || "").trim().toUpperCase() !== cleanInv)
+            ...debtRows.filter(r => cleanCode(r.voucher_code).toUpperCase() === cleanInv),
+            ...debtRows.filter(r => cleanCode(r.voucher_code).toUpperCase() !== cleanInv)
           ]
         : debtRows;
 
