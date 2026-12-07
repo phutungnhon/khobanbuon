@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v271</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v274</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -636,6 +636,38 @@
       body.print-soan #soanPrintArea { display: block !important; position: static !important; }
       body.print-soan #printModal { display: none !important; }
     }
+    #pane-quote .q-table-wrap { overflow: visible; }
+    @media (max-width: 900px) { #pane-quote .q-table-wrap { overflow-x: auto; min-height: 320px; } }
+
+    /* ===== v272: BÁO GIÁ (in không trừ kho) ===== */
+    #quotePrintArea { display: none; }
+    .quote-p { font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 11.5px; padding: 0 1px; }
+    .quote-p .qp-shop { text-align: center; font-weight: 700; font-size: 14px; text-transform: uppercase; }
+    .quote-p .qp-sub { text-align: center; font-size: 10.5px; margin-top: 1px; }
+    .quote-p h2 { text-align: center; margin: 8px 0 4px; font-size: 19px; letter-spacing: 4px; }
+    .quote-p .qp-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; margin: 6px 0 8px; font-size: 11.5px; }
+    .quote-p .qp-info .full { grid-column: 1 / -1; }
+    .quote-p table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .quote-p th, .quote-p td { border: 1px solid #000; padding: 3px 4px; font-size: 11px; vertical-align: top; overflow-wrap: anywhere; }
+    .quote-p th { color: #000 !important; background: #e5e7eb !important; text-transform: uppercase; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .quote-p thead { display: table-header-group; }
+    .quote-p tr { break-inside: avoid; page-break-inside: avoid; }
+    .quote-p td.qp-num { text-align: right; white-space: nowrap; }
+    .quote-p td.qp-c { text-align: center; }
+    .quote-p td.qp-mono { font-family: Consolas, "Courier New", monospace; font-weight: 700; }
+    .quote-p .qp-sum { margin: 6px 0 0 auto; width: 62%; }
+    .quote-p .qp-sum div { display: flex; justify-content: space-between; padding: 1px 0; }
+    .quote-p .qp-sum .qp-grand { font-weight: 700; font-size: 14px; border-top: 1.5px solid #000; margin-top: 2px; padding-top: 3px; }
+    .quote-p .qp-words { margin-top: 6px; font-style: italic; }
+    .quote-p .qp-foot { margin-top: 8px; font-size: 11px; }
+    .quote-p.q-a4 { font-size: 13px; }
+    .quote-p.q-a4 th, .quote-p.q-a4 td { font-size: 12.5px; }
+    .quote-p.q-a4 .qp-shop { font-size: 17px; }
+    @media print {
+      body.print-quote > *:not(#quotePrintArea) { display: none !important; }
+      body.print-quote #quotePrintArea { display: block !important; position: static !important; }
+    }
+
     @media print {
       html, body {
         margin: 0 !important;
@@ -1693,7 +1725,7 @@
   </style>
   <style id="v265-sticky-thead">
     /* v265: ghim hàng tiêu đề cột của mọi bảng dữ liệu; bảng cuộn trong khung, tiêu đề luôn ở trên cùng */
-    .tab-pane:not(#pane-voucher) .table-wrap {
+    .tab-pane:not(#pane-voucher) .table-wrap:not(.q-table-wrap) {
       overflow: auto !important;
       max-height: var(--tw-h, calc(100vh - 260px)) !important;
     }
@@ -1763,6 +1795,9 @@
     </button>
     <button class="sb-item" id="tabBtnSoanHang" onclick="switchTab('soanhang')">
       <span class="sb-left"><span class="sb-icon">🧺</span><span class="sb-text">Soạn Hàng</span></span>
+    </button>
+    <button class="sb-item" id="tabBtnQuote" onclick="switchTab('quote')">
+      <span class="sb-left"><span class="sb-icon">📝</span><span class="sb-text">Báo giá</span></span>
     </button>
     <button class="sb-item" id="tabBtnPayment" onclick="switchTab('payment')">
       <span class="sb-left"><span class="sb-icon">💳</span><span class="sb-text">Thanh toán</span></span>
@@ -1860,6 +1895,7 @@
         <div class="hm-card" onclick="switchTab('voucher')"><div class="hm-ico">📤</div><div><div class="hm-name">Lập Phiếu Xuất</div><div class="hm-desc">Xuất bán sỉ, áp chiết khấu theo cửa hàng, in phiếu công nợ và phiếu soạn hàng.</div></div></div>
         <div class="hm-card" onclick="switchTab('import_voucher')"><div class="hm-ico">📥</div><div><div class="hm-name">Nhập Kho</div><div class="hm-desc">Nạp file Yamaha, đối chiếu Order No. SĐH, gán vị trí kệ cho mã chưa có vị trí.</div></div></div>
         <div class="hm-card" onclick="switchTab('soanhang')"><div class="hm-ico">🧺</div><div><div class="hm-name">Soạn Hàng</div><div class="hm-desc">Chọn ngày, truy xuất hàng từ phiếu nhập Yamaha theo cửa hàng (Order No. – SĐH), in phiếu soạn A4.</div></div></div>
+        <div class="hm-card" onclick="switchTab('quote')"><div class="hm-ico">📝</div><div><div class="hm-name">Báo giá</div><div class="hm-desc">Lập và in báo giá cho khách, không trừ kho, tự xóa sau 7 ngày; chuyển thành phiếu xuất khi khách chốt.</div></div></div>
         <div class="hm-card" onclick="switchTab('payment')"><div class="hm-ico">💳</div><div><div class="hm-name">Thanh toán</div><div class="hm-desc">Ghi nhận thu tiền và đối trừ công nợ khách sỉ.</div></div></div>
         </div>
       </div>
@@ -1890,7 +1926,7 @@
       <div class="card">
        <div id="vStickyHead">
         <div class="card-title">
-          <span>Chi tiết Phiếu Xuất / Nhập kho</span>
+          <span>Chi tiết Phiếu Xuất / Nhập kho <span class="badge badge-import" id="vFromQuoteBadge" style="display:none; cursor:pointer; margin-left:6px;" onclick="quoteDetachFromVoucher()" title="Bấm để bỏ liên kết với báo giá"></span></span>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-muted btn-sm" onclick="confirmResetVoucherForm()">Tạo phiếu mới</button>
           </div>
@@ -2266,6 +2302,153 @@
             <tr><td colspan="6" style="text-align:center; color:var(--muted); padding:26px;">Chọn <strong>Từ ngày / Đến ngày</strong> rồi bấm <strong>Truy xuất</strong>.</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB: BÁO GIÁ (v272) — chỉ lưu & in, KHÔNG trừ kho, KHÔNG tính công nợ ==================== -->
+  <div class="tab-pane" id="pane-quote">
+    <div class="card">
+      <div class="card-title">
+        <span>📝 Báo giá <span class="badge badge-low" style="margin-left:6px;">Không trừ kho • tự xóa sau 7 ngày</span></span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" id="qBtnModeEdit" onclick="quoteSetMode('edit')">✏ Soạn báo giá</button>
+          <button class="btn btn-sm btn-outline" id="qBtnModeList" onclick="quoteSetMode('list')">📚 Danh sách báo giá <span class="badge badge-import" id="qListCount">0</span></button>
+        </div>
+      </div>
+      <div id="qEditBanner" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-radius:8px; padding:8px 12px; font-size:12.5px; color:#78350f; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <span id="qEditBannerTxt"></span>
+        <button class="btn btn-muted btn-sm" onclick="quoteNewClick()">Hủy sửa / Soạn báo giá mới</button>
+      </div>
+
+      <!-- ===== CHẾ ĐỘ SOẠN ===== -->
+      <div id="qEditWrap" style="margin-top:8px;">
+        <div style="display:grid; grid-template-columns: 1.1fr 1fr 1.2fr; gap:8px; margin-bottom:8px;">
+          <div><label>Số báo giá</label><input type="text" id="qCode" readonly style="font-weight:700; background:#f8fafc;" /></div>
+          <div><label>Ngày lập</label><input type="text" id="qDateTxt" readonly style="background:#f8fafc;" /></div>
+          <div>
+            <label>Hiệu lực đến ngày (tối đa 7 ngày)</label>
+            <div style="position:relative; display:flex; align-items:center;">
+              <input type="text" id="qValidDisplay" onkeyup="quoteRenderMeta()" placeholder="dd/mm/yyyy" maxlength="10" style="padding-right:30px; font-variant-numeric:tabular-nums;"
+                oninput="onDdMmYyyyInput('qValid', 'qValidDisplay', this.value, quoteClampValid)"
+                onblur="syncDdMmYyyyFromIso('qValid', 'qValidDisplay')" />
+              <input type="date" id="qValid" onchange="onIsoDatePicked('qValid', 'qValidDisplay', this.value, quoteClampValid)"
+                style="position:absolute; right:0; width:34px; height:100%; opacity:0; cursor:pointer; z-index:2;" title="Chọn ngày từ lịch" />
+              <span style="position:absolute; right:8px; pointer-events:none; font-size:13px;">📅</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 2fr 1.2fr 0.8fr 2fr; gap:8px; margin-bottom:8px;">
+          <div id="qPartnerWrap" style="position:relative;">
+            <label>Cửa hàng / Khách hàng</label>
+            <input type="text" id="qPartnerSelect" placeholder="Bấm hoặc gõ tên (khách mới cứ gõ tên)..." autocomplete="off"
+              onfocus="quoteFilterPartnerSuggest(true)" onclick="quoteFilterPartnerSuggest(true)" oninput="quoteFilterPartnerSuggest(true); quoteRenderMeta()" onchange="quotePartnerChanged()" />
+            <div class="partner-dropdown-list" id="qPartnerSuggest"></div>
+          </div>
+          <div><label>Điện thoại</label><input type="text" id="qPhone" oninput="quoteRenderMeta()" /></div>
+          <div><label>Mức CK (%)</label><input type="number" id="qCkPct" min="0" max="100" step="0.5" value="0" style="font-weight:700; color:var(--primary);" oninput="quoteOnCkInput()" /></div>
+          <div><label>Ghi chú (in trên báo giá)</label><input type="text" id="qNote" /></div>
+        </div>
+
+        <!-- KHỐI THÔNG TIN KHÁCH & BẢNG TỔNG -->
+        <div class="sheet-top-banner" style="margin:10px 0;">
+          <div class="cust-meta-box" style="padding:8px 12px; line-height:1.5;">
+            <div class="cust-meta-row"><span class="cust-meta-lbl">CH:</span><span id="qMetaName" style="font-weight:700;">Khách lẻ</span></div>
+            <div class="cust-meta-row"><span class="cust-meta-lbl">Đ.T:</span><span id="qMetaPhone">—</span></div>
+            <div class="cust-meta-row" style="justify-content:space-between;"><span style="display:flex; gap:8px;"><span class="cust-meta-lbl">Số mã:</span><span id="qMetaCount">0</span></span><span class="cust-meta-lbl">Mức CK: <span id="qMetaCk">0%</span></span></div>
+            <div class="cust-meta-row"><span class="cust-meta-lbl">Hiệu lực:</span><span id="qMetaValid">—</span></div>
+          </div>
+          <div>
+            <table class="sheet-summary-table" style="border:1.5px solid #475569;">
+              <thead>
+                <tr>
+                  <th style="width:108px; background:#e2e8f0; color:#0f172a;"></th>
+                  <th style="background:#dbeafe; color:#1e3a8a;">Phụ Tùng</th>
+                  <th style="background:#fef3c7; color:#78350f;">Nhớt - HC</th>
+                  <th style="background:#cbd5e1; color:#0f172a;">TỔNG</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cat-lbl" style="background:#f1f5f9; color:#0f172a;">Doanh thu:</td>
+                  <td id="qCatPartRev" style="background:#eff6ff; color:#0f172a; font-weight:700;">0</td>
+                  <td id="qCatManualRev" style="background:#fffbeb; color:#0f172a; font-weight:700;">0</td>
+                  <td id="qSumRev" style="background:#f8fafc; color:#0f172a; font-weight:700;">0</td>
+                </tr>
+                <tr>
+                  <td class="cat-lbl" style="background:#f1f5f9; color:#0f172a;">Giảm giá:</td>
+                  <td id="qCatPartDisc" style="background:#eff6ff; color:#1e3a8a; font-weight:700;">0</td>
+                  <td id="qCatManualDisc" style="background:#fffbeb; color:#92400e; font-weight:700;">0</td>
+                  <td id="qSumDisc" style="background:#f8fafc; color:#1e293b; font-weight:700;">0</td>
+                </tr>
+                <tr class="row-total">
+                  <td class="cat-lbl" style="background:#e2e8f0; color:#0f172a;">Công nợ:</td>
+                  <td id="qCatPartDebt" style="background:#dbeafe; color:#0f172a; font-weight:700;">0</td>
+                  <td id="qCatManualDebt" style="background:#fef3c7; color:#78350f; font-weight:700;">0</td>
+                  <td id="qGrandTxt" style="background:#e2e8f0; font-size:15px; font-weight:700; color:#b91c1c; text-decoration:underline;">0</td>
+                </tr>
+              </tbody>
+            </table>
+            <input type="hidden" id="qExtraDisc" value="0" />
+          </div>
+        </div>
+
+        <!-- THANH NÚT THAO TÁC NGAY TRÊN BẢNG -->
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="qBtnSave" onclick="quoteSave(false)">💾 Lưu báo giá</button>
+            <button class="btn btn-soft" onclick="quotePrintCurrent()" title="Xem trước & in nội dung đang soạn, không lưu">🖨 In</button>
+            <button class="btn btn-muted" onclick="quoteNewClick()">🆕 Báo giá mới</button>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span style="font-size:12px; color:var(--muted); font-weight:600;">Khổ giấy in:</span>
+          <select id="qPaper" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="quoteSavePaper(this.value)" title="Khổ giấy khi in báo giá">
+            <option value="A5 portrait">Khổ A5 dọc</option>
+            <option value="A5 landscape">Khổ A5 ngang</option>
+            <option value="A4 portrait">Khổ A4 dọc</option>
+          </select>
+          </div>
+        </div>
+
+        <div class="table-wrap q-table-wrap">
+          <table style="min-width:760px;">
+            <thead>
+              <tr>
+                <th style="width:42px; text-align:center;">STT</th>
+                <th style="width:165px;">MÃ PHỤ TÙNG</th>
+                <th>TÊN PHỤ TÙNG</th>
+                <th style="width:80px; text-align:right;">SL</th>
+                <th style="width:100px; text-align:right;">GIÁ LẺ</th>
+                <th style="width:70px; text-align:center;">CK %</th>
+                <th style="width:110px; text-align:right;">ĐƠN GIÁ</th>
+                <th style="width:120px; text-align:right;">THÀNH TIỀN</th>
+                <th style="width:44px; text-align:center; padding:4px;"><button type="button" class="btn btn-primary btn-plus-sm" title="Thêm 1 hàng mới để điền hoặc dán mã" onclick="quoteAddDraft()">+</button></th>
+              </tr>
+            </thead>
+            <tbody id="qRowsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== CHẾ ĐỘ DANH SÁCH ===== -->
+      <div id="qListWrap" style="display:none; margin-top:8px;">
+        <div style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
+          <div style="width:280px;"><label>Tìm theo khách / số báo giá</label><input type="text" id="qListSearch" placeholder="Gõ để lọc..." oninput="quoteRenderList()" /></div>
+          <button class="btn btn-soft" onclick="quoteLoadList(true)">🔄 Tải lại</button>
+          <span style="font-size:12px; color:var(--muted);">Báo giá tự xóa sau 7 ngày kể từ ngày lập. Cần giữ lâu thì in ra giấy hoặc PDF trước.</span>
+        </div>
+        <div class="table-wrap">
+          <table style="min-width:900px;">
+            <thead>
+              <tr>
+                <th>SỐ BÁO GIÁ</th><th>NGÀY LẬP</th><th>KHÁCH</th><th style="text-align:right;">TỔNG TIỀN</th>
+                <th style="text-align:center;">SỐ MÃ</th><th>TRẠNG THÁI</th><th>CÒN LẠI</th><th>THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody id="qListBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -3929,7 +4112,7 @@
   const A1_TAB_TITLES = {
     home: "Trang chủ", voucher: "Lập Phiếu Xuất", orders: "Danh mục đơn hàng", import_voucher: "Nhập Kho", soanhang: "Soạn Hàng", payment: "Thanh toán",
     nxt: "Báo cáo NXT", partners: "Khách sỉ & Công nợ", inventory: "Tồn Kho", stockcard: "Thẻ kho",
-    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu"
+    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", quote: "Báo giá"
   };
   let a1OpenTabs = ["home", "voucher"];
   let a1ActiveTab = "voucher";
@@ -3961,6 +4144,9 @@
       if (name === "import_voucher" && Array.isArray(importCart) && importCart.some(r => r && r.part_code && !r.is_draft)) {
         if (!await uiConfirm("Tab Nhập Kho đang có phụ tùng chưa lưu. Đóng tab (dữ liệu vẫn giữ trong bộ nhớ, mở lại tab sẽ thấy)?")) return;
       }
+      if (name === "quote" && Array.isArray(qState && qState.rows) && qState.rows.length) {
+        if (!await uiConfirm("Tab Báo giá đang có phụ tùng chưa lưu. Đóng tab (dữ liệu vẫn giữ trong bộ nhớ, mở lại tab sẽ thấy)?")) return;
+      }
     } catch (_) {}
     a1OpenTabs.splice(idx, 1);
     if (a1ActiveTab === name) {
@@ -3972,11 +4158,11 @@
 
   const A1_GROUPS = {
     home:{title:"Cổng thông tin", items:["tabBtnHome"]},
-    nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnPayment"]},
+    nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnQuote","tabBtnPayment"]},
     dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnStockCard","tabBtnPartners"]},
     bc:{title:"Báo cáo", items:["tabBtnNxt","tabBtnHistory","tabBtnDailySummary"]}
   };
-  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",payment:"nv",inventory:"dm",stockcard:"dm",partners:"dm",nxt:"bc",history:"bc",daily_summary:"bc"};
+  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",inventory:"dm",stockcard:"dm",partners:"dm",nxt:"bc",history:"bc",daily_summary:"bc"};
   function selectMainMenu(g) {
     const grp = A1_GROUPS[g];
     if (!grp) return;
@@ -4003,7 +4189,7 @@
   // ===== Mỗi tính năng một đường link riêng (…/#ton-kho) =====
   const TAB_SLUGS = {
     home: "trang-chu", voucher: "xuat-kho", orders: "don-hang", import_voucher: "nhap-kho",
-    soanhang: "soan-hang", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
+    soanhang: "soan-hang", quote: "bao-gia", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
     inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop"
   };
   function tabFromHash() {
@@ -4036,6 +4222,7 @@
       orders: "tabBtnOrders",
       import_voucher: "tabBtnImportVoucher",
       soanhang: "tabBtnSoanHang",
+      quote: "tabBtnQuote",
       nxt: "tabBtnNxt",
       partners: "tabBtnPartners",
       payment: "tabBtnPayment",
@@ -4050,6 +4237,7 @@
       orders: "Danh mục đơn hàng",
       import_voucher: "Nhập Kho",
       soanhang: "Soạn Hàng (theo phiếu nhập Yamaha)",
+      quote: "Báo giá (không trừ kho)",
       nxt: "Báo cáo Nhập – Xuất – Tồn (NXT)",
       partners: "Danh bạ Khách sỉ & Công nợ",
       payment: "Thanh toán",
@@ -4068,6 +4256,7 @@
     if (name === "voucher") prewarmVoucherStock();
     if (name === "orders") initOrdersTab();
     if (name === "soanhang") soanInit();
+    if (name === "quote") quoteInit();
     if (name === "import_voucher") {
       if (!importCart.some(r => !r.is_draft && r.part_code)) {
         _forceShowImpDraft = true;
@@ -5735,6 +5924,7 @@
     const origObj = originalEditingVoucherObj;
     const txType = (origObj?.tx_type || document.getElementById("vType")?.value || "").trim();
 
+    try { quoteDetachFromVoucher(true); } catch (_) {}
     cart = [createEmptyCartRow()];
     document.getElementById("vDiscount").value = "0";
     renderCart();
@@ -5801,6 +5991,7 @@
 
   function resetVoucherForm() {
     editingOldVoucherCode = null;
+    try { quoteDetachFromVoucher(true); } catch (_) {}
     const prevExpDate = localStorage.getItem("last_export_voucher_date") || document.getElementById("vDate")?.value || toInputDate(new Date());
     setVoucherDateIso(prevExpDate);
     cart = [createEmptyCartRow()];
@@ -6172,6 +6363,11 @@
       ? `Đã lưu đơn hàng ${voucherCode} (${itemsPayload.length} mã) — đã trừ tồn, chưa tính công nợ. Vào Danh mục đơn hàng bấm Chuyển hàng!`
       : `Đã cập nhật đơn ${voucherCode} (${itemsPayload.length} mã) — tồn kho, công nợ và báo cáo đã tính theo đơn mới!`, false);
     try { window._ordersQueried = false; } catch (_) {}
+    // v272: phiếu lập từ báo giá -> đánh dấu báo giá "Đã chuyển PX"
+    try {
+      const _qCode = window._quoteConvertCode;
+      if (_qCode && txType.startsWith("EXPORT_")) quoteMarkConverted(_qCode, voucherCode);
+    } catch (_) {}
     resetVoucherForm();
     // v259: Lưu & Chuyển hàng thành công -> đóng luôn tab Lập Phiếu Xuất, quay về Danh mục đơn hàng
     if (_transferNow) {
@@ -6180,6 +6376,793 @@
     }
     if (printMode) openPrintModal(savedVoucherObj, printMode);
   }
+
+  // ==================== BÁO GIÁ (v272): lưu & in báo giá, KHÔNG trừ kho, KHÔNG tính công nợ ====================
+  // Bảng Supabase riêng `quotes` (xem quotes.sql). Tự xóa sau QUOTE_KEEP_DAYS ngày kể từ ngày lập.
+  const QUOTE_KEEP_DAYS = 7;
+  const QUOTE_COLS = "id, quote_code, quote_date, valid_until, partner_name, partner_phone, ck_pct, note, items, discount_amount, total_amount, status, converted_voucher_code, created_by, created_at";
+  let qState = { id: null, code: "", date: "", rows: [] };
+  let qList = [];
+  let qListAt = 0;
+  let qMode = "edit";
+  let qInited = false;
+  let qSaving = false;
+  let qLastPurge = 0;
+  let qSugTimer = null;
+  let qSugSeq = 0;
+  let qTableWarned = false;
+  window._quoteConvertCode = null;
+
+  function qToday() { return toInputDate(new Date()); }
+  function qAddDays(iso, n) {
+    const d = new Date(String(iso || qToday()) + "T00:00:00");
+    d.setDate(d.getDate() + n);
+    return toInputDate(d);
+  }
+  function qIsoToVn(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
+  }
+  function qNum(v) { return Math.max(0, parseFloat(String(v ?? "").replace(/[^0-9.]/g, "")) || 0); }
+  function qEl(id) { return document.getElementById(id); }
+  function qLine(r) { return Math.abs(Number(r.qty) || 0) * Math.round(Number(r.unit_price) || 0); }
+  function qSubtotal() { return qState.rows.reduce((a, r) => a + qLine(r), 0); }
+  function qExtra() { return Math.min(Math.round(qNum(qEl("qExtraDisc")?.value) / 1000) * 1000, qSubtotal()); }
+  function qCk() { return Math.min(100, qNum(qEl("qCkPct")?.value)); }
+  function quoteMaxValidIso() { return qAddDays(qState.date || qToday(), QUOTE_KEEP_DAYS); }
+  function quoteErrText(error) {
+    const m = String(error?.message || error || "");
+    if (String(error?.code) === "42P01" || /relation .*quotes.* does not exist|Could not find the table/i.test(m)) {
+      return "Chưa tạo bảng quotes trên Supabase. Chạy file quotes.sql trong SQL Editor rồi thử lại.";
+    }
+    return "Lỗi báo giá: " + m;
+  }
+
+  function quoteInit() {
+    if (!qInited) {
+      qInited = true;
+      const paper = localStorage.getItem("quote_paper") || "A5 portrait";
+      if (qEl("qPaper")) qEl("qPaper").value = paper;
+      quoteResetForm();
+    }
+    quoteSetMode(qMode);
+    if (sb && partnersList.length === 0) loadPartners(false);
+    quotePurgeExpired();   // lớp 1: mở tab là dọn báo giá quá hạn
+  }
+  function quoteSavePaper(v) { try { localStorage.setItem("quote_paper", v); } catch (_) {} }
+
+  function quoteSetMode(m) {
+    qMode = m === "list" ? "list" : "edit";
+    qEl("qEditWrap").style.display = qMode === "edit" ? "" : "none";
+    qEl("qListWrap").style.display = qMode === "list" ? "" : "none";
+    qEl("qBtnModeEdit").className = "btn btn-sm " + (qMode === "edit" ? "btn-primary" : "btn-outline");
+    qEl("qBtnModeList").className = "btn btn-sm " + (qMode === "list" ? "btn-primary" : "btn-outline");
+    if (qMode === "list" && (Date.now() - qListAt > 60000)) quoteLoadList();
+    else if (qMode === "list") quoteRenderList();
+  }
+
+  // ---------- Số báo giá ----------
+  async function quoteGenCode(dateIso) {
+    const prefix = "BG-" + String(dateIso || qToday()).replace(/-/g, "").slice(2) + "-";
+    let max = 0;
+    if (sb) {
+      const { data, error } = await sb.from("quotes").select("quote_code").like("quote_code", prefix + "%").limit(200);
+      if (error && !qTableWarned) { qTableWarned = true; showToast(quoteErrText(error), true); }
+      (data || []).forEach(r => {
+        const n = parseInt(String(r.quote_code || "").slice(prefix.length), 10);
+        if (n > max) max = n;
+      });
+    }
+    return prefix + String(max + 1).padStart(2, "0");
+  }
+
+  // ---------- Form ----------
+  function quoteResetForm() {
+    const st = { id: null, code: "", date: qToday(), rows: [], drafts: [qNewDraft()] };
+    qState = st;
+    qEl("qCode").value = "";
+    qEl("qDateTxt").value = qIsoToVn(st.date);
+    setPairDateIso("qValid", "qValidDisplay", qAddDays(st.date, QUOTE_KEEP_DAYS));
+    qEl("qPartnerSelect").value = "";
+    qEl("qPhone").value = "";
+    qEl("qCkPct").value = "0";
+    qEl("qNote").value = "";
+    qEl("qExtraDisc").value = "0";
+    qEl("qEditBanner").style.display = "none";
+    quoteRenderRows();
+    quoteGenCode(st.date).then(c => {
+      if (qState === st && !st.id) { st.code = c; qEl("qCode").value = c; }
+    });
+  }
+
+  async function quoteNewClick() {
+    if (qState.rows.length && !await uiConfirm("Báo giá đang soạn có phụ tùng chưa lưu.\nSoạn báo giá mới sẽ XÓA nội dung đang nhập. Tiếp tục?")) return;
+    quoteResetForm();
+    quoteSetMode("edit");
+  }
+
+  function quoteClampValid(iso) {
+    setTimeout(quoteRenderMeta, 0);
+    if (!iso) return;
+    const max = quoteMaxValidIso();
+    if (iso > max) {
+      setPairDateIso("qValid", "qValidDisplay", max);
+      showToast(`Báo giá chỉ giữ ${QUOTE_KEEP_DAYS} ngày — đã đặt hiệu lực tối đa đến ${qIsoToVn(max)}.`, false);
+    }
+  }
+
+  function quoteOnCkInput() {
+    const ck = qCk();
+    qState.rows.forEach(r => { if (!r.manual_price) r.unit_price = calcDiscountedPrice(r.retail_price, ck); });
+    quoteRenderRows();
+  }
+
+  // ---------- Khách hàng ----------
+  function quoteFilterPartnerSuggest(open) {
+    const inp = qEl("qPartnerSelect"), box = qEl("qPartnerSuggest");
+    if (!inp || !box || !open) return;
+    const kw = (inp.value || "").trim().toLowerCase();
+    const cnt = p => (typeof partnerOrderCounts !== "undefined" && partnerOrderCounts.get(String(p.name || "").trim().toLowerCase())) || 0;
+    const sorted = [...partnersList].sort((a, b) => (cnt(b) - cnt(a)) || (a.name || "").localeCompare(b.name || "", "vi"));
+    const matches = (kw ? sorted.filter(p => (p.name || "").toLowerCase().includes(kw)) : sorted.slice(0, 30)).slice(0, 25);
+    box._list = matches;
+    if (!matches.length) {
+      box.innerHTML = kw
+        ? `<div style="padding:8px 10px; color:var(--muted); font-size:12px;">Không có trong danh bạ — cứ gõ tên để lập báo giá cho khách mới.</div>`
+        : `<div style="padding:8px 10px; color:var(--muted); font-size:12px;">Chưa tải danh bạ khách.</div>`;
+      box.style.display = "block";
+      return;
+    }
+    box.innerHTML = matches.map((p, i) => {
+      const ck = Number(p.default_discount_pct || 0) > 0 ? `<span style="font-size:11px; color:var(--success); font-weight:600;">CK ${p.default_discount_pct}%</span>` : "";
+      return `<div class="partner-dropdown-item" onmousedown="quotePickPartner(${i})"><span>${escapeHtml(p.name)}</span>${ck}</div>`;
+    }).join("");
+    box.style.display = "block";
+  }
+  function quotePickPartner(i) {
+    const box = qEl("qPartnerSuggest");
+    const p = box && box._list ? box._list[i] : null;
+    if (!p) return;
+    qEl("qPartnerSelect").value = p.name || "";
+    qEl("qPhone").value = p.phone || "";
+    qEl("qCkPct").value = Number(p.default_discount_pct || 0);
+    box.style.display = "none";
+    quoteOnCkInput();
+    showToast(`Đã chọn ${p.name} (Mức chiết khấu: ${Number(p.default_discount_pct || 0)}%)`, false);
+  }
+  function quotePartnerChanged() {
+    const found = findPartnerByInputName(qEl("qPartnerSelect").value);
+    if (!found) return;
+    if (!qEl("qPhone").value.trim()) qEl("qPhone").value = found.phone || "";
+    qEl("qCkPct").value = Number(found.default_discount_pct || 0);
+    quoteOnCkInput();
+  }
+
+  // ---------- Tìm & thêm phụ tùng (chỉ đọc parts_master, không tính tồn kho → nhẹ Egress) ----------
+  async function quoteFetchParts(kw) {
+    const k = String(kw || "").trim();
+    if (!sb || k.length < 2) return [];
+    const up = k.toUpperCase();
+    window._qSugCache = window._qSugCache || new Map();
+    const hit = window._qSugCache.get(up);
+    if (hit && Date.now() - hit.at < 300000) return hit.list;
+    const safe = k.replace(/[%,()*\\]/g, " ").trim();
+    if (!safe) return [];
+    const { data, error } = await sb.from("parts_master").select("part_code, part_name, retail_price")
+      .or(`part_code.ilike.%${safe}%,part_name.ilike.%${safe}%`).limit(40);
+    if (error) { showToast("Lỗi tra cứu phụ tùng: " + error.message, true); return []; }
+    const rank = p => {
+      const c = String(p.part_code || "").toUpperCase();
+      return c === up ? 0 : c.startsWith(up) ? 1 : c.includes(up) ? 2 : 3;
+    };
+    const list = (data || []).slice().sort((a, b) => (rank(a) - rank(b)) || String(a.part_code).localeCompare(String(b.part_code))).slice(0, 10);
+    if (window._qSugCache.size > 200) window._qSugCache.clear();
+    window._qSugCache.set(up, { at: Date.now(), list });
+    return list;
+  }
+  // ---------- Tồn kho (tính đến hôm nay, cùng cách tính với phiếu xuất) ----------
+  const qStock = new Map();
+  function qStockHtml(code) {
+    const k = String(code || "").trim().toUpperCase();
+    const v = qStock.get(k);
+    const txt = v === undefined ? "…" : (v === null ? "?" : fmtNum(v));
+    const cls = typeof v === "number" && v > 0 ? "badge-ok" : "badge-low";
+    return `<span class="badge ${cls}" data-qstock="${escapeHtml(k)}">Tồn: ${txt}</span>`;
+  }
+  async function quoteLoadStock(codes) {
+    const keys = [...new Set(codes.map(c => String(c || "").trim().toUpperCase()).filter(Boolean))];
+    if (!sb || !keys.length) return;
+    const m = await getVoucherStockMap(qToday(), keys);
+    keys.forEach(k => qStock.set(k, m ? Math.round(Number(m.get(k) || 0)) : null));
+    document.querySelectorAll("#pane-quote [data-qstock]").forEach(el => {
+      if (keys.includes(el.dataset.qstock)) el.outerHTML = qStockHtml(el.dataset.qstock);
+    });
+  }
+  function qNewDraft() { return { code: "", name: "", qty: 1 }; }
+  function qSugEl(i, f) { return qEl(`qSug_${f}_${i}`); }
+  function quoteHideSug() { document.querySelectorAll("#qRowsBody .inline-suggest-box").forEach(b => { b.style.display = "none"; }); }
+  function quoteFocusDraft(i) { const el = qEl("qDraft_code_" + i); if (el) { el.focus(); el.select(); } }
+  function quoteAddDraft() {
+    qState.drafts.push(qNewDraft());
+    quoteRenderRows();
+    quoteFocusDraft(qState.drafts.length - 1);
+  }
+  function quoteRemoveDraft(i) {
+    qState.drafts.splice(i, 1);
+    if (!qState.drafts.length) qState.drafts.push(qNewDraft());
+    quoteRenderRows();
+  }
+  function quoteDraftInput(i, f, val) {
+    const d = qState.drafts[i];
+    if (!d) return;
+    d[f] = val;
+    clearTimeout(qSugTimer);
+    const seq = ++qSugSeq;
+    quoteHideSug();
+    const box = qSugEl(i, f);
+    box._stale = true;
+    if (String(val || "").trim().length < 2) return;
+    qSugTimer = setTimeout(async () => {
+      const list = await quoteFetchParts(val);
+      if (seq !== qSugSeq || !box.isConnected) return;
+      quoteRenderPartSuggest(i, f, list);
+    }, 180);
+  }
+  function quoteDraftQty(i, val) {
+    const d = qState.drafts[i];
+    if (d) d.qty = parseInt(String(val ?? "").replace(/[^0-9]/g, ""), 10) || 0;
+  }
+  function quoteRenderPartSuggest(i, f, list) {
+    const box = qSugEl(i, f);
+    box._list = list; box._active = 0; box._stale = false;
+    if (!list.length) {
+      box.innerHTML = `<div style="padding:8px 10px; color:var(--muted); font-size:12px;">Không tìm thấy phụ tùng phù hợp</div>`;
+    } else {
+      box.innerHTML = list.map((p, k) => `
+        <div class="quick-item ${k === 0 ? "active-suggest" : ""}" onmouseenter="quoteSetSugActive(${i}, '${f}', ${k})" onmousedown="event.preventDefault(); quotePickPart(${i}, '${f}', ${k})">
+          <div class="quick-info">
+            <div class="quick-code">${escapeHtml(p.part_code)}</div>
+            <div class="quick-name">${escapeHtml(p.part_name)}</div>
+            <div class="quick-meta">${qStockHtml(p.part_code)}<span>Giá lẻ: <strong>${fmtNum(p.retail_price)} đ</strong></span></div>
+          </div>
+        </div>`).join("");
+    }
+    box.style.display = "block";
+    quoteLoadStock(list.map(p => p.part_code));
+  }
+  function quoteSetSugActive(i, f, k) {
+    const box = qSugEl(i, f);
+    box._active = k;
+    box.querySelectorAll(".quick-item").forEach((el, n) => el.classList.toggle("active-suggest", n === k));
+  }
+  function quoteDraftKeydown(e, i, f) {
+    const box = qSugEl(i, f);
+    const list = box._list || [];
+    const open = box.style.display === "block" && !box._stale;
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && open && list.length) {
+      e.preventDefault();
+      quoteSetSugActive(i, f, Math.max(0, Math.min(list.length - 1, (box._active || 0) + (e.key === "ArrowDown" ? 1 : -1))));
+      const act = box.querySelector(".active-suggest");
+      if (act && act.scrollIntoView) act.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (open && list.length) quotePickPart(i, f, box._active || 0);
+      else quoteEnterCode(i, e.target.value);
+    } else if (e.key === "Escape") {
+      clearTimeout(qSugTimer); qSugSeq++;
+      box.style.display = "none";
+    }
+  }
+  async function quoteEnterCode(i, val) {
+    const v = String(val || "").trim();
+    const st = qState, d = st.drafts[i];
+    if (!v || !d) return;
+    clearTimeout(qSugTimer); qSugSeq++;
+    const list = await quoteFetchParts(v);
+    if (qState !== st || !st.drafts.includes(d)) return;
+    if (!list.length) return showToast(`Không tìm thấy phụ tùng "${v}"`, true);
+    const exact = list.find(p => String(p.part_code).toUpperCase() === v.toUpperCase());
+    quoteAddFromDraft(d, exact || list[0]);
+  }
+  function quotePickPart(i, f, k) {
+    const box = qSugEl(i, f);
+    const p = box._list ? box._list[k] : null;
+    const d = qState.drafts[i];
+    if (p && d) quoteAddFromDraft(d, p);
+  }
+  function quotePushPart(p, qty) {
+    const key = String(p.part_code).toUpperCase();
+    const idx = qState.rows.findIndex(r => String(r.part_code).toUpperCase() === key);
+    if (idx >= 0) {
+      qState.rows[idx].qty = (Number(qState.rows[idx].qty) || 0) + qty;
+      return idx;
+    }
+    const retail = Number(p.retail_price || 0);
+    qState.rows.push({ part_code: p.part_code, part_name: p.part_name || "", qty, retail_price: retail, unit_price: calcDiscountedPrice(retail, qCk()), manual_price: false });
+    return qState.rows.length - 1;
+  }
+  function quoteAddFromDraft(d, p) {
+    clearTimeout(qSugTimer); qSugSeq++;
+    const idx = quotePushPart(p, Number(d.qty) || 1);
+    qState.drafts.splice(qState.drafts.indexOf(d), 1);
+    if (!qState.drafts.length) qState.drafts.push(qNewDraft());
+    quoteRenderRows();
+    const q = qEl("qQty_" + idx);
+    if (q) { q.focus(); q.select(); }   // nhập SL ngay; Enter ở ô SL sang dòng trống
+  }
+  // Dán nhiều dòng từ Excel: mỗi dòng "mã" hoặc "mã <tab> SL"
+  async function quoteDraftPaste(e, i) {
+    const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+    if (!/[\t\n]/.test(text.trim())) return;
+    e.preventDefault();
+    const items = text.split(/\r?\n/).map(line => {
+      const c = line.split("\t").map(x => x.trim());
+      return { code: (c[0] || "").toUpperCase(), qty: parseInt(String(c[1] || "").replace(/[^0-9]/g, ""), 10) || 1 };
+    }).filter(x => x.code);
+    if (!items.length) return;
+    if (!sb) return showToast("Chưa kết nối dữ liệu phụ tùng.", true);
+    const st = qState, d = st.drafts[i];
+    const codes = [...new Set(items.map(x => x.code))];
+    const found = new Map();
+    for (let n = 0; n < codes.length; n += 100) {
+      const { data, error } = await sb.from("parts_master").select("part_code, part_name, retail_price").in("part_code", codes.slice(n, n + 100));
+      if (error) return showToast("Lỗi tra cứu phụ tùng: " + error.message, true);
+      (data || []).forEach(p => found.set(String(p.part_code).toUpperCase(), p));
+    }
+    if (qState !== st) return;
+    const missing = [];
+    items.forEach(x => {
+      const p = found.get(x.code);
+      if (p) quotePushPart(p, x.qty);
+      else missing.push({ code: x.code, name: "", qty: x.qty });
+    });
+    const at = st.drafts.indexOf(d);
+    if (at >= 0 && !d.code && !d.name) st.drafts.splice(at, 1);
+    st.drafts.push(...missing);
+    if (!st.drafts.length) st.drafts.push(qNewDraft());
+    quoteRenderRows();
+    showToast(`Đã thêm ${items.length - missing.length} dòng` + (missing.length ? `, ${missing.length} mã không tìm thấy (còn lại ở cuối bảng)` : ""), missing.length > 0);
+  }
+
+  // ---------- Bảng dòng hàng ----------
+  function quoteRenderRows() {
+    const tb = qEl("qRowsBody");
+    const ck = qCk();
+    const filled = qState.rows.map((r, i) => `<tr>
+        <td style="text-align:center; color:var(--muted);">${i + 1}</td>
+        <td style="font-family:Consolas,monospace; font-weight:600;">${escapeHtml(r.part_code)}<div style="margin-top:2px; font-family:inherit;">${qStockHtml(r.part_code)}</div></td>
+        <td>${escapeHtml(r.part_name)}</td>
+        <td style="text-align:right;"><input type="text" inputmode="numeric" id="qQty_${i}" value="${Number(r.qty) || 0}" style="width:64px; text-align:right;"
+          oninput="quoteRowInput(${i}, 'qty', this.value)" onkeydown="quoteQtyKey(event)" onfocus="this.select()" /></td>
+        <td style="text-align:right;">${fmtNum(r.retail_price)}</td>
+        <td id="qCkCell_${i}" style="text-align:center;">${r.manual_price ? '<span class="badge badge-manual">giá tay</span>' : (ck > 0 ? ck + "%" : "—")}</td>
+        <td style="text-align:right;"><input type="text" inputmode="numeric" id="qPrice_${i}" value="${Math.round(Number(r.unit_price) || 0)}" class="${r.manual_price ? "input-manual" : ""}" style="width:96px; text-align:right;"
+          oninput="quoteRowInput(${i}, 'price', this.value)" onfocus="this.select()" /></td>
+        <td id="qLine_${i}" style="text-align:right; font-weight:600;">${fmtNum(qLine(r))}</td>
+        <td style="text-align:center;"><button class="btn btn-muted btn-sm" onclick="quoteRemoveRow(${i})" title="Xóa dòng">✕</button></td>
+      </tr>`);
+    const cell = (d, i, f, ph, style) => `<td><div class="inline-cell-wrap">
+          <input type="text" id="qDraft_${f}_${i}" autocomplete="off" style="padding:5px 7px; ${style}" placeholder="${ph}" value="${escapeHtml(d[f])}"
+            oninput="quoteDraftInput(${i}, '${f}', this.value)" onkeydown="quoteDraftKeydown(event, ${i}, '${f}')"${f === "code" ? ` onpaste="quoteDraftPaste(event, ${i})"` : ""} />
+          <div class="inline-suggest-box" id="qSug_${f}_${i}"></div>
+        </div></td>`;
+    const blank = '<td style="text-align:right; color:var(--muted);">0</td>';
+    const drafts = qState.drafts.map((d, i) => `<tr class="row-draft">
+        <td style="text-align:center; color:var(--muted);">${qState.rows.length + i + 1}</td>
+        ${cell(d, i, "code", "Điền hoặc dán mã...", "font-family:Consolas,monospace; font-weight:600;")}
+        ${cell(d, i, "name", "Hoặc gõ tên phụ tùng để tìm...", "")}
+        <td style="text-align:right;"><input type="text" inputmode="numeric" value="${Number(d.qty) || 0}" style="width:64px; text-align:right;"
+          oninput="quoteDraftQty(${i}, this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); quoteFocusDraft(${i}); }" onfocus="this.select()" /></td>
+        ${blank}<td style="text-align:center; color:var(--muted);">—</td>${blank}${blank}
+        <td style="text-align:center;">${qState.drafts.length > 1 ? `<button class="btn btn-muted btn-sm" onclick="quoteRemoveDraft(${i})" title="Xóa dòng">✕</button>` : ""}</td>
+      </tr>`);
+    tb.innerHTML = filled.concat(drafts).join("");
+    quoteLoadStock(qState.rows.map(r => r.part_code));
+    quoteRenderTotals();
+  }
+  function quoteQtyKey(e) {
+    if (e.key === "Enter") { e.preventDefault(); quoteFocusDraft(0); }
+  }
+  function quoteRowInput(i, field, val) {
+    const r = qState.rows[i];
+    if (!r) return;
+    if (field === "qty") {
+      const n = parseInt(String(val ?? "").replace(/[^0-9]/g, ""), 10);
+      r.qty = isNaN(n) ? 0 : n;
+    } else {
+      const v = qNum(val);
+      r.unit_price = v;
+      r.manual_price = Math.round(v) !== calcDiscountedPrice(r.retail_price, qCk());
+      const pi = qEl("qPrice_" + i);
+      if (pi) pi.classList.toggle("input-manual", r.manual_price);
+      const cc = qEl("qCkCell_" + i);
+      if (cc) { const ck = qCk(); cc.innerHTML = r.manual_price ? '<span class="badge badge-manual">giá tay</span>' : (ck > 0 ? ck + "%" : "—"); }
+    }
+    const lc = qEl("qLine_" + i);
+    if (lc) lc.textContent = fmtNum(qLine(r));
+    quoteRenderTotals();
+  }
+  function quoteRemoveRow(i) {
+    qState.rows.splice(i, 1);
+    quoteRenderRows();
+  }
+  function quoteRenderTotals() {
+    // Phụ tùng = dòng giá theo CK; Nhớt - HC = dòng giá tay (giống bảng tổng ở tab xuất kho)
+    let pRev = 0, pDebt = 0, mRev = 0, mDebt = 0;
+    qState.rows.forEach(r => {
+      if (!r.part_code) return;
+      const q = Math.abs(Number(r.qty) || 0);
+      const rev = q * Math.round(Number(r.retail_price) || 0);
+      const debt = qLine(r);
+      if (r.manual_price) { mRev += rev; mDebt += debt; } else { pRev += rev; pDebt += debt; }
+    });
+    // Báo giá cũ có "giảm thêm" (ô đã bỏ): tính vào cột Phụ Tùng để tổng vẫn khớp
+    const extra = qExtra();
+    pDebt = Math.max(0, pDebt - extra);
+    const pDisc = Math.max(0, pRev - pDebt), mDisc = Math.max(0, mRev - mDebt);
+    const set = (id, v) => { const e = qEl(id); if (e) e.textContent = fmtNum(v); };
+    set("qCatPartRev", pRev); set("qCatPartDisc", pDisc); set("qCatPartDebt", pDebt);
+    set("qCatManualRev", mRev); set("qCatManualDisc", mDisc); set("qCatManualDebt", mDebt);
+    set("qSumRev", pRev + mRev); set("qSumDisc", pDisc + mDisc); set("qGrandTxt", pDebt + mDebt);
+    quoteRenderMeta();
+  }
+  function quoteRenderMeta() {
+    qEl("qMetaName").textContent = qEl("qPartnerSelect").value.trim() || "Khách lẻ";
+    qEl("qMetaPhone").textContent = qEl("qPhone").value.trim() || "—";
+    qEl("qMetaCount").textContent = qState.rows.length;
+    qEl("qMetaCk").textContent = qCk() + "%";
+    qEl("qMetaValid").textContent = qEl("qValidDisplay").value || "—";
+  }
+
+  // ---------- Lưu ----------
+  async function quoteSave(printAfter) {
+    if (qSaving) return;
+    qSaving = true;
+    try { await _quoteSaveInner(printAfter); }
+    finally { qSaving = false; }
+  }
+  // Gom nội dung đang soạn (dùng cho cả Lưu và In)
+  function quoteCollect() {
+    const rows = qState.rows.filter(r => r.part_code);
+    if (!rows.length) return showToast("Báo giá chưa có phụ tùng nào!", true);
+    if (rows.some(r => !(Number(r.qty) > 0))) return showToast("Có dòng số lượng bằng 0 — hãy nhập SL hoặc xóa dòng đó.", true);
+    const ck = qCk();
+    const items = rows.map(r => ({
+      part_code: r.part_code, part_name: r.part_name, qty: Number(r.qty),
+      retail_price: Math.round(Number(r.retail_price) || 0),
+      discount_pct: r.manual_price ? 0 : ck,
+      manual_price: !!r.manual_price,
+      unit_price: Math.round(Number(r.unit_price) || 0),
+      line_total: qLine(r)
+    }));
+    const sub = qSubtotal(), extra = qExtra();
+    let validIso = qEl("qValid").value || quoteMaxValidIso();
+    if (validIso > quoteMaxValidIso()) validIso = quoteMaxValidIso();
+    const base = {
+      quote_date: qState.date,
+      valid_until: validIso,
+      partner_name: qEl("qPartnerSelect").value.trim() || null,
+      partner_phone: qEl("qPhone").value.trim() || null,
+      ck_pct: ck,
+      note: qEl("qNote").value.trim() || null,
+      items,
+      discount_amount: extra,
+      total_amount: Math.max(0, sub - extra),
+      created_by: (qEl("vUser")?.value || "thukho").trim() || "thukho"
+    };
+    return base;
+  }
+
+  function quotePrintCurrent() {
+    const base = quoteCollect();
+    if (base) quotePrint({ ...base, quote_code: qState.code || qEl("qCode").value });
+  }
+  async function _quoteSaveInner(printAfter) {
+    if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    const base = quoteCollect();
+    if (!base) return;
+    showUpdatingOverlay(true, "⏳ Đang lưu báo giá...");
+    let saved = null, error = null;
+    try {
+      if (qState.id) {
+        const res = await sb.from("quotes").update(base).eq("id", qState.id).eq("status", "ACTIVE").select(QUOTE_COLS);
+        error = res.error;
+        saved = res.data && res.data[0];
+        if (!error && !saved) error = { message: "Không sửa được: báo giá đã bị xóa (quá hạn) hoặc đã chuyển thành phiếu xuất." };
+      } else {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const code = await quoteGenCode(qState.date);
+          const res = await sb.from("quotes").insert({ ...base, quote_code: code, status: "ACTIVE" }).select(QUOTE_COLS);
+          error = res.error;
+          saved = res.data && res.data[0];
+          if (!error || String(error.code) !== "23505") break;   // trùng số → sinh số mới và thử lại
+        }
+      }
+    } catch (e) { error = e; }
+    showUpdatingOverlay(false);
+    if (error) return showToast(quoteErrText(error), true);
+    if (!saved) return showToast("Không lưu được báo giá, thử lại.", true);
+    const k = qList.findIndex(x => x.id === saved.id);
+    if (k >= 0) qList[k] = saved; else qList.unshift(saved);
+    qEl("qListCount").textContent = String(qList.length);
+    showToast(`✔ Đã lưu báo giá ${saved.quote_code} — không trừ kho, tự xóa sau ${QUOTE_KEEP_DAYS} ngày.`, false);
+    if (printAfter) quotePrint(saved);
+    quoteResetForm();
+  }
+
+  // ---------- Danh sách ----------
+  async function quotePurgeExpired() {
+    if (!sb || Date.now() - qLastPurge < 10 * 60 * 1000) return;
+    qLastPurge = Date.now();
+    const cutoff = new Date(Date.now() - QUOTE_KEEP_DAYS * 86400000).toISOString();
+    try { await sb.from("quotes").delete().lt("created_at", cutoff); } catch (_) {}
+  }
+  async function quoteLoadList(force) {
+    if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    qEl("qListBody").innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tải danh sách báo giá...</td></tr>`;
+    if (force) qLastPurge = 0;
+    await quotePurgeExpired();
+    const { data, error } = await sb.from("quotes").select(QUOTE_COLS).order("created_at", { ascending: false }).limit(300);
+    if (error) {
+      qEl("qListBody").innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--warn); padding:22px;">${escapeHtml(quoteErrText(error))}</td></tr>`;
+      return;
+    }
+    qList = data || [];
+    qListAt = Date.now();
+    quoteRenderList();
+  }
+  function quoteRemainDays(q) {
+    const exp = Date.parse(q.created_at) + QUOTE_KEEP_DAYS * 86400000;
+    return Math.max(0, Math.ceil((exp - Date.now()) / 86400000));
+  }
+  function quoteRenderList() {
+    qEl("qListCount").textContent = String(qList.length);
+    const kw = (qEl("qListSearch")?.value || "").trim().toLowerCase();
+    const view = qList.filter(q => !kw || String(q.quote_code || "").toLowerCase().includes(kw) || String(q.partner_name || "").toLowerCase().includes(kw));
+    const tb = qEl("qListBody");
+    if (!view.length) {
+      tb.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">${qList.length ? "Không có báo giá nào khớp." : "Chưa có báo giá nào (báo giá quá 7 ngày đã tự xóa)."}</td></tr>`;
+      return;
+    }
+    tb.innerHTML = view.map(q => {
+      const code = escapeHtml(q.quote_code);
+      const active = q.status === "ACTIVE";
+      const rem = quoteRemainDays(q);
+      const remTxt = rem <= 1 ? `<span style="color:#b91c1c; font-weight:700;">còn ${rem} ngày</span>` : `còn ${rem} ngày`;
+      const stTxt = active ? `<span class="badge badge-ok">Đã lưu</span>` : `<span class="badge badge-import">Đã chuyển ${escapeHtml(q.converted_voucher_code || "PX")}</span>`;
+      const n = getVoucherItemsSafe({ items: q.items }).length;
+      return `<tr>
+        <td style="font-weight:700;">${code}</td>
+        <td>${qIsoToVn(q.quote_date)}</td>
+        <td>${escapeHtml(q.partner_name || "Khách lẻ")}</td>
+        <td style="text-align:right; font-weight:600;">${fmtNum(q.total_amount)}</td>
+        <td style="text-align:center;">${n}</td>
+        <td>${stTxt}</td>
+        <td>${remTxt}</td>
+        <td style="white-space:nowrap;">
+          ${active ? `<button class="btn btn-soft btn-sm" onclick="quoteEditFromList('${code}')" title="Sửa báo giá">✏ Sửa</button>` : ""}
+          <button class="btn btn-outline btn-sm" onclick="quotePrintFromList('${code}')" title="In báo giá">🖨 In</button>
+          <button class="btn btn-muted btn-sm" onclick="quoteDuplicate('${code}')" title="Nhân bản thành báo giá mới">📋 Nhân bản</button>
+          ${active ? `<button class="btn btn-success btn-sm" onclick="quoteConvert('${code}')" title="Chuyển thành phiếu xuất (lấy giá hiện hành)">📤 Chuyển PX</button>` : ""}
+          <button class="btn btn-muted btn-sm" onclick="quoteDelete('${code}')" title="Xóa báo giá">🗑</button>
+        </td>
+      </tr>`;
+    }).join("");
+  }
+  function quoteFind(code) { return qList.find(x => x.quote_code === code) || null; }
+  function quotePrintFromList(code) { const q = quoteFind(code); if (q) quotePrint(q); }
+
+  async function quoteLoadIntoForm(q, asCopy) {
+    if (qState.rows.length && !await uiConfirm("Báo giá đang soạn có phụ tùng chưa lưu sẽ bị thay thế. Tiếp tục?")) return false;
+    const st = { id: asCopy ? null : q.id, code: asCopy ? "" : q.quote_code, date: asCopy ? qToday() : (q.quote_date || qToday()), rows: [], drafts: [qNewDraft()] };
+    getVoucherItemsSafe({ items: q.items }).forEach(it => {
+      st.rows.push({ part_code: it.part_code, part_name: it.part_name || "", qty: Number(it.qty) || 1, retail_price: Number(it.retail_price) || 0, unit_price: Number(it.unit_price) || 0, manual_price: !!it.manual_price });
+    });
+    qState = st;
+    qEl("qCode").value = st.code;
+    qEl("qDateTxt").value = qIsoToVn(st.date);
+    setPairDateIso("qValid", "qValidDisplay", asCopy ? qAddDays(st.date, QUOTE_KEEP_DAYS) : (q.valid_until || qAddDays(st.date, QUOTE_KEEP_DAYS)));
+    qEl("qPartnerSelect").value = q.partner_name || "";
+    qEl("qPhone").value = q.partner_phone || "";
+    qEl("qCkPct").value = Number(q.ck_pct || 0);
+    qEl("qNote").value = q.note || "";
+    qEl("qExtraDisc").value = Number(q.discount_amount || 0);
+    const bn = qEl("qEditBanner");
+    if (asCopy) {
+      bn.style.display = "flex";
+      qEl("qEditBannerTxt").textContent = `📋 Nhân bản từ ${q.quote_code} — lưu sẽ tạo báo giá mới (giá giữ như báo giá cũ).`;
+      quoteGenCode(st.date).then(c => { if (qState === st && !st.id) { st.code = c; qEl("qCode").value = c; } });
+    } else {
+      bn.style.display = "flex";
+      qEl("qEditBannerTxt").textContent = `✏ Đang sửa báo giá ${q.quote_code} (lập ngày ${qIsoToVn(q.quote_date)}).`;
+    }
+    quoteRenderRows();
+    quoteSetMode("edit");
+    return true;
+  }
+  async function quoteEditFromList(code) {
+    const q = quoteFind(code);
+    if (!q) return;
+    if (q.status !== "ACTIVE") return showToast("Báo giá đã chuyển thành phiếu xuất nên không sửa được.", true);
+    await quoteLoadIntoForm(q, false);
+  }
+  async function quoteDuplicate(code) {
+    const q = quoteFind(code);
+    if (q) await quoteLoadIntoForm(q, true);
+  }
+  async function quoteDelete(code) {
+    const q = quoteFind(code);
+    if (!q) return;
+    if (!await uiConfirm(`Xóa báo giá ${code}${q.partner_name ? " (" + q.partner_name + ")" : ""}?\n\nXóa là mất hẳn, không khôi phục được.`)) return;
+    const { error } = await sb.from("quotes").delete().eq("id", q.id);
+    if (error) return showToast(quoteErrText(error), true);
+    qList = qList.filter(x => x.id !== q.id);
+    if (qState.id === q.id) quoteResetForm();
+    quoteRenderList();
+    showToast(`Đã xóa báo giá ${code}`, false);
+  }
+
+  // ---------- Chuyển thành phiếu xuất (lấy giá & chiết khấu HIỆN HÀNH) ----------
+  async function quoteConvert(code) {
+    const q = quoteFind(code);
+    if (!q) return;
+    if (q.status !== "ACTIVE") return showToast("Báo giá này đã chuyển thành phiếu xuất rồi.", true);
+    const items = getVoucherItemsSafe({ items: q.items });
+    if (!items.length) return showToast("Báo giá không có mã hàng.", true);
+    if (_cartHasData() && !await uiConfirm("Tab Lập Phiếu Xuất đang có mã hàng chưa lưu.\nChuyển báo giá sẽ THAY toàn bộ nội dung đó. Tiếp tục?")) return;
+    if (!await uiConfirm(`Chuyển báo giá ${code} thành phiếu xuất?\n\nPortal điền sẵn khách và các mã hàng theo GIÁ & CHIẾT KHẤU HIỆN HÀNH.\nKho chỉ bị trừ khi bạn bấm "Lưu đơn hàng" ở tab Lập Phiếu Xuất.`, "Chuyển thành phiếu xuất", true)) return;
+
+    showUpdatingOverlay(true, "⏳ Đang lấy giá hiện hành...");
+    let partMap;
+    try {
+      if (partnersList.length === 0) await loadPartners(false);
+      partMap = await batchFetchPartsByCodes(items.map(it => it.part_code));
+    } catch (e) {
+      showUpdatingOverlay(false);
+      return showToast("Lỗi lấy giá hiện hành: " + (e?.message || e), true);
+    }
+    showUpdatingOverlay(false);
+
+    switchTab("voucher");
+    resetVoucherForm();
+    const pName = (q.partner_name || "").trim();
+    const found = findPartnerByInputName(pName);
+    document.getElementById("vPartnerSelect").value = pName;
+    document.getElementById("vPartner").value = pName;
+    document.getElementById("vPhone").value = q.partner_phone || found?.phone || "";
+    const disc = found ? Number(found.default_discount_pct || 0) : Number(q.ck_pct || 0);
+    document.getElementById("vHeaderDiscountPct").value = disc;
+
+    const newCart = [], missing = [];
+    let changed = 0;
+    items.forEach(it => {
+      const part = partMap && partMap.get(String(it.part_code || "").trim().toUpperCase());
+      if (!part) { missing.push(it.part_code); return; }
+      const retail = Number(part.retail_price || 0);
+      const unit = calcDiscountedPrice(retail, disc);
+      if (Math.round(unit) !== Math.round(Number(it.unit_price || 0))) changed++;
+      newCart.push({
+        part_code: part.part_code, part_name: part.part_name, bin_location: part.bin_location,
+        qty_on_hand: part.qty_on_hand, avg_cost: part.avg_cost, retail_price: retail,
+        wholesale_price: part.wholesale_price, import_price: Number(part.import_price || 0),
+        qty: Number(it.qty) || 1, unit_price: unit, discount_pct: disc, manual_price: false, is_draft: false
+      });
+    });
+    cart = newCart;
+    ensureDraftRowExists();
+    const extra = Number(q.discount_amount || 0);   // phiếu xuất không có ô "giảm thêm" hiển thị → không tự áp, chỉ nhắc
+    document.getElementById("vNote").value = "Từ báo giá " + code;
+    window._quoteConvertCode = code;
+    quoteUpdateVoucherBadge();
+    renderCart();
+    updateCustomerHeaderMeta();
+
+    const parts = [`Đã chuyển báo giá ${code} sang phiếu xuất (${newCart.length} mã).`];
+    if (changed) parts.push(`${changed} dòng đổi giá so với báo giá — kiểm tra lại trước khi lưu.`);
+    if (extra > 0) parts.push(`Báo giá có giảm thêm ${fmtNum(extra)} đ — phiếu xuất không có ô này nên CHƯA áp; chỉnh giá bán nếu muốn giữ.`);
+    if (missing.length) parts.push(`⚠ Không tìm thấy mã: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? "…" : ""}.`);
+    parts.push("Kho chỉ trừ khi bạn bấm Lưu đơn hàng.");
+    showToast(parts.join(" "), missing.length > 0);
+  }
+  function quoteUpdateVoucherBadge() {
+    const b = document.getElementById("vFromQuoteBadge");
+    if (!b) return;
+    const c = window._quoteConvertCode;
+    b.style.display = c ? "" : "none";
+    b.textContent = c ? `📝 Từ báo giá ${c} ✕` : "";
+  }
+  function quoteDetachFromVoucher(silent) {
+    if (!window._quoteConvertCode) return;
+    window._quoteConvertCode = null;
+    quoteUpdateVoucherBadge();
+    if (!silent) {
+      const n = document.getElementById("vNote");
+      if (n && /^Từ báo giá /.test(n.value)) n.value = "";
+      showToast("Đã bỏ liên kết với báo giá — báo giá giữ nguyên.", false);
+    }
+  }
+  async function quoteMarkConverted(code, voucherCode) {
+    try {
+      const { error } = await sb.from("quotes").update({ status: "CONVERTED", converted_voucher_code: voucherCode }).eq("quote_code", code);
+      if (error) { console.warn("quoteMarkConverted:", error.message); return; }
+      const q = quoteFind(code);
+      if (q) { q.status = "CONVERTED"; q.converted_voucher_code = voucherCode; if (qMode === "list") quoteRenderList(); }
+    } catch (e) { console.warn("quoteMarkConverted:", e); }
+  }
+
+  // ---------- In báo giá (không QR, không tồn kho, không công nợ) ----------
+  function quotePrint(q) {
+    const items = getVoucherItemsSafe({ items: q.items });
+    if (!items.length) return showToast("Báo giá không có mã hàng để in.", true);
+    const paper = qEl("qPaper")?.value || "A5 portrait";
+    const isA4 = paper.startsWith("A4");
+    const shopName = localStorage.getItem("shop_name") || "KHO PHỤ TÙNG YAMAHA NHƠN";
+    const shopAddr = localStorage.getItem("shop_addr") || "554 Trần Hưng Đạo - Quy Nhơn - Gia Lai";
+    const shopPhone = localStorage.getItem("shop_phone") || "ĐT: 02563 522 522 - Zalo: 0934 628 769";
+    const ckTxt = v => String(Math.round(Number(v || 0) * 10) / 10).replace(".", ",") + "%";
+    const sub = items.reduce((a, it) => a + Math.abs(Number(it.qty) || 0) * Math.round(Number(it.unit_price) || 0), 0);
+    const extra = Math.min(Number(q.discount_amount || 0), sub);
+    const grand = Math.max(0, sub - extra);
+    const rowsHtml = items.map((it, i) => {
+      const manual = !!it.manual_price;
+      const shown = manual ? it.unit_price : it.retail_price;
+      const ck = (!manual && Number(it.discount_pct) > 0) ? ckTxt(it.discount_pct) : "";
+      const lt = Math.abs(Number(it.qty) || 0) * Math.round(Number(it.unit_price) || 0);
+      return `<tr>
+        <td class="qp-c">${i + 1}</td>
+        <td class="qp-mono">${escapeHtml(it.part_code)}</td>
+        <td>${escapeHtml(it.part_name || "")}</td>
+        <td class="qp-num">${fmtNum(it.qty)}</td>
+        <td class="qp-num">${fmtNum(shown)}</td>
+        <td class="qp-c">${ck}</td>
+        <td class="qp-num">${fmtNum(lt)}</td>
+      </tr>`;
+    }).join("");
+    const sheetHtml = `<div class="quote-p${isA4 ? " q-a4" : ""}">
+      <div class="qp-shop">${escapeHtml(shopName)}</div>
+      <div class="qp-sub">${escapeHtml(shopAddr)}</div>
+      <div class="qp-sub">${escapeHtml(shopPhone)}</div>
+      <h2>BÁO GIÁ</h2>
+      <div class="qp-info">
+        <div><strong>Số:</strong> ${escapeHtml(q.quote_code)}</div>
+        <div><strong>Ngày lập:</strong> ${qIsoToVn(q.quote_date)}</div>
+        <div><strong>Khách hàng:</strong> ${escapeHtml(q.partner_name || "Khách lẻ")}</div>
+        <div><strong>Điện thoại:</strong> ${escapeHtml(q.partner_phone || "")}</div>
+      </div>
+      <table>
+        <colgroup><col style="width:5%"><col style="width:22%"><col style="width:30%"><col style="width:6%"><col style="width:13%"><col style="width:8%"><col style="width:16%"></colgroup>
+        <thead><tr><th>STT</th><th>Mã</th><th>Tên phụ tùng</th><th>SL</th><th>Giá lẻ</th><th>CK</th><th>Thành tiền</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="qp-sum">
+        ${extra > 0 ? `<div><span>Cộng tiền hàng:</span><span>${fmtNum(sub)}</span></div><div><span>Giảm thêm:</span><span>- ${fmtNum(extra)}</span></div>` : ""}
+        <div class="qp-grand"><span>TỔNG BÁO GIÁ:</span><span>${fmtNum(grand)}</span></div>
+      </div>
+      <div class="qp-words"><strong>Bằng chữ:</strong> ${numberToVietnameseWords(grand)} đồng.</div>
+      <div class="qp-foot">${q.note ? `<div><strong>Ghi chú:</strong> ${escapeHtml(q.note)}</div>` : ""}</div>
+    </div>`;
+    // Mở cửa sổ xem trước dùng chung với phiếu xuất kho (In ngay / Chụp phiếu / Đóng / chọn khổ giấy)
+    currentPrintVoucher = null;
+    const titleEl = qEl("printModalTitle");
+    if (titleEl) titleEl.textContent = "Xem trước & In Báo Giá";
+    ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = qEl(id); if (b) b.style.display = "none"; });
+    qEl("printSheet").innerHTML = sheetHtml;
+    const sel = qEl("paperOrientation");
+    if (sel) sel.value = paper === "A4 portrait" ? "a4portrait" : (paper === "A5 landscape" ? "landscape" : "portrait");
+    changePaperSize();
+    const pm = qEl("printModal");
+    pm.style.display = "flex"; fitPrintPreview();
+    const modalBox = pm.querySelector(".modal");
+    if (modalBox) modalBox.scrollTop = 0;
+    const pArea = qEl("printArea");
+    if (pArea) pArea.scrollTop = 0;
+  }
+
+  document.addEventListener("click", (e) => {
+    const pw = document.getElementById("qPartnerWrap");
+    if (pw && !pw.contains(e.target)) { const b = document.getElementById("qPartnerSuggest"); if (b) b.style.display = "none"; }
+    if (!e.target.closest || !e.target.closest("#qRowsBody .inline-cell-wrap")) quoteHideSug();
+  });
 
   // ==================== 3. BÁO CÁO NHẬP - XUẤT - TỒN (NXT) ====================
   function getVoucherItemsSafe(v) {
@@ -8499,6 +9482,7 @@
   async function openPrintModal(v, mode = "DEBT") {
     currentPrintVoucher = v;
     currentPrintMode = mode || "DEBT";
+    ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = ""; });
 
     const titleEl = document.getElementById("printModalTitle");
     if (titleEl) {
@@ -8903,6 +9887,8 @@
       sheet.classList.add("a4portrait");
       styleEl.textContent = "@page { size: A4 portrait; margin: 8mm; }";
     }
+    const qpEl = sheet.querySelector(".quote-p");
+    if (qpEl) qpEl.classList.toggle("q-a4", orient === "a4portrait" || orient === "a4landscape");
     fitPrintPreview();
   }
 
@@ -11384,6 +12370,7 @@
     document.getElementById("vPhone").value = v.partner_phone || "";
     document.getElementById("vNote").value = v.note || "";
     document.getElementById("vUser").value = v.created_by || "thukho";
+    try { quoteDetachFromVoucher(true); } catch (_) {}
     document.getElementById("vDiscount").value = Number(v.discount_amount || 0);
 
     const foundPartner = findPartnerByInputName(v.partner_name);
