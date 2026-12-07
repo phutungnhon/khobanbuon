@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v284</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v285</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1744,6 +1744,29 @@
   </style>
 </head>
 <body>
+<!-- v285: MÀN ĐĂNG NHẬP -->
+<div id="authOverlay" style="display:flex; position:fixed; inset:0; z-index:99999; background:#0f172a; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; color:#0f172a; border-radius:14px; width:100%; max-width:360px; padding:24px 22px; box-shadow:0 20px 50px rgba(0,0,0,.35);">
+    <div style="font-size:12px; font-weight:700; color:#64748b; letter-spacing:.5px;">KHO PHỤ TÙNG SỈ NHƠN</div>
+    <div id="authTitle" style="font-size:20px; font-weight:800; margin:4px 0 16px;">Đăng nhập</div>
+    <div id="authFirstBox" style="display:none;">
+      <label style="font-size:13px; font-weight:600;">Họ tên quản trị</label>
+      <input type="text" id="authFullName" placeholder="Nguyễn Văn A" style="width:100%; margin:4px 0 10px;" />
+    </div>
+    <label style="font-size:13px; font-weight:600;">Tên đăng nhập</label>
+    <input type="text" id="authUser" autocomplete="username" autocapitalize="none" placeholder="vd: binh" style="width:100%; margin:4px 0 10px;"
+      onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('authPass').focus(); }" />
+    <label style="font-size:13px; font-weight:600;">Mật khẩu</label>
+    <input type="password" id="authPass" autocomplete="current-password" style="width:100%; margin:4px 0 14px;"
+      onkeydown="if(event.key==='Enter'){ event.preventDefault(); authSubmit(); }" />
+    <button class="btn btn-primary" id="authBtn" style="width:100%; justify-content:center;" onclick="authSubmit()">Đăng nhập</button>
+    <div id="authMsg" style="min-height:18px; font-size:13px; margin-top:10px; color:#b91c1c;"></div>
+    <div style="display:flex; justify-content:space-between; gap:8px; margin-top:10px; font-size:12px;">
+      <a href="javascript:void(0)" id="authFirstLink" onclick="authToggleFirst()" style="color:#2563eb;">Tạo tài khoản quản trị đầu tiên</a>
+      <a href="javascript:void(0)" onclick="authOpenConfig()" style="color:#64748b;">⚙ Cấu hình kết nối</a>
+    </div>
+  </div>
+</div>
 
 <header class="a1-topbar no-print">
   <div class="a1-brand">
@@ -1765,7 +1788,9 @@
     <span class="status-dot" id="storageBadge" style="cursor:pointer;" onclick="refreshDbStorageBadge(true)" title="Dung lượng lưu trữ Database Supabase (giới hạn 500 MB). Bấm để cập nhật lại.">💾 Lưu trữ: ... / 500 MB</span>
     <span class="status-dot" id="connBadge">Đang kết nối...</span>
     <button type="button" class="btn-header" id="darkModeToggleBtn" onclick="toggleDarkMode()" title="Chuyển đổi giao diện Sáng (Mẫu 1) / Tối (Mẫu 3)">🌙 Tối</button>
-    <button class="btn-header" onclick="toggleConfig()">⚙ Cấu hình & Thông tin in</button>
+    <button class="btn-header" id="cfgHeaderBtn" onclick="toggleConfig()">⚙ Cấu hình & Thông tin in</button>
+    <span class="status-dot" id="authUserBadge" style="display:none;" title="Người đang đăng nhập"></span>
+    <button class="btn-header" id="authLogoutBtn" style="display:none;" onclick="authLogout()">⎋ Đăng xuất</button>
   </div>
 </header>
 
@@ -1812,6 +1837,9 @@
     </button>
     <button class="sb-item" id="tabBtnInventory" onclick="switchTab('inventory')">
       <span class="sb-left"><span class="sb-icon">📦</span><span class="sb-text">Tồn Kho</span></span>
+    </button>
+    <button class="sb-item" id="tabBtnPhanQuyen" data-pq-hidden="1" style="display:none;" onclick="switchTab('phanquyen')">
+      <span class="sb-left"><span class="sb-icon">🔐</span><span class="sb-text">Phân quyền nhân viên</span></span>
     </button>
     <button class="sb-item" id="tabBtnStockCard" onclick="switchTab('stockcard')">
       <span class="sb-left"><span class="sb-icon">📇</span><span class="sb-text">Thẻ kho</span></span>
@@ -3196,6 +3224,30 @@
     </div>
   </div>
 
+  <!-- v285: PHÂN QUYỀN NHÂN VIÊN -->
+  <div class="tab-pane" id="pane-phanquyen">
+    <div class="card">
+      <div class="card-title">
+        <span>🔐 PHÂN QUYỀN NHÂN VIÊN</span>
+        <button class="btn btn-soft" onclick="pqLoad()">⟳ Tải lại</button>
+      </div>
+      <div style="display:grid; grid-template-columns:minmax(220px,280px) minmax(0,1fr); gap:16px; align-items:start;">
+        <div>
+          <div id="pqList" style="display:flex; flex-direction:column; gap:4px; margin-bottom:14px;"></div>
+          <div style="border:1px dashed var(--border, #cbd5e1); border-radius:10px; padding:10px;">
+            <div style="font-weight:700; margin-bottom:6px;">＋ Thêm nhân viên</div>
+            <input type="text" id="pqNewUser" placeholder="Tên đăng nhập (vd: binh)" autocapitalize="none" style="width:100%; margin-bottom:6px;" />
+            <input type="text" id="pqNewName" placeholder="Họ tên" style="width:100%; margin-bottom:6px;" />
+            <input type="text" id="pqNewPass" placeholder="Mật khẩu (tối thiểu 4 ký tự)" style="width:100%; margin-bottom:6px;" />
+            <select id="pqNewRole" style="width:100%; margin-bottom:8px;"></select>
+            <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="pqAdd()">Thêm nhân viên</button>
+          </div>
+        </div>
+        <div id="pqDetail" style="min-width:0;"><div style="color:var(--muted); padding:20px;">Chọn một nhân viên bên trái để xem và sửa quyền.</div></div>
+      </div>
+    </div>
+  </div>
+
     </div>
   </main>
 </div>
@@ -4114,7 +4166,7 @@
   const A1_TAB_TITLES = {
     home: "Trang chủ", voucher: "Lập Phiếu Xuất", orders: "Danh mục đơn hàng", import_voucher: "Nhập Kho", soanhang: "Soạn Hàng", payment: "Thanh toán",
     nxt: "Báo cáo NXT", partners: "Khách sỉ & Công nợ", inventory: "Tồn Kho", stockcard: "Thẻ kho",
-    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", quote: "Báo giá"
+    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", quote: "Báo giá", phanquyen: "Phân quyền"
   };
   let a1OpenTabs = ["home", "voucher"];
   let a1ActiveTab = "voucher";
@@ -4161,10 +4213,10 @@
   const A1_GROUPS = {
     home:{title:"Cổng thông tin", items:["tabBtnHome"]},
     nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnQuote","tabBtnPayment"]},
-    dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnStockCard","tabBtnPartners"]},
+    dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnStockCard","tabBtnPartners","tabBtnPhanQuyen"]},
     bc:{title:"Báo cáo", items:["tabBtnNxt","tabBtnHistory","tabBtnDailySummary"]}
   };
-  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",inventory:"dm",stockcard:"dm",partners:"dm",nxt:"bc",history:"bc",daily_summary:"bc"};
+  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",nxt:"bc",history:"bc",daily_summary:"bc"};
   function selectMainMenu(g) {
     const grp = A1_GROUPS[g];
     if (!grp) return;
@@ -4173,7 +4225,7 @@
     if (head) head.textContent = grp.title;
     document.querySelectorAll("#a1Sidebar .sb-item").forEach(el => {
       const i = grp.items.indexOf(el.id);
-      if (i >= 0) { el.style.display = ""; el.style.order = i + 1; }
+      if (i >= 0 && el.dataset.pqHidden !== "1") { el.style.display = ""; el.style.order = i + 1; }
       else el.style.display = "none";
     });
   }
@@ -4192,7 +4244,7 @@
   const TAB_SLUGS = {
     home: "trang-chu", voucher: "xuat-kho", orders: "don-hang", import_voucher: "nhap-kho",
     soanhang: "soan-hang", quote: "bao-gia", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
-    inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop"
+    inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop", phanquyen: "phan-quyen"
   };
   function tabFromHash() {
     const h = location.hash.replace(/^#\/?/, "");
@@ -4204,6 +4256,7 @@
   });
 
   function switchTab(name) {
+    if (currentUser && !can(name, "xem")) { showToast("Bạn không có quyền vào mục này.", true); return; }
     if (document.getElementById("pane-" + name)) {
       if (!a1OpenTabs.includes(name)) a1OpenTabs.push(name);
       a1ActiveTab = name;
@@ -4231,7 +4284,8 @@
       inventory: "tabBtnInventory",
       stockcard: "tabBtnStockCard",
       history: "tabBtnHistory",
-      daily_summary: "tabBtnDailySummary"
+      daily_summary: "tabBtnDailySummary",
+      phanquyen: "tabBtnPhanQuyen"
     };
     const mapBreadcrumb = {
       home: "Trang chủ Kho Sỉ",
@@ -4246,7 +4300,8 @@
       inventory: "Tồn Kho",
       stockcard: "Thẻ kho (Biến động theo mã phụ tùng)",
       history: "Lịch sử Phiếu Nhập / Xuất",
-      daily_summary: "Báo cáo Tổng hợp Phiếu"
+      daily_summary: "Báo cáo Tổng hợp Phiếu",
+      phanquyen: "Phân quyền nhân viên"
     };
     if (mapBtn[name] && document.getElementById(mapBtn[name])) {
       document.getElementById(mapBtn[name]).classList.add("active");
@@ -4259,6 +4314,7 @@
     if (name === "orders") initOrdersTab();
     if (name === "soanhang") soanInit();
     if (name === "quote") quoteInit();
+    if (name === "phanquyen") pqInit();
     if (name === "import_voucher") {
       if (!importCart.some(r => !r.is_draft && r.part_code)) {
         _forceShowImpDraft = true;
@@ -4332,10 +4388,376 @@
 
   const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 giờ
 
+  // ==================== v285: ĐĂNG NHẬP & PHÂN QUYỀN ====================
+  const AUTH_DOMAIN = "khonhon.local";
+  let currentUser = null;          // dòng nhan_vien của người đang đăng nhập
+  let authFirstMode = false;
+  const PQ_TABS = [
+    ["voucher", "Lập phiếu xuất"], ["orders", "Danh mục đơn hàng"], ["import_voucher", "Nhập kho"],
+    ["soanhang", "Soạn hàng"], ["quote", "Báo giá"], ["payment", "Thanh toán"],
+    ["nxt", "Báo cáo NXT & Excel"], ["partners", "Khách sỉ & Công nợ"], ["inventory", "Tồn kho"],
+    ["stockcard", "Thẻ kho"], ["history", "Lịch sử phiếu"], ["daily_summary", "Tổng hợp phiếu"]
+  ];
+  const PQ_ACTS = [["xem", "Xem"], ["them", "Thêm"], ["sua", "Sửa"], ["xoa", "Xóa / Hủy"], ["in", "In, Excel"]];
+  const PQ_SPECIALS = [
+    ["sua_gia_tay", "Sửa giá tay (phiếu xuất, báo giá)"],
+    ["sua_phieu_da_luu", "Sửa phiếu đã lưu (từ Lịch sử)"],
+    ["chot_ton", "Chốt / nạp tồn kho từ Excel"],
+    ["cau_hinh", "Cấu hình & thông tin in"],
+    ["phan_quyen", "Quản lý phân quyền nhân viên"]
+  ];
+  const PQ_ROLES = [["admin", "Quản trị (toàn quyền)"], ["kho", "Thủ kho"], ["bh", "Bán hàng"], ["kt", "Kế toán"], ["xem", "Chỉ xem"]];
+  // Các nút thao tác được chặn theo quyền: tab -> hành động -> tên hàm ("*" = theo tab đang mở)
+  const PQ_GUARDS = {
+    voucher: { them: ["saveVoucher", "saveAndTransferVoucher"] },
+    orders: { xoa: ["cancelOrderFromCatalog"] },
+    import_voucher: { them: ["saveImportVoucher"] },
+    soanhang: { in: ["soanExportExcel", "soanPrint"] },
+    quote: { them: ["quoteSave"], sua: ["quoteEditFromList"], xoa: ["quoteDelete"], in: ["quoteExportExcel", "quotePrintCurrent", "quotePrintFromList"] },
+    payment: { them: ["addPaymentEntry", "importFromPaymentPasteBox", "deductPaymentFromStoreDebt"], sua: ["saveStoreDiscountFromModal"], xoa: ["deletePaymentRow", "deleteSelectedPaymentRows"], in: ["exportPaymentTableToExcel"] },
+    nxt: { sua: ["saveBinInfo"], in: ["exportNxtToExcel", "exportNxtDailyToExcel", "exportMonthlyWorkbook"] },
+    partners: { sua: ["savePartner"], xoa: ["deletePartner"], in: ["exportSinglePartnerDebtWorkbook", "exportAllActivePartnersDebtWorkbooks", "printDebtStatement"] },
+    inventory: { in: ["exportInventoryToExcel"] },
+    stockcard: { in: ["exportStockCardToExcel"] },
+    daily_summary: { in: ["printDailySummarySheet", "exportDailySummaryExcel"] },
+    "*": { xoa: ["cancelSelectedVouchers", "cancelVoucher"], in: ["reprintVoucher"] }
+  };
+  const PQ_SPECIAL_GUARDS = {
+    sua_phieu_da_luu: ["editVoucherFromHistory"],
+    chot_ton: ["openResetStockFromExcelPopup", "submitResetStockFromExcelPopup", "applyExactStockListFromModal", "handleOpeningStockFileUpload", "handleThreeColOpeningExcel"],
+    sua_gia_tay: ["applyImportPriceToRow"],
+    cau_hinh: ["toggleConfig", "saveConfig"]
+  };
+
+  function isAdminUser() { return !!currentUser && currentUser.role === "admin"; }
+  function canSp(k) { return !!currentUser && (isAdminUser() || Number(currentUser.specials?.[k]) === 1); }
+  function can(tab, act) {
+    if (!currentUser) return false;
+    if (isAdminUser() || tab === "home") return true;
+    if (tab === "phanquyen") return canSp("phan_quyen");
+    const p = currentUser.perms?.[tab];
+    return !!(p && Number(p.xem) === 1 && Number(p[act || "xem"]) === 1);
+  }
+  function usernameToEmail(u) { return String(u || "").trim().toLowerCase() + "@" + AUTH_DOMAIN; }
+
+  function authShow(msg) {
+    const o = document.getElementById("authOverlay");
+    if (o) o.style.display = "flex";
+    const m = document.getElementById("authMsg");
+    if (m) { m.textContent = msg || ""; m.style.color = /^Đang/.test(msg || "") ? "#64748b" : "#b91c1c"; }
+    setTimeout(() => document.getElementById("authUser")?.focus(), 50);
+  }
+  function authHide() { const o = document.getElementById("authOverlay"); if (o) o.style.display = "none"; }
+  function authToggleFirst() {
+    authFirstMode = !authFirstMode;
+    document.getElementById("authFirstBox").style.display = authFirstMode ? "" : "none";
+    document.getElementById("authTitle").textContent = authFirstMode ? "Tạo tài khoản quản trị" : "Đăng nhập";
+    document.getElementById("authBtn").textContent = authFirstMode ? "Tạo & đăng nhập" : "Đăng nhập";
+    document.getElementById("authFirstLink").textContent = authFirstMode ? "← Quay lại đăng nhập" : "Tạo tài khoản quản trị đầu tiên";
+    authShow("");
+  }
+  function authOpenConfig() {
+    authHide();
+    const p = document.getElementById("configPanel");
+    if (p) { p.style.display = "block"; p.scrollIntoView({ behavior: "smooth" }); }
+  }
+
+  async function authStart() {
+    authShow("Đang kiểm tra đăng nhập...");
+    try {
+      const { data } = await sb.auth.getSession();
+      if (!data?.session) return authShow("");
+      if (!(await authLoadMe())) return;
+      authHide();
+      applyPermissions();
+      afterAuthInit();
+    } catch (err) {
+      authShow("Không kiểm tra được đăng nhập: " + (err?.message || err));
+    }
+  }
+
+  async function authLoadMe() {
+    const { data: ud, error: ue } = await sb.auth.getUser();
+    if (ue || !ud?.user) { try { await sb.auth.signOut(); } catch (_) {} authShow(""); return false; }
+    const { data, error } = await sb.from("nhan_vien").select("*").eq("user_id", ud.user.id).maybeSingle();
+    if (error) { authShow("Lỗi đọc quyền: " + error.message + " — đã chạy file phan-quyen-supabase.sql chưa?"); return false; }
+    if (!data || !data.allow_login) {
+      await sb.auth.signOut();
+      authShow("Tài khoản đang bị khóa hoặc chưa được cấp quyền. Liên hệ quản trị.");
+      return false;
+    }
+    currentUser = data;
+    return true;
+  }
+
+  async function authSubmit() {
+    if (!sb) return authShow("Chưa cấu hình kết nối Supabase.");
+    const user = (document.getElementById("authUser").value || "").trim().toLowerCase();
+    const pass = document.getElementById("authPass").value || "";
+    if (!user || !pass) return authShow("Nhập tên đăng nhập và mật khẩu.");
+    const btn = document.getElementById("authBtn");
+    btn.disabled = true;
+    try {
+      if (authFirstMode) {
+        const fullName = (document.getElementById("authFullName").value || "").trim();
+        authShow("Đang tạo tài khoản quản trị...");
+        const { error } = await sb.rpc("create_first_admin", { p_username: user, p_full_name: fullName, p_password: pass });
+        if (error) return authShow(error.message);
+      } else {
+        authShow("Đang đăng nhập...");
+      }
+      const { error } = await sb.auth.signInWithPassword({ email: usernameToEmail(user), password: pass });
+      if (error) {
+        const m = String(error.message || "");
+        return authShow(/banned/i.test(m) ? "Tài khoản đang bị khóa. Liên hệ quản trị." : (/invalid/i.test(m) ? "Sai tên đăng nhập hoặc mật khẩu." : m));
+      }
+      location.reload();   // tải lại app sạch với phiên đăng nhập mới
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function authLogout() {
+    const ok = await uiConfirm("Đăng xuất khỏi app?", "Đăng xuất", true);
+    if (!ok) return;
+    try { await sb.auth.signOut(); } catch (_) {}
+    location.reload();
+  }
+
+  function pqWrap(fn, check) {
+    const orig = window[fn];
+    if (typeof orig !== "function" || orig._pq) return;
+    const w = function (...args) {
+      if (!check(args)) { showToast("Bạn không có quyền thực hiện thao tác này.", true); return; }
+      return orig.apply(this, args);
+    };
+    w._pq = true;
+    window[fn] = w;
+  }
+
+  function applyPermissions() {
+    if (!currentUser) return;
+    const badge = document.getElementById("authUserBadge");
+    if (badge) { badge.style.display = ""; badge.textContent = "👤 " + (currentUser.full_name || currentUser.username); }
+    const lo = document.getElementById("authLogoutBtn");
+    if (lo) lo.style.display = "";
+    const cfgBtn = document.getElementById("cfgHeaderBtn");
+    if (cfgBtn && !canSp("cau_hinh")) cfgBtn.style.display = "none";
+
+    // Ẩn mục menu không có quyền Xem
+    const btnOf = { voucher: "tabBtnVoucher", orders: "tabBtnOrders", import_voucher: "tabBtnImportVoucher", soanhang: "tabBtnSoanHang",
+      quote: "tabBtnQuote", payment: "tabBtnPayment", nxt: "tabBtnNxt", partners: "tabBtnPartners", inventory: "tabBtnInventory",
+      stockcard: "tabBtnStockCard", history: "tabBtnHistory", daily_summary: "tabBtnDailySummary", phanquyen: "tabBtnPhanQuyen" };
+    Object.entries(btnOf).forEach(([tab, id]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (can(tab, "xem")) { delete el.dataset.pqHidden; }
+      else { el.dataset.pqHidden = "1"; el.style.display = "none"; }
+    });
+
+    // Chặn thao tác theo quyền
+    Object.entries(PQ_GUARDS).forEach(([tab, acts]) => {
+      Object.entries(acts).forEach(([act, fns]) => {
+        fns.forEach(fn => pqWrap(fn, () => can(tab === "*" ? a1ActiveTab : tab, act)));
+      });
+    });
+    Object.entries(PQ_SPECIAL_GUARDS).forEach(([k, fns]) => fns.forEach(fn => pqWrap(fn, () => canSp(k))));
+    pqWrap("updateCartItem", a => a[1] !== "unit_price" || canSp("sua_gia_tay") || (setTimeout(() => { try { renderCart(); } catch (_) {} }, 0), false));
+    pqWrap("quoteRowInput", a => a[1] !== "price" || canSp("sua_gia_tay") || (setTimeout(() => { try { quoteRenderRows(); } catch (_) {} }, 0), false));
+
+    // Bỏ các tab đang mở mà không có quyền
+    a1OpenTabs = a1OpenTabs.filter(t => can(t, "xem"));
+    if (!a1OpenTabs.includes("home")) a1OpenTabs.unshift("home");
+    if (!can(a1ActiveTab, "xem")) {
+      const first = PQ_TABS.find(([t]) => can(t, "xem"));
+      switchTab(first ? first[0] : "home");
+    } else {
+      try { a1SyncGroupFromTab(a1ActiveTab); } catch (_) {}
+      renderA1TabStrip();
+    }
+  }
+
+  // ---------- Màn Phân quyền ----------
+  let pqUsers = [];
+  let pqDraft = null;
+
+  function pqPreset(role) {
+    const perms = {}, specials = {};
+    const set = (tabs, arr) => tabs.forEach(t => { perms[t] = { xem: arr[0], them: arr[1], sua: arr[2], xoa: arr[3], in: arr[4] }; });
+    const all = PQ_TABS.map(t => t[0]);
+    if (role === "admin") { set(all, [1, 1, 1, 1, 1]); PQ_SPECIALS.forEach(([k]) => specials[k] = 1); }
+    else if (role === "kho") { set(all, [1, 0, 0, 0, 0]); set(["voucher", "import_voucher", "soanhang", "inventory", "stockcard"], [1, 1, 1, 0, 1]); set(["quote", "payment"], [0, 0, 0, 0, 0]); specials.chot_ton = 1; }
+    else if (role === "bh") { set(all, [0, 0, 0, 0, 0]); set(["voucher", "quote", "orders"], [1, 1, 1, 0, 1]); set(["inventory", "partners", "stockcard"], [1, 0, 0, 0, 0]); specials.sua_gia_tay = 1; }
+    else if (role === "kt") { set(all, [1, 0, 0, 0, 1]); set(["payment", "partners", "nxt", "daily_summary", "history"], [1, 1, 1, 0, 1]); specials.sua_phieu_da_luu = 1; }
+    else set(all, [1, 0, 0, 0, 0]);
+    return { perms, specials };
+  }
+
+  function pqInit() {
+    const sel = document.getElementById("pqNewRole");
+    if (sel && !sel.options.length) sel.innerHTML = PQ_ROLES.map(([v, l]) => `<option value="${v}"${v === "bh" ? " selected" : ""}>${l}</option>`).join("");
+    pqLoad();
+  }
+
+  async function pqLoad(selectId) {
+    if (!can("phanquyen")) return;
+    const { data, error } = await sb.from("nhan_vien").select("*").order("created_at", { ascending: true });
+    if (error) return showToast("Lỗi tải nhân viên: " + error.message, true);
+    pqUsers = data || [];
+    const keep = selectId || pqDraft?.user_id;
+    pqDraft = null;
+    const u = pqUsers.find(x => x.user_id === keep);
+    if (u) pqSelect(u.user_id); else { pqRenderList(); document.getElementById("pqDetail").innerHTML = `<div style="color:var(--muted); padding:20px;">Chọn một nhân viên bên trái để xem và sửa quyền.</div>`; }
+  }
+
+  function pqRenderList() {
+    const box = document.getElementById("pqList");
+    if (!box) return;
+    box.innerHTML = pqUsers.map(u => {
+      const on = pqDraft && pqDraft.user_id === u.user_id;
+      const role = (PQ_ROLES.find(r => r[0] === u.role) || [, u.role])[1];
+      return `<button type="button" class="btn ${on ? "btn-primary" : "btn-soft"}" style="justify-content:flex-start; text-align:left; width:100%; display:block;" onclick="pqSelect('${u.user_id}')">
+        <div style="font-weight:700;">${escapeHtml(u.full_name || u.username)}</div>
+        <div style="font-size:11.5px; opacity:.85;">${escapeHtml(u.username)} • ${escapeHtml(role)} • ${u.allow_login ? "✅ được đăng nhập" : "⛔ khóa đăng nhập"}</div>
+      </button>`;
+    }).join("") || `<div style="color:var(--muted);">Chưa có nhân viên.</div>`;
+  }
+
+  function pqSelect(id) {
+    const u = pqUsers.find(x => x.user_id === id);
+    if (!u) return;
+    pqDraft = JSON.parse(JSON.stringify(u));
+    pqDraft.perms = pqDraft.perms || {}; pqDraft.specials = pqDraft.specials || {};
+    pqRenderList();
+    pqRenderDetail();
+  }
+
+  function pqRenderDetail() {
+    const d = pqDraft, box = document.getElementById("pqDetail");
+    if (!d || !box) return;
+    const isSelf = currentUser && d.user_id === currentUser.user_id;
+    const isAdm = d.role === "admin";
+    const dis = (!d.allow_login || isAdm) ? " disabled" : "";
+    const grid = PQ_TABS.map(([t, label]) => {
+      const p = d.perms[t] || {};
+      return `<tr><td style="text-align:left;">${label}</td>${PQ_ACTS.map(([a]) =>
+        `<td style="text-align:center;"><input type="checkbox"${(isAdm || Number(p[a]) === 1) ? " checked" : ""}${dis} onchange="pqTog('${t}','${a}',this.checked)" /></td>`).join("")}</tr>`;
+    }).join("");
+    const sp = PQ_SPECIALS.map(([k, label]) =>
+      `<label style="display:flex; gap:6px; align-items:center; font-weight:500;"><input type="checkbox"${(isAdm || Number(d.specials[k]) === 1) ? " checked" : ""}${dis} onchange="pqDraft.specials['${k}']=this.checked?1:0" /> ${label}</label>`).join("");
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <div>
+          <label style="font-size:12px;">Họ tên</label>
+          <input type="text" value="${escapeHtml(d.full_name || "")}" style="min-width:220px;" oninput="pqDraft.full_name=this.value" />
+          <div style="font-size:12px; color:var(--muted); margin-top:3px;">Tên đăng nhập: <strong>${escapeHtml(d.username)}</strong>${isSelf ? " (bạn)" : ""}</div>
+        </div>
+        <label style="display:flex; gap:8px; align-items:center; font-weight:700; font-size:14px; padding:8px 12px; border-radius:10px; background:${d.allow_login ? "#dcfce7" : "#fee2e2"}; color:${d.allow_login ? "#166534" : "#991b1b"};">
+          <input type="checkbox"${d.allow_login ? " checked" : ""}${isSelf ? " disabled" : ""} onchange="pqToggleLogin(this.checked)" /> Cho phép đăng nhập
+        </label>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+        <span style="font-weight:600;">Vai trò mẫu</span>
+        <select onchange="pqApplyRole(this.value)"${isSelf ? " disabled" : ""}>${PQ_ROLES.map(([v, l]) => `<option value="${v}"${v === d.role ? " selected" : ""}>${l}</option>`).join("")}</select>
+        <span style="font-size:12px; color:var(--muted);">${isAdm ? "Quản trị có toàn quyền." : "Chọn vai trò để tích sẵn, rồi chỉnh từng ô."}</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; min-width:520px;">
+          <thead><tr><th style="text-align:left;">Mục</th>${PQ_ACTS.map(([, l]) => `<th style="text-align:center;">${l}</th>`).join("")}</tr></thead>
+          <tbody>${grid}</tbody>
+        </table>
+      </div>
+      <div style="font-weight:700; margin:14px 0 6px;">Quyền đặc biệt</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:6px;">${sp}</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center;">
+        <button class="btn btn-primary" onclick="pqSave()">💾 Lưu quyền</button>
+        <input type="text" id="pqResetPass" placeholder="Mật khẩu mới" style="width:150px;" />
+        <button class="btn btn-soft" onclick="pqResetPassword()">🔑 Đặt lại mật khẩu</button>
+        ${isSelf ? "" : `<button class="btn btn-muted" style="margin-left:auto; color:#b91c1c;" onclick="pqDelete()">🗑 Xóa nhân viên</button>`}
+      </div>`;
+  }
+
+  function pqTog(tab, act, on) {
+    const p = pqDraft.perms[tab] = pqDraft.perms[tab] || {};
+    p[act] = on ? 1 : 0;
+    if (on && act !== "xem") p.xem = 1;                 // có quyền thao tác thì phải xem được
+    if (!on && act === "xem") PQ_ACTS.forEach(([a]) => p[a] = 0);  // bỏ Xem = ẩn hẳn mục
+    pqRenderDetail();
+  }
+
+  function pqApplyRole(role) {
+    const pr = pqPreset(role);
+    pqDraft.role = role; pqDraft.perms = pr.perms; pqDraft.specials = pr.specials;
+    pqRenderDetail();
+  }
+
+  async function pqSave() {
+    const d = pqDraft;
+    if (!d) return;
+    const { error } = await sb.from("nhan_vien").update({ full_name: (d.full_name || "").trim(), role: d.role, perms: d.perms, specials: d.specials }).eq("user_id", d.user_id);
+    if (error) return showToast("Lỗi lưu quyền: " + error.message, true);
+    showToast("✔ Đã lưu quyền cho " + (d.full_name || d.username) + ". Nhân viên mở lại app để áp dụng.", false);
+    pqLoad(d.user_id);
+  }
+
+  async function pqToggleLogin(allow) {
+    const d = pqDraft;
+    const { error } = await sb.rpc("admin_set_login", { p_user: d.user_id, p_allow: !!allow });
+    if (error) { showToast("Lỗi: " + error.message, true); return pqRenderDetail(); }
+    showToast(allow ? "Đã mở đăng nhập." : "Đã khóa đăng nhập.", false);
+    pqLoad(d.user_id);
+  }
+
+  async function pqResetPassword() {
+    const pass = (document.getElementById("pqResetPass")?.value || "").trim();
+    if (pass.length < 4) return showToast("Mật khẩu mới tối thiểu 4 ký tự.", true);
+    const { error } = await sb.rpc("admin_set_password", { p_user: pqDraft.user_id, p_password: pass });
+    if (error) return showToast("Lỗi đặt mật khẩu: " + error.message, true);
+    showToast("✔ Đã đặt mật khẩu mới cho " + pqDraft.username, false);
+    document.getElementById("pqResetPass").value = "";
+  }
+
+  async function pqDelete() {
+    const d = pqDraft;
+    const ok = await uiConfirm(`Xóa hẳn nhân viên "${d.full_name || d.username}"?\nNếu chỉ tạm nghỉ, nên bỏ tích "Cho phép đăng nhập" thay vì xóa.`, "Xóa nhân viên");
+    if (!ok) return;
+    const { error } = await sb.rpc("admin_delete_user", { p_user: d.user_id });
+    if (error) return showToast("Lỗi xóa: " + error.message, true);
+    showToast("Đã xóa nhân viên.", false);
+    pqDraft = null;
+    pqLoad();
+  }
+
+  async function pqAdd() {
+    const user = (document.getElementById("pqNewUser").value || "").trim().toLowerCase();
+    const name = (document.getElementById("pqNewName").value || "").trim();
+    const pass = (document.getElementById("pqNewPass").value || "").trim();
+    const role = document.getElementById("pqNewRole").value || "xem";
+    if (!/^[a-z0-9._-]{2,30}$/.test(user)) return showToast("Tên đăng nhập: chữ thường không dấu, số, . _ - (2–30 ký tự).", true);
+    if (pass.length < 4) return showToast("Mật khẩu tối thiểu 4 ký tự.", true);
+    const pr = pqPreset(role);
+    const { data, error } = await sb.rpc("admin_create_user", { p_username: user, p_full_name: name, p_password: pass, p_role: role, p_perms: pr.perms, p_specials: pr.specials });
+    if (error) return showToast("Lỗi thêm nhân viên: " + error.message, true);
+    ["pqNewUser", "pqNewName", "pqNewPass"].forEach(id => document.getElementById(id).value = "");
+    showToast(`✔ Đã thêm "${user}". Đăng nhập bằng tên này và mật khẩu vừa đặt.`, false);
+    pqLoad(data);
+  }
+
   function initSupabase(url, key) {
     try {
       sb = window.supabase.createClient(url, key);
       document.getElementById("connBadge").textContent = "● Đã kết nối Supabase";
+      authStart();
+    } catch (err) {
+      document.getElementById("connBadge").textContent = "○ Lỗi kết nối";
+      showToast("Lỗi kết nối Supabase: " + err.message, true);
+      authShow("Lỗi kết nối Supabase: " + err.message);
+    }
+  }
+
+  // v285: chỉ tải dữ liệu sau khi đã đăng nhập & được phép
+  function afterAuthInit() {
+    try {
       generateVoucherCode();
       loadPartners(false);
       loadPeriodLock();
@@ -4352,10 +4774,10 @@
         if (el && cachedTxt) el.textContent = cachedTxt;
       }
     } catch (err) {
-      document.getElementById("connBadge").textContent = "○ Lỗi kết nối";
-      showToast("Lỗi kết nối Supabase: " + err.message, true);
+      showToast("Lỗi tải dữ liệu: " + err.message, true);
     }
   }
+
 
   async function generateVoucherCode() {
     const codeInput = document.getElementById("vCode");
