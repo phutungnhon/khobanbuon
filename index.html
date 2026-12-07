@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v280</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v284</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2399,6 +2399,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-primary" id="qBtnSave" onclick="quoteSave(false)">💾 Lưu báo giá</button>
             <button class="btn btn-soft" onclick="quotePrintCurrent()" title="Xem trước & in nội dung đang soạn, không lưu">🖨 In</button>
+            <button class="btn btn-soft" onclick="quoteExportExcel()" title="Xuất báo giá đang soạn ra file Excel">📊 Xuất Excel</button>
             <button class="btn btn-muted" onclick="quoteNewClick()">🆕 Báo giá mới</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -6414,6 +6415,23 @@
   }
   function qNum(v) { return Math.max(0, parseFloat(String(v ?? "").replace(/[^0-9.]/g, "")) || 0); }
   function qEl(id) { return document.getElementById(id); }
+  // v282: tính tổng báo giá giống phiếu xuất — Giảm giá làm tròn nghìn, Công nợ = Doanh thu - Giảm giá
+  function qCalcTotals(rows, extra) {
+    const rt = v => Math.round(Number(v || 0) / 1000) * 1000;
+    let pRev = 0, pDebt = 0, mRev = 0, mDebt = 0;
+    (rows || []).forEach(r => {
+      if (!r || !r.part_code) return;
+      const q = Math.abs(Number(r.qty) || 0);
+      const sell = Math.round(Number(r.unit_price) || 0);
+      const rev = q * (Math.round(Number(r.retail_price) || 0) || sell);
+      const debt = q * sell;
+      if (r.manual_price) { mRev += rev; mDebt += debt; } else { pRev += rev; pDebt += debt; }
+    });
+    pDebt = Math.max(0, pDebt - (Number(extra) || 0));   // báo giá cũ có "giảm thêm"
+    const pDisc = rt(Math.max(0, pRev - pDebt)), mDisc = rt(Math.max(0, mRev - mDebt));
+    pDebt = Math.max(0, pRev - pDisc); mDebt = Math.max(0, mRev - mDisc);
+    return { pRev, pDisc, pDebt, mRev, mDisc, mDebt, rev: pRev + mRev, disc: rt(pDisc + mDisc), grand: pDebt + mDebt };
+  }
   function qLine(r) { return Math.abs(Number(r.qty) || 0) * Math.round(Number(r.unit_price) || 0); }
   function qSubtotal() { return qState.rows.reduce((a, r) => a + qLine(r), 0); }
   function qExtra() { return Math.min(Math.round(qNum(qEl("qExtraDisc")?.value) / 1000) * 1000, qSubtotal()); }
@@ -6590,6 +6608,23 @@
   function qNewDraft() { return { code: "", name: "", qty: 1 }; }
   function qSugEl(i, f) { return qEl(`qSug_${f}_${i}`); }
   function quoteHideSug() { document.querySelectorAll("#qRowsBody .inline-suggest-box").forEach(b => { b.style.display = "none"; }); }
+  // v283: dòng trống đã có mã -> tìm đúng mã trong bảng giá; không có thì thành mã ngoài bảng giá (giữ tên, giá lẻ vừa nhập)
+  async function quoteDraftToRow(i, retailVal) {
+    const st = qState, d = st.drafts[i];
+    if (!d) return;
+    const code = String(d.code || "").trim().toUpperCase();
+    if (!code) { quoteFocusDraft(i); return showToast("Nhập mã phụ tùng trước", true); }
+    clearTimeout(qSugTimer); qSugSeq++;
+    let found = null;
+    if (sb) {
+      const { data, error } = await sb.from("parts_master").select("part_code, part_name, retail_price").eq("part_code", code).limit(1);
+      if (error) return showToast("Lỗi tra cứu phụ tùng: " + error.message, true);
+      found = (data || [])[0] || null;
+    }
+    if (qState !== st || !st.drafts.includes(d)) return;
+    if (found) return quoteAddFromDraft(d, found);
+    quoteAddFromDraft(d, { part_code: code, part_name: String(d.name || "").trim(), retail_price: qNum(retailVal), custom: true });
+  }
   function quoteFocusDraft(i) { const el = qEl("qDraft_code_" + i); if (el) { el.focus(); el.select(); } }
   function quoteAddDraft() {
     qState.drafts.push(qNewDraft());
@@ -6656,6 +6691,7 @@
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (open && list.length) quotePickPart(i, f, box._active || 0);
+      else if (f === "name" && String(qState.drafts[i]?.code || "").trim()) quoteDraftToRow(i, 0);
       else quoteEnterCode(i, e.target.value);
     } else if (e.key === "Escape") {
       clearTimeout(qSugTimer); qSugSeq++;
@@ -6669,7 +6705,12 @@
     clearTimeout(qSugTimer); qSugSeq++;
     const list = await quoteFetchParts(v);
     if (qState !== st || !st.drafts.includes(d)) return;
-    if (!list.length) return showToast(`Không tìm thấy phụ tùng "${v}"`, true);
+    if (!list.length) {
+      // v281: mã ngoài bảng giá -> vẫn thêm vào báo giá, tự nhập tên & giá bán lẻ
+      quoteAddFromDraft(d, { part_code: v.toUpperCase(), part_name: d.name || "", retail_price: 0, custom: true });
+      showToast(`Mã "${v.toUpperCase()}" không có trong bảng giá — đã thêm, hãy nhập tên và giá bán lẻ`, false);
+      return;
+    }
     const exact = list.find(p => String(p.part_code).toUpperCase() === v.toUpperCase());
     quoteAddFromDraft(d, exact || list[0]);
   }
@@ -6687,7 +6728,7 @@
       return idx;
     }
     const retail = Number(p.retail_price || 0);
-    qState.rows.push({ part_code: p.part_code, part_name: p.part_name || "", qty, retail_price: retail, unit_price: calcDiscountedPrice(retail, qCk()), manual_price: false });
+    qState.rows.push({ part_code: p.part_code, part_name: p.part_name || "", qty, retail_price: retail, unit_price: calcDiscountedPrice(retail, qCk()), manual_price: false, custom: !!p.custom });
     return qState.rows.length - 1;
   }
   function quoteAddFromDraft(d, p) {
@@ -6696,8 +6737,8 @@
     qState.drafts.splice(qState.drafts.indexOf(d), 1);
     if (!qState.drafts.length) qState.drafts.push(qNewDraft());
     quoteRenderRows();
-    const q = qEl("qQty_" + idx);
-    if (q) { q.focus(); q.select(); }   // nhập SL ngay; Enter ở ô SL sang dòng trống
+    const q = qEl((p.custom ? (!String(p.part_name || "").trim() ? "qName_" : (!Number(p.retail_price) ? "qRetail_" : "qQty_")) : "qQty_") + idx);
+    if (q) { q.focus(); q.select(); }   // nhập SL ngay (mã ngoài bảng giá: nhập tên trước); Enter ở ô SL sang dòng trống
   }
   // Dán nhiều dòng từ Excel: mỗi dòng "mã" hoặc "mã <tab> SL"
   async function quoteDraftPaste(e, i) {
@@ -6706,7 +6747,11 @@
     e.preventDefault();
     const items = text.split(/\r?\n/).map(line => {
       const c = line.split("\t").map(x => x.trim());
-      return { code: (c[0] || "").toUpperCase(), qty: parseInt(String(c[1] || "").replace(/[^0-9]/g, ""), 10) || 1 };
+      // v283: cột sau mã có thể là tên (chữ) hoặc SL (số)
+      const rest = c.slice(1).filter(Boolean);
+      const qtyCol = rest.find(x => /^[0-9.,]+$/.test(x));
+      const nameCol = rest.find(x => !/^[0-9.,]+$/.test(x)) || "";
+      return { code: (c[0] || "").toUpperCase(), name: nameCol, qty: parseInt(String(qtyCol || "").replace(/[^0-9]/g, ""), 10) || 1 };
     }).filter(x => x.code);
     if (!items.length) return;
     if (!sb) return showToast("Chưa kết nối dữ liệu phụ tùng.", true);
@@ -6723,14 +6768,13 @@
     items.forEach(x => {
       const p = found.get(x.code);
       if (p) quotePushPart(p, x.qty);
-      else missing.push({ code: x.code, name: "", qty: x.qty });
+      else { quotePushPart({ part_code: x.code, part_name: x.name, retail_price: 0, custom: true }, x.qty); missing.push(x.code); }
     });
     const at = st.drafts.indexOf(d);
     if (at >= 0 && !d.code && !d.name) st.drafts.splice(at, 1);
-    st.drafts.push(...missing);
     if (!st.drafts.length) st.drafts.push(qNewDraft());
     quoteRenderRows();
-    showToast(`Đã thêm ${items.length - missing.length} dòng` + (missing.length ? `, ${missing.length} mã không tìm thấy (còn lại ở cuối bảng)` : ""), missing.length > 0);
+    showToast(`Đã thêm ${items.length} dòng` + (missing.length ? ` (${missing.length} mã ngoài bảng giá — hãy nhập giá bán lẻ)` : ""), false);
   }
 
   // ---------- Bảng dòng hàng ----------
@@ -6740,10 +6784,17 @@
     const filled = qState.rows.map((r, i) => `<tr>
         <td style="text-align:center; color:var(--muted);">${i + 1}</td>
         <td style="font-family:Consolas,monospace; font-weight:600;">${escapeHtml(r.part_code)}<div style="margin-top:2px; font-family:inherit;">${qStockHtml(r.part_code)}</div></td>
-        <td>${escapeHtml(r.part_name)}</td>
+        <td>${r.custom
+          ? `<input type="text" id="qName_${i}" value="${escapeHtml(r.part_name)}" placeholder="Nhập tên phụ tùng..." style="width:100%; padding:5px 7px;"
+              oninput="quoteRowInput(${i}, 'name', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); const n=document.getElementById('qRetail_${i}'); if(n){ n.focus(); n.select(); } }" />
+             <span class="badge badge-manual" style="margin-top:3px; display:inline-block;">ngoài bảng giá</span>`
+          : escapeHtml(r.part_name)}</td>
         <td style="text-align:right;"><input type="text" inputmode="numeric" id="qQty_${i}" value="${Number(r.qty) || 0}" style="width:64px; text-align:right;"
           oninput="quoteRowInput(${i}, 'qty', this.value)" onkeydown="quoteQtyKey(event)" onfocus="this.select()" /></td>
-        <td style="text-align:right;">${fmtNum(r.retail_price)}</td>
+        <td style="text-align:right;">${r.custom
+          ? `<input type="text" inputmode="numeric" id="qRetail_${i}" value="${Math.round(Number(r.retail_price) || 0)}" style="width:96px; text-align:right;"
+              oninput="quoteRowInput(${i}, 'retail', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); const n=document.getElementById('qQty_${i}'); if(n){ n.focus(); n.select(); } }" onfocus="this.select()" />`
+          : fmtNum(r.retail_price)}</td>
         <td id="qCkCell_${i}" style="text-align:center;">${r.manual_price ? '<span class="badge badge-manual">giá tay</span>' : (ck > 0 ? ck + "%" : "—")}</td>
         <td style="text-align:right;"><input type="text" inputmode="numeric" id="qPrice_${i}" value="${Math.round(Number(r.unit_price) || 0)}" class="${r.manual_price ? "input-manual" : ""}" style="width:96px; text-align:right;"
           oninput="quoteRowInput(${i}, 'price', this.value)" onblur="quoteCommitPrice(${i})" onkeydown="if(event.key==='Enter'){ event.preventDefault(); this.blur(); }" onfocus="this.select()" /></td>
@@ -6761,8 +6812,9 @@
         ${cell(d, i, "code", "Điền hoặc dán mã...", "font-family:Consolas,monospace; font-weight:600;")}
         ${cell(d, i, "name", "Hoặc gõ tên phụ tùng để tìm...", "")}
         <td style="text-align:right;"><input type="text" inputmode="numeric" value="${Number(d.qty) || 0}" style="width:64px; text-align:right;"
-          oninput="quoteDraftQty(${i}, this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); quoteFocusDraft(${i}); }" onfocus="this.select()" /></td>
-        ${blank}<td style="text-align:center; color:var(--muted);">—</td>${blank}${blank}
+          oninput="quoteDraftQty(${i}, this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); if (String(qState.drafts[${i}]?.code || '').trim()) quoteDraftToRow(${i}, 0); else quoteFocusDraft(${i}); }" onfocus="this.select()" /></td>
+        <td style="text-align:right;"><input type="text" inputmode="numeric" placeholder="Giá lẻ" title="Nhập giá bán lẻ cho mã ngoài bảng giá rồi Enter" style="width:96px; text-align:right;"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); quoteDraftToRow(${i}, this.value); }" onfocus="this.select()" /></td><td style="text-align:center; color:var(--muted);">—</td>${blank}${blank}
         <td style="text-align:center;">${qState.drafts.length > 1 ? `<button class="btn btn-muted btn-sm" onclick="quoteRemoveDraft(${i})" title="Xóa dòng">✕</button>` : ""}</td>
       </tr>`);
     tb.innerHTML = filled.concat(drafts).join("");
@@ -6778,6 +6830,17 @@
     if (field === "qty") {
       const n = parseInt(String(val ?? "").replace(/[^0-9]/g, ""), 10);
       r.qty = isNaN(n) ? 0 : n;
+    } else if (field === "name") {
+      r.part_name = String(val || "");
+      return;
+    } else if (field === "retail") {
+      // v281: đổi giá bán lẻ mã ngoài bảng giá -> giá bán tính lại theo CK (trừ khi đã nhập giá tay)
+      r.retail_price = qNum(val);
+      if (!r.manual_price) {
+        r.unit_price = calcDiscountedPrice(r.retail_price, qCk());
+        const pi = qEl("qPrice_" + i);
+        if (pi) pi.value = Math.round(Number(r.unit_price) || 0);
+      }
     } else {
       const v = qNum(val);
       r.unit_price = v;
@@ -6808,22 +6871,11 @@
   }
   function quoteRenderTotals() {
     // Phụ tùng = dòng giá theo CK; Nhớt - HC = dòng giá tay (giống bảng tổng ở tab xuất kho)
-    let pRev = 0, pDebt = 0, mRev = 0, mDebt = 0;
-    qState.rows.forEach(r => {
-      if (!r.part_code) return;
-      const q = Math.abs(Number(r.qty) || 0);
-      const rev = q * Math.round(Number(r.retail_price) || 0);
-      const debt = qLine(r);
-      if (r.manual_price) { mRev += rev; mDebt += debt; } else { pRev += rev; pDebt += debt; }
-    });
-    // Báo giá cũ có "giảm thêm" (ô đã bỏ): tính vào cột Phụ Tùng để tổng vẫn khớp
-    const extra = qExtra();
-    pDebt = Math.max(0, pDebt - extra);
-    const pDisc = Math.max(0, pRev - pDebt), mDisc = Math.max(0, mRev - mDebt);
+    const { pRev, pDisc, pDebt, mRev, mDisc, mDebt, disc } = qCalcTotals(qState.rows, qExtra());
     const set = (id, v) => { const e = qEl(id); if (e) e.textContent = fmtNum(v); };
     set("qCatPartRev", pRev); set("qCatPartDisc", pDisc); set("qCatPartDebt", pDebt);
     set("qCatManualRev", mRev); set("qCatManualDisc", mDisc); set("qCatManualDebt", mDebt);
-    set("qSumRev", pRev + mRev); set("qSumDisc", pDisc + mDisc); set("qGrandTxt", pDebt + mDebt);
+    set("qSumRev", pRev + mRev); set("qSumDisc", disc); set("qGrandTxt", pDebt + mDebt);
     quoteRenderMeta();
   }
   function quoteRenderMeta() {
@@ -6852,6 +6904,7 @@
       retail_price: Math.round(Number(r.retail_price) || 0),
       discount_pct: r.manual_price ? 0 : ck,
       manual_price: !!r.manual_price,
+      custom: !!r.custom,
       unit_price: Math.round(Number(r.unit_price) || 0),
       line_total: qLine(r)
     }));
@@ -6867,12 +6920,122 @@
       note: qEl("qNote").value.trim() || null,
       items,
       discount_amount: extra,
-      total_amount: Math.max(0, sub - extra),
+      total_amount: qCalcTotals(rows, extra).grand,
       created_by: (qEl("vUser")?.value || "thukho").trim() || "thukho"
     };
     return base;
   }
 
+  // v284: xuất báo giá đang soạn ra Excel (cùng bố cục bảng in)
+  async function quoteExportExcel() {
+    const base = quoteCollect();
+    if (!base) return;
+    if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
+    try {
+      const code = qState.code || qEl("qCode").value || "";
+      const items = [...base.items].sort((a, b) => (getItemPriorityRank(a) - getItemPriorityRank(b)) || compareExcelCode(a.part_code, b.part_code));
+      const qt = qCalcTotals(items, base.discount_amount);
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("Báo giá", { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } } });
+      ws.columns = [{ width: 6 }, { width: 18 }, { width: 38 }, { width: 7 }, { width: 13 }, { width: 14 }, { width: 13 }, { width: 14 }];
+      const thin = { style: "thin", color: { argb: "FF475569" } };
+      const border = { top: thin, left: thin, bottom: thin, right: thin };
+      const numFmt = "#,##0";
+      const vn = iso => iso ? qIsoToVn(iso) : "";
+
+      ws.mergeCells("A1:H1");
+      Object.assign(ws.getCell("A1"), { value: "BÁO GIÁ" });
+      ws.getCell("A1").font = { bold: true, size: 16 };
+      ws.getCell("A1").alignment = { horizontal: "center" };
+      const info = [
+        ["Số báo giá:", code, "Ngày lập:", vn(base.quote_date)],
+        ["Khách hàng:", base.partner_name || "Khách lẻ", "Hiệu lực đến:", vn(base.valid_until)],
+        ["Điện thoại:", base.partner_phone || "", "Chiết khấu:", (Number(base.ck_pct) || 0) + "%"]
+      ];
+      info.forEach((r, k) => {
+        const row = ws.getRow(3 + k);
+        row.getCell(1).value = r[0]; row.getCell(3).value = r[1];
+        row.getCell(6).value = r[2]; row.getCell(7).value = r[3];
+        ws.mergeCells(3 + k, 1, 3 + k, 2); ws.mergeCells(3 + k, 7, 3 + k, 8);
+        row.getCell(1).font = { bold: true }; row.getCell(6).font = { bold: true };
+      });
+
+      const hr = 7;
+      const head = ws.getRow(hr);
+      head.values = ["STT", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "SL", "GIÁ BÁN LẺ", "DOANH THU", "GIÁ BÁN", "CÔNG NỢ"];
+      head.eachCell(c => {
+        c.font = { bold: true }; c.border = border;
+        c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+      });
+      head.height = 30;
+
+      let r = hr + 1, totQty = 0;
+      items.forEach((it, i) => {
+        const qty = Math.abs(Number(it.qty) || 0);
+        const sell = Math.round(Number(it.unit_price) || 0);
+        const retail = Math.round(Number(it.retail_price) || 0) || sell;
+        totQty += qty;
+        const row = ws.getRow(r);
+        row.values = [i + 1, it.part_code, it.part_name || "", qty, retail, qty * retail, sell, qty * sell];
+        row.eachCell({ includeEmpty: true }, (c, col) => {
+          c.border = border;
+          if (col >= 5) c.numFmt = numFmt;
+          if (col === 1 || col === 4) c.alignment = { horizontal: "center" };
+          if (it.manual_price) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+        });
+        row.getCell(2).font = { name: "Consolas", bold: true };
+        row.getCell(8).font = { bold: true };
+        r++;
+      });
+
+      const tot = ws.getRow(r);
+      ws.mergeCells(r, 1, r, 3);
+      tot.getCell(1).value = "TỔNG CỘNG:";
+      tot.getCell(4).value = totQty;
+      tot.getCell(6).value = qt.rev;
+      tot.getCell(8).value = qt.grand;
+      for (let c = 1; c <= 8; c++) {
+        const cell = tot.getCell(c);
+        cell.border = border; cell.font = { bold: true };
+        if (c >= 5) cell.numFmt = numFmt;
+      }
+      tot.getCell(1).alignment = { horizontal: "right" };
+      tot.getCell(4).alignment = { horizontal: "center" };
+      r += 2;
+
+      const sumRows = [["Doanh thu:", qt.rev], ["Giảm giá:", qt.disc], ["TỔNG BÁO GIÁ:", qt.grand]];
+      sumRows.forEach(([lbl, v], k) => {
+        const row = ws.getRow(r + k);
+        ws.mergeCells(r + k, 5, r + k, 7);
+        row.getCell(5).value = lbl; row.getCell(8).value = v;
+        row.getCell(5).alignment = { horizontal: "right" };
+        row.getCell(8).numFmt = numFmt;
+        row.getCell(5).font = { bold: true }; row.getCell(8).font = { bold: true, color: k === 2 ? { argb: "FFB91C1C" } : undefined };
+      });
+      r += sumRows.length + 1;
+      ws.mergeCells(r, 1, r, 8);
+      ws.getCell(r, 1).value = "Bằng chữ: " + numberToVietnameseWords(qt.grand) + " đồng.";
+      ws.getCell(r, 1).font = { italic: true };
+      if (base.note) {
+        r++; ws.mergeCells(r, 1, r, 8);
+        ws.getCell(r, 1).value = "Ghi chú: " + base.note;
+      }
+
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const who = base.partner_name ? " " + sanitizeExcelFilename(base.partner_name) : "";
+      const fileName = `${code || "BaoGia"}${who}.xlsx`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      showToast(`✔ Đã xuất ${fileName}`, false);
+    } catch (err) {
+      showToast("Lỗi xuất Excel báo giá: " + (err?.message || err), true);
+    }
+  }
   function quotePrintCurrent() {
     const base = quoteCollect();
     if (base) quotePrint({ ...base, quote_code: qState.code || qEl("qCode").value });
@@ -6976,7 +7139,7 @@
     if (qState.rows.length && !await uiConfirm("Báo giá đang soạn có phụ tùng chưa lưu sẽ bị thay thế. Tiếp tục?")) return false;
     const st = { id: asCopy ? null : q.id, code: asCopy ? "" : q.quote_code, date: asCopy ? qToday() : (q.quote_date || qToday()), rows: [], drafts: [qNewDraft()] };
     getVoucherItemsSafe({ items: q.items }).forEach(it => {
-      st.rows.push({ part_code: it.part_code, part_name: it.part_name || "", qty: Number(it.qty) || 1, retail_price: Number(it.retail_price) || 0, unit_price: Number(it.unit_price) || 0, manual_price: !!it.manual_price });
+      st.rows.push({ part_code: it.part_code, part_name: it.part_name || "", qty: Number(it.qty) || 1, retail_price: Number(it.retail_price) || 0, unit_price: Number(it.unit_price) || 0, manual_price: !!it.manual_price, custom: !!it.custom });
     });
     qState = st;
     qEl("qCode").value = st.code;
@@ -7128,7 +7291,8 @@
       : Number((items.find(it => !it.manual_price && Number(it.discount_pct) > 0) || {}).discount_pct || 0);
     const sub = items.reduce((a, it) => a + Math.abs(Number(it.qty) || 0) * Math.round(Number(it.unit_price) || 0), 0);
     const extra = Math.min(Number(q.discount_amount || 0), sub);
-    const grand = Math.max(0, sub - extra);
+    const qt = qCalcTotals(items, extra);
+    const grand = qt.grand;
     let totQty = 0, totRev = 0, totDebt = 0;
     const rowsHtml = items.map((it, i) => {
       const qty = Math.abs(Number(it.qty) || 0);
@@ -7177,7 +7341,7 @@
             <td></td>
             <td class="num p-full-val" style="font-weight:bold;">${fmtNum(totRev)}</td>
             <td></td>
-            <td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(totDebt)} đ</td>
+            <td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(extra > 0 ? totDebt : grand)} đ</td>
           </tr>
         </tbody>
       </table>
