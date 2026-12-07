@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v274</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v280</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -647,9 +647,9 @@
     .quote-p h2 { text-align: center; margin: 8px 0 4px; font-size: 19px; letter-spacing: 4px; }
     .quote-p .qp-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; margin: 6px 0 8px; font-size: 11.5px; }
     .quote-p .qp-info .full { grid-column: 1 / -1; }
-    .quote-p table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-    .quote-p th, .quote-p td { border: 1px solid #000; padding: 3px 4px; font-size: 11px; vertical-align: top; overflow-wrap: anywhere; }
-    .quote-p th { color: #000 !important; background: #e5e7eb !important; text-transform: uppercase; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .quote-p table:not(.p-table) { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .quote-p table:not(.p-table) th, .quote-p table:not(.p-table) td { border: 1px solid #000; padding: 3px 4px; font-size: 11px; vertical-align: top; overflow-wrap: anywhere; }
+    .quote-p table:not(.p-table) th { color: #000 !important; background: #e5e7eb !important; text-transform: uppercase; font-size: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .quote-p thead { display: table-header-group; }
     .quote-p tr { break-inside: avoid; page-break-inside: avoid; }
     .quote-p td.qp-num { text-align: right; white-space: nowrap; }
@@ -661,7 +661,7 @@
     .quote-p .qp-words { margin-top: 6px; font-style: italic; }
     .quote-p .qp-foot { margin-top: 8px; font-size: 11px; }
     .quote-p.q-a4 { font-size: 13px; }
-    .quote-p.q-a4 th, .quote-p.q-a4 td { font-size: 12.5px; }
+    .quote-p.q-a4 table:not(.p-table) th, .quote-p.q-a4 table:not(.p-table) td { font-size: 12.5px; }
     .quote-p.q-a4 .qp-shop { font-size: 17px; }
     @media print {
       body.print-quote > *:not(#quotePrintArea) { display: none !important; }
@@ -2406,7 +2406,8 @@
           <select id="qPaper" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="quoteSavePaper(this.value)" title="Khổ giấy khi in báo giá">
             <option value="A5 portrait">Khổ A5 dọc</option>
             <option value="A5 landscape">Khổ A5 ngang</option>
-            <option value="A4 portrait">Khổ A4 dọc</option>
+            <option value="A4 portrait">Khổ A4 dọc — Mặc định</option>
+            <option value="A4 landscape">Khổ A4 ngang</option>
           </select>
           </div>
         </div>
@@ -5361,7 +5362,10 @@
       const expectedAuto = calcDiscountedPrice(item.retail_price, getHeaderDiscountPct());
       item.unit_price = newPrice;
       item.discount_pct = 0;
+      const _wasManual = !!item.manual_price;
       item.manual_price = (newPrice !== expectedAuto);
+      if (item.manual_price && !_wasManual) item._moveTop = true;
+      if (!item.manual_price) delete item._moveTop;
 
       const priceInp = document.getElementById("priceInput_" + idx);
       const trEl = document.getElementById("cartRow_" + idx);
@@ -5435,6 +5439,11 @@
 
   function commitManualPriceSort(idx) {
     if (!cart[idx] || cart[idx].is_draft) return;
+    // v279: vừa nhập giá tay -> đưa dòng đó lên đầu bảng
+    if (cart[idx].manual_price && cart[idx]._moveTop) {
+      delete cart[idx]._moveTop;
+      if (idx > 0) { const [mv] = cart.splice(idx, 1); cart.unshift(mv); }
+    }
     renderCart();
   }
 
@@ -6421,7 +6430,7 @@
   function quoteInit() {
     if (!qInited) {
       qInited = true;
-      const paper = localStorage.getItem("quote_paper") || "A5 portrait";
+      const paper = localStorage.getItem("quote_paper_v276") || "A4 portrait";
       if (qEl("qPaper")) qEl("qPaper").value = paper;
       quoteResetForm();
     }
@@ -6429,7 +6438,7 @@
     if (sb && partnersList.length === 0) loadPartners(false);
     quotePurgeExpired();   // lớp 1: mở tab là dọn báo giá quá hạn
   }
-  function quoteSavePaper(v) { try { localStorage.setItem("quote_paper", v); } catch (_) {} }
+  function quoteSavePaper(v) { try { localStorage.setItem("quote_paper_v276", v); } catch (_) {} }
 
   function quoteSetMode(m) {
     qMode = m === "list" ? "list" : "edit";
@@ -6737,7 +6746,7 @@
         <td style="text-align:right;">${fmtNum(r.retail_price)}</td>
         <td id="qCkCell_${i}" style="text-align:center;">${r.manual_price ? '<span class="badge badge-manual">giá tay</span>' : (ck > 0 ? ck + "%" : "—")}</td>
         <td style="text-align:right;"><input type="text" inputmode="numeric" id="qPrice_${i}" value="${Math.round(Number(r.unit_price) || 0)}" class="${r.manual_price ? "input-manual" : ""}" style="width:96px; text-align:right;"
-          oninput="quoteRowInput(${i}, 'price', this.value)" onfocus="this.select()" /></td>
+          oninput="quoteRowInput(${i}, 'price', this.value)" onblur="quoteCommitPrice(${i})" onkeydown="if(event.key==='Enter'){ event.preventDefault(); this.blur(); }" onfocus="this.select()" /></td>
         <td id="qLine_${i}" style="text-align:right; font-weight:600;">${fmtNum(qLine(r))}</td>
         <td style="text-align:center;"><button class="btn btn-muted btn-sm" onclick="quoteRemoveRow(${i})" title="Xóa dòng">✕</button></td>
       </tr>`);
@@ -6772,7 +6781,10 @@
     } else {
       const v = qNum(val);
       r.unit_price = v;
+      const _wasManual = !!r.manual_price;
       r.manual_price = Math.round(v) !== calcDiscountedPrice(r.retail_price, qCk());
+      if (r.manual_price && !_wasManual) r._moveTop = true;
+      if (!r.manual_price) delete r._moveTop;
       const pi = qEl("qPrice_" + i);
       if (pi) pi.classList.toggle("input-manual", r.manual_price);
       const cc = qEl("qCkCell_" + i);
@@ -6781,6 +6793,14 @@
     const lc = qEl("qLine_" + i);
     if (lc) lc.textContent = fmtNum(qLine(r));
     quoteRenderTotals();
+  }
+  // v279: vừa nhập giá tay -> đưa dòng đó lên đầu bảng
+  function quoteCommitPrice(i) {
+    const r = qState.rows[i];
+    if (!r || !r._moveTop) return;
+    delete r._moveTop;
+    if (r.manual_price && i > 0) { qState.rows.splice(i, 1); qState.rows.unshift(r); }
+    quoteRenderRows();
   }
   function quoteRemoveRow(i) {
     qState.rows.splice(i, 1);
@@ -7092,47 +7112,74 @@
 
   // ---------- In báo giá (không QR, không tồn kho, không công nợ) ----------
   function quotePrint(q) {
-    const items = getVoucherItemsSafe({ items: q.items });
+    // Sắp xếp giống phiếu xuất: giá nhập tay lên đầu, rồi hàng đặt, rồi hàng thường; trong nhóm theo mã
+    const items = [...getVoucherItemsSafe({ items: q.items })].sort((a, b) => {
+      const rankDiff = getItemPriorityRank(a) - getItemPriorityRank(b);
+      if (rankDiff !== 0) return rankDiff;
+      return compareExcelCode(a.part_code, b.part_code);
+    });
     if (!items.length) return showToast("Báo giá không có mã hàng để in.", true);
-    const paper = qEl("qPaper")?.value || "A5 portrait";
+    const paper = qEl("qPaper")?.value || "A4 portrait";
     const isA4 = paper.startsWith("A4");
-    const shopName = localStorage.getItem("shop_name") || "KHO PHỤ TÙNG YAMAHA NHƠN";
-    const shopAddr = localStorage.getItem("shop_addr") || "554 Trần Hưng Đạo - Quy Nhơn - Gia Lai";
-    const shopPhone = localStorage.getItem("shop_phone") || "ĐT: 02563 522 522 - Zalo: 0934 628 769";
     const ckTxt = v => String(Math.round(Number(v || 0) * 10) / 10).replace(".", ",") + "%";
+    // v280: % chiết khấu của báo giá (báo giá cũ chưa lưu ck_pct thì lấy từ dòng không nhập giá tay)
+    const ckPrint = (q.ck_pct !== undefined && q.ck_pct !== null)
+      ? Number(q.ck_pct) || 0
+      : Number((items.find(it => !it.manual_price && Number(it.discount_pct) > 0) || {}).discount_pct || 0);
     const sub = items.reduce((a, it) => a + Math.abs(Number(it.qty) || 0) * Math.round(Number(it.unit_price) || 0), 0);
     const extra = Math.min(Number(q.discount_amount || 0), sub);
     const grand = Math.max(0, sub - extra);
+    let totQty = 0, totRev = 0, totDebt = 0;
     const rowsHtml = items.map((it, i) => {
-      const manual = !!it.manual_price;
-      const shown = manual ? it.unit_price : it.retail_price;
-      const ck = (!manual && Number(it.discount_pct) > 0) ? ckTxt(it.discount_pct) : "";
-      const lt = Math.abs(Number(it.qty) || 0) * Math.round(Number(it.unit_price) || 0);
-      return `<tr>
-        <td class="qp-c">${i + 1}</td>
-        <td class="qp-mono">${escapeHtml(it.part_code)}</td>
-        <td>${escapeHtml(it.part_name || "")}</td>
-        <td class="qp-num">${fmtNum(it.qty)}</td>
-        <td class="qp-num">${fmtNum(shown)}</td>
-        <td class="qp-c">${ck}</td>
-        <td class="qp-num">${fmtNum(lt)}</td>
+      const qty = Math.abs(Number(it.qty) || 0);
+      const sell = Math.round(Number(it.unit_price) || 0);
+      const retail = Math.round(Number(it.retail_price) || 0) || sell;
+      const rev = qty * retail, debt = qty * sell;
+      totQty += qty; totRev += rev; totDebt += debt;
+      return `<tr class="${it.manual_price ? "p-row-manual" : ""}">
+        <td class="ctr p-full-val">${i + 1}</td>
+        <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(it.part_code)}</td>
+        <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}</td>
+        <td class="ctr p-full-val">${fmtNum(qty)}</td>
+        <td class="num p-full-val">${fmtNum(retail)}</td>
+        <td class="num p-full-val">${fmtNum(rev)}</td>
+        <td class="num p-full-val">${fmtNum(sell)}</td>
+        <td class="num p-full-val" style="font-weight:bold;">${fmtNum(debt)}</td>
       </tr>`;
     }).join("");
     const sheetHtml = `<div class="quote-p${isA4 ? " q-a4" : ""}">
-      <div class="qp-shop">${escapeHtml(shopName)}</div>
-      <div class="qp-sub">${escapeHtml(shopAddr)}</div>
-      <div class="qp-sub">${escapeHtml(shopPhone)}</div>
       <h2>BÁO GIÁ</h2>
       <div class="qp-info">
         <div><strong>Số:</strong> ${escapeHtml(q.quote_code)}</div>
         <div><strong>Ngày lập:</strong> ${qIsoToVn(q.quote_date)}</div>
         <div><strong>Khách hàng:</strong> ${escapeHtml(q.partner_name || "Khách lẻ")}</div>
         <div><strong>Điện thoại:</strong> ${escapeHtml(q.partner_phone || "")}</div>
+        <div><strong>Chiết khấu:</strong> ${ckTxt(ckPrint)}</div>
       </div>
-      <table>
-        <colgroup><col style="width:5%"><col style="width:22%"><col style="width:30%"><col style="width:6%"><col style="width:13%"><col style="width:8%"><col style="width:16%"></colgroup>
-        <thead><tr><th>STT</th><th>Mã</th><th>Tên phụ tùng</th><th>SL</th><th>Giá lẻ</th><th>CK</th><th>Thành tiền</th></tr></thead>
-        <tbody>${rowsHtml}</tbody>
+      <table class="p-table p-table-main" style="width:100%; table-layout:fixed;">
+        <thead>
+          <tr>
+            <th style="width:32px;">STT</th>
+            <th style="width:128px;">MÃ PHỤ TÙNG</th>
+            <th>TÊN PHỤ TÙNG</th>
+            <th style="width:40px;">SL</th>
+            <th style="width:92px;">GIÁ BÁN LẺ</th>
+            <th style="width:92px;">DOANH THU</th>
+            <th style="width:92px;">GIÁ BÁN</th>
+            <th style="width:92px;">CÔNG NỢ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+          <tr>
+            <td colspan="3" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>
+            <td class="ctr" style="font-weight:bold;">${fmtNum(totQty)}</td>
+            <td></td>
+            <td class="num p-full-val" style="font-weight:bold;">${fmtNum(totRev)}</td>
+            <td></td>
+            <td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(totDebt)} đ</td>
+          </tr>
+        </tbody>
       </table>
       <div class="qp-sum">
         ${extra > 0 ? `<div><span>Cộng tiền hàng:</span><span>${fmtNum(sub)}</span></div><div><span>Giảm thêm:</span><span>- ${fmtNum(extra)}</span></div>` : ""}
@@ -7148,7 +7195,7 @@
     ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = qEl(id); if (b) b.style.display = "none"; });
     qEl("printSheet").innerHTML = sheetHtml;
     const sel = qEl("paperOrientation");
-    if (sel) sel.value = paper === "A4 portrait" ? "a4portrait" : (paper === "A5 landscape" ? "landscape" : "portrait");
+    if (sel) sel.value = paper === "A4 landscape" ? "a4landscape" : (paper === "A4 portrait" ? "a4portrait" : (paper === "A5 landscape" ? "landscape" : "portrait"));
     changePaperSize();
     const pm = qEl("printModal");
     pm.style.display = "flex"; fitPrintPreview();
@@ -14519,6 +14566,15 @@
     }
   }
 
+  // v279: vừa nhập giá tay -> đưa dòng đó lên đầu bảng
+  function commitImportManualPrice(idx) {
+    const it = importCart[idx];
+    if (!it || it.is_draft || !it._moveTop) return;
+    delete it._moveTop;
+    if (it.manual_price && idx > 0) { importCart.splice(idx, 1); importCart.unshift(it); }
+    renderImportCart();
+  }
+
   function updateImportCartItem(idx, field, val) {
     const item = importCart[idx];
     if (!item) return;
@@ -14533,7 +14589,10 @@
     } else if (field === "unit_price") {
       const n = Math.max(0, parseFloat(String(val || "").replace(/[^0-9.-]/g, "")) || 0);
       item.unit_price = n;
+      const _wasManual = !!item.manual_price;
       item.manual_price = (n !== pickImportMasterPrice(item));
+      if (item.manual_price && !_wasManual) item._moveTop = true;
+      if (!item.manual_price) delete item._moveTop;
     } else if (field === "invoice_code") {
       item.invoice_code = val;
       // v250: gõ tay mã hóa đơn/số đơn hàng -> cập nhật ngay màu ô vị trí (đỏ nếu đơn Tồn Kho)
@@ -14639,7 +14698,7 @@
               value="${fmtNum(item.unit_price)}"
               onfocus="this.value = String(Math.round(Number(importCart[${idx}]?.unit_price || 0))); this.select();"
               oninput="updateImportCartItem(${idx}, 'unit_price', this.value)"
-              onblur="this.value = fmtNum(importCart[${idx}]?.unit_price || 0); renderImportTotals();"
+              onblur="this.value = fmtNum(importCart[${idx}]?.unit_price || 0); renderImportTotals(); commitImportManualPrice(${idx});"
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); this.blur(); }" />
           </td>
           <td class="num" style="font-weight:700; color:var(--primary);" id="impLineTotal_${idx}">
