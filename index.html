@@ -7828,7 +7828,7 @@
     for (let _try = 0; _try < 4 && error && /duplicate key|stock_vouchers_pkey|already exists/i.test(String(error.message || "")); _try++) {
       if (_isAutoExpCode) {
         const dIso = vnDayOf(txDateIso) || toInputDate(new Date());
-        const mSeq = cleanCode(voucherCode).match(/(\d+)$/);
+        const mSeq = cleanCode(voucherCode).match(/^(?:X\d{6}|NHTL-\d{6}-)(\d{1,4})$/i);
         voucherCode = await computeNextExportVoucherCode(txType, dIso, mSeq ? parseInt(mSeq[1], 10) : 0);
         _codeNoteExtra = ` (tự chuyển sang số ${cleanCode(voucherCode)})`;
       } else {
@@ -18888,7 +18888,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       try {
         const { data, error } = await sb.from("stock_vouchers").select("voucher_code").like("voucher_code", `${xPrefix}%`).limit(5000);
         if (!error && Array.isArray(data)) {
-          const re = new RegExp(`^${xPrefix}(\d+)$`, "i");
+          const re = new RegExp(`^${xPrefix}(\\d{1,4})$`, "i");   // v300: \\d (trước đây bị mất dấu \ nên không bao giờ khớp); chỉ nhận 1-4 chữ số để bỏ qua mã rác cũ
           for (const row of data) {
             const m = cleanCode(row.voucher_code).toUpperCase().match(re);
             if (m) { const q = parseInt(m[1], 10); if (!isNaN(q) && q > maxSeq) maxSeq = q; }
@@ -18916,7 +18916,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const { data: hit } = await sb.from("stock_vouchers").select("voucher_code").eq("voucher_code", base).limit(1);
       if (Array.isArray(hit) && hit.length > 0) {
         const dIso = vnDayOf(txDateIso) || toInputDate(new Date());
-        const mSeq = base.match(/(\d+)$/);
+        const mSeq = base.match(/^(?:X\d{6}|NHTL-\d{6}-)(\d{1,4})$/i);
         const nextCode = await computeNextExportVoucherCode(vType, dIso, mSeq ? parseInt(mSeq[1], 10) : 0);
         return { ok: true, dbCode: nextCode, displayCode: nextCode, bumped: true, rotated: false };
       }
