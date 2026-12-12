@@ -2499,12 +2499,7 @@
             <input type="hidden" id="vPartnerMskh" />
             <input type="hidden" id="vPartner" />
             <input type="hidden" id="vPhone" />
-            <div style="display:flex; gap:6px; margin-top:5px; align-items:center;">
-              <input type="text" id="vNote" placeholder="Ghi chú đơn hàng / điều kiện giao in trên phiếu..." style="flex:1; padding:5px 8px; font-size:12.5px;" />
-              <select id="vNoteTemplateSelect" style="width:185px; flex:0 0 auto; padding:5px 8px; font-size:12px;" onchange="applyNoteTemplateToVoucher(this.value)" title="Chọn nhanh mẫu ghi chú đã lưu">
-                <option value="">-- Mẫu ghi chú --</option>
-              </select>
-            </div>
+            <input type="hidden" id="vNote" />
           </div>
           <div style="width:122px; flex:0 0 auto;">
             <label style="white-space:nowrap;">Mức CK KH (%)</label>
@@ -14936,6 +14931,19 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         })));
         if (!data || data.length < 1000) break;
       }
+      // v299: tải dòng hàng để tính Tổng tiền đúng như ô Tổng ở phiếu xuất (kể cả mã hết tồn / âm kho)
+      if (body) body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tính tổng tiền ${all.length} đơn...</td></tr>`;
+      try {
+        await ensureOrdersItemsLoaded(all);
+        all.forEach(v => {
+          if (Array.isArray(v.items) && v.items.length) {
+            v._calc_revenue = computeVoucherRevenue(v);
+            v._grand = computeVoucherGrandLikeForm(v);
+          }
+          v.items = undefined;   // giữ nhẹ DOM; Sửa/In sẽ tự tải lại dòng hàng như trước
+          v._lite = true;
+        });
+      } catch (_) { /* lỗi tải dòng hàng -> dùng tạm total_amount trong DB */ }
       ordersList = all;
       window._ordersQueried = true;
       renderOrdersTable();
@@ -15004,7 +15012,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const sentRows = rows.filter(v => !isSavedPending(v));
     const rb = document.getElementById("ordTotalRevBadge"), nb = document.getElementById("ordTotalDebtBadge");
     if (rb) rb.textContent = `Doanh thu: ${fmtNum(sentRows.reduce((t, v) => t + computeVoucherRevenue(v), 0))} đ`;
-    if (nb) nb.textContent = `Công nợ: ${fmtNum(sentRows.reduce((t, v) => t + computeVoucherNetRounded(v), 0))} đ`;
+    if (nb) nb.textContent = `Công nợ: ${fmtNum(sentRows.reduce((t, v) => t + ordGrand(v), 0))} đ`;
     if (!rows.length) {
       body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">Không có đơn hàng nào phù hợp bộ lọc.</td></tr>`;
       return;
@@ -15037,7 +15045,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         <td>${escapeHtml(v.partner_name || "Khách lẻ")}</td>
         <td>${escapeHtml(v.note || "")}</td>
         <td class="num">${fmtNum(computeVoucherRevenue(v))} đ</td>
-        <td class="num" style="font-weight:700;">${fmtNum(computeVoucherNetRounded(v))} đ</td>
+        <td class="num" style="font-weight:700;">${fmtNum(ordGrand(v))} đ</td>
         <td>${stBadge}</td>
         <td style="text-align:center; white-space:nowrap;">${actions}</td>
       </tr>`;
@@ -15081,7 +15089,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       let r = hr + 1, sRev = 0, sNet = 0, dRev = 0, dNet = 0, pendCnt = 0;
       rows.forEach((v, i) => {
         const pend = isSavedPending(v);
-        const rev = computeVoucherRevenue(v), net = computeVoucherNetRounded(v);
+        const rev = computeVoucherRevenue(v), net = ordGrand(v);
         sRev += rev; sNet += net;
         if (pend) pendCnt++; else { dRev += rev; dNet += net; }
         const row = ws.getRow(r++);
@@ -19111,6 +19119,33 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       return Math.max(0, rRetail - rPct - rPrice);
     }
     return Math.max(0, r1k(Number(v?.total_amount || 0)));
+  }
+
+  // v299: "Tổng tiền" của đơn = đúng công thức ô "Tổng" ở phiếu xuất (renderCartTotals),
+  // tính từ TẤT CẢ dòng hàng, kể cả mã không có tồn kho / tồn âm (không phụ thuộc cột total_amount trong DB)
+  function computeVoucherGrandLikeForm(v) {
+    const items = getVoucherItemsSafe(v);
+    if (!items.length) return computeVoucherNetRounded(v);
+    const isInternal = typeof isInternalExportType === "function" ? isInternalExportType(String(v?.tx_type || "")) : String(v?.tx_type || "") === "EXPORT_SERVICE";
+    const r1k = (x) => Math.round(Number(x || 0) / 1000) * 1000;
+    let subtotal = 0, partRev = 0, partDebt = 0, manualRev = 0, manualAmount = 0;
+    for (const it of items) {
+      const q = Math.abs(Number(it.qty || 0));
+      const sp = Math.round(Number(it.unit_price || 0));
+      const rp = isInternal ? 0 : Math.round(Number(it.retail_price || it.unit_price || 0));
+      const lineDebt = sp > 0 ? q * sp : Math.abs(Number(it.line_total || 0));
+      subtotal += lineDebt;
+      if (it.manual_price) { manualRev += q * rp; manualAmount += lineDebt; }
+      else { partRev += q * rp; partDebt += lineDebt; }
+    }
+    if (isInternal) return r1k(subtotal);
+    const partDisc = r1k(Math.max(0, partRev - partDebt));
+    const manualDisc = r1k(Math.max(0, manualRev - manualAmount));
+    return Math.max(0, (partRev - partDisc) + (manualRev - manualDisc));
+  }
+  // Giá trị hiển thị ở danh mục đơn hàng: ưu tiên số đã tính từ dòng hàng (_grand)
+  function ordGrand(v) {
+    return (v && v._grand !== undefined) ? v._grand : computeVoucherGrandLikeForm(v);
   }
 
   function fmtNum(n) {
