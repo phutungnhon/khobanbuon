@@ -15008,11 +15008,10 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       return true;
     }).sort(_ordCmp);
     window._ordersViewRows = rows;   // v298: dùng cho nút Xuất Excel
-    // v259: tổng theo các đơn đang hiển thị; đơn Đã lưu (chưa chuyển hàng) không tính, giống tab Lịch sử
-    const sentRows = rows.filter(v => !isSavedPending(v));
+    // v300: tổng theo TẤT CẢ đơn đang hiển thị, kể cả đơn Đã lưu (chưa chuyển hàng) -> tạm tính
     const rb = document.getElementById("ordTotalRevBadge"), nb = document.getElementById("ordTotalDebtBadge");
-    if (rb) rb.textContent = `Doanh thu: ${fmtNum(sentRows.reduce((t, v) => t + computeVoucherRevenue(v), 0))} đ`;
-    if (nb) nb.textContent = `Công nợ: ${fmtNum(sentRows.reduce((t, v) => t + ordGrand(v), 0))} đ`;
+    if (rb) rb.textContent = `Doanh thu: ${fmtNum(rows.reduce((t, v) => t + computeVoucherRevenue(v), 0))} đ`;
+    if (nb) nb.textContent = `Công nợ: ${fmtNum(rows.reduce((t, v) => t + ordGrand(v), 0))} đ`;
     if (!rows.length) {
       body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">Không có đơn hàng nào phù hợp bộ lọc.</td></tr>`;
       return;
