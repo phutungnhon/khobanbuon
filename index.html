@@ -19508,9 +19508,11 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   }
 
   function parseCurrencyField(id) {
-    const raw = String(document.getElementById(id)?.value || "").replace(/[^0-9.-]/g, "");
-    const n = parseFloat(raw);
-    return isNaN(n) ? 0 : Math.max(0, Math.round(n));
+    // Tiền VNĐ không có số lẻ: dấu . , chỉ là ngăn cách hàng nghìn (73.635.000 = 73635000)
+    const raw = String(document.getElementById(id)?.value || "").trim();
+    if (raw.startsWith("-")) return 0;
+    const n = parseInt(raw.replace(/[^0-9]/g, ""), 10);
+    return isNaN(n) ? 0 : n;
   }
 
   function clearPaymentStoreFilter() {
