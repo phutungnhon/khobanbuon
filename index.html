@@ -3399,6 +3399,7 @@
             style="position:absolute; right:30px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
         </div>
         <input type="text" id="paymentSearchFilter" style="flex:1; min-width:200px;" placeholder="Tìm theo số hóa đơn, cửa hàng, phân loại, diễn giải, ghi chú..." oninput="renderPaymentTable()" />
+        <button type="button" class="btn btn-outline btn-sm" id="btnPaySortDate" onclick="togglePaymentDateSort()" title="Bấm để đổi: mới nhất trước / cũ nhất trước">📅 Sắp theo ngày ⇅</button>
         <button type="button" class="btn btn-soft btn-sm" id="btnPayFilterStore" onclick="clearPaymentStoreFilter()">Tất cả cửa hàng</button>
         <button type="button" class="btn btn-muted btn-sm" id="btnDeleteSelectedPayments" style="color:#9b1c1c;" onclick="deleteSelectedPaymentRows()">🗑 Xóa đã chọn (<span id="paySelectedCount">0</span>)</button>
       </div>
@@ -19789,6 +19790,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   let paymentSortState = { field: "", dir: "asc" };
 
   function updatePaymentSortIcons() {
+    const dateBtn = document.getElementById("btnPaySortDate");
+    if (dateBtn) dateBtn.textContent = paymentSortState.field !== "tx_date" ? "📅 Sắp theo ngày ⇅"
+      : (paymentSortState.dir === "desc" ? "📅 Ngày: mới → cũ ▼" : "📅 Ngày: cũ → mới ▲");
     const fields = ["tx_date", "invoice_code", "store_name", "category", "description", "other_amt", "bank_amt", "cash_amt"];
     fields.forEach(f => {
       const el = document.getElementById("paySortIcon_" + f);
@@ -19805,8 +19809,18 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     });
   }
 
+  function togglePaymentDateSort() {
+    const newestFirst = paymentSortState.field === "tx_date" && paymentSortState.dir === "desc";
+    paymentSortState = { field: "tx_date", dir: newestFirst ? "asc" : "desc" };
+    updatePaymentSortIcons();
+    renderPaymentTable();
+  }
+
   function togglePaymentSort(field) {
-    if (paymentSortState.field === field) {
+    // Cột Ngày: mới → cũ, rồi cũ → mới, rồi về mặc định
+    if (field === "tx_date" && paymentSortState.field === field) {
+      paymentSortState = paymentSortState.dir === "desc" ? { field, dir: "asc" } : { field: "", dir: "asc" };
+    } else if (paymentSortState.field === field) {
       if (paymentSortState.dir === "asc") {
         paymentSortState.dir = "desc";
       } else {
@@ -20558,6 +20572,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const btn = document.getElementById("btnPayFilterStore");
     if (btn) btn.textContent = "Tất cả cửa hàng";
     updatePaymentPastePreviewCount();
+    paymentSortState = { field: "", dir: "asc" };
+    updatePaymentSortIcons();
     renderPaymentTable();
     showToast("Đã tạo lại ô nhập & bộ lọc (vẫn giữ nguyên dữ liệu bảng thanh toán)!", false);
   }
