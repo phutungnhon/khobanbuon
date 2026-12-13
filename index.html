@@ -1439,6 +1439,8 @@
     th[data-sort] { cursor:pointer; user-select:none; }
   th[data-dir="asc"]::after { content:" ▲"; font-size:10px; }
   th[data-dir="desc"]::after { content:" ▼"; font-size:10px; }
+  .partner-dropdown-item.kb-active { background:#dbeafe !important; box-shadow:inset 3px 0 0 #2563eb; }
+  body.dark-mode .partner-dropdown-item.kb-active { background:#1e3a8a !important; }
 </style>
   <style id="dynamicPageSize">@page { size: A4 portrait; margin: 8mm; }</style>
   <style id="uiDialogCss">
@@ -10719,6 +10721,35 @@
     onSelectSavedPartner();
     updateCustomerHeaderMeta();
   }
+
+  // Chọn cửa hàng bằng bàn phím: ↑ ↓ di chuyển, Enter chọn, Esc đóng (Phiếu xuất, Báo giá, Thanh toán)
+  document.addEventListener("keydown", (e) => {
+    const listId = { vPartnerSelect: "partnerSuggestList", qPartnerSelect: "qPartnerSuggest", payStoreName: "payStoreSuggestList" }[e.target && e.target.id];
+    if (!listId || e.isComposing || !["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(e.key)) return;
+    const list = document.getElementById(listId);
+    if (!list) return;
+    const isOpen = list.style.display !== "none" && getComputedStyle(list).display !== "none";
+    if (!isOpen) {
+      if (e.key === "ArrowDown") { e.preventDefault(); e.target.click(); } // mở lại danh sách
+      return;
+    }
+    if (e.key === "Escape") { e.preventDefault(); list.style.display = "none"; return; }
+    const items = Array.from(list.querySelectorAll(".partner-dropdown-item"));
+    if (!items.length) return;
+    let cur = items.findIndex(it => it.classList.contains("kb-active"));
+    if (e.key === "Enter") {
+      if (cur < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      items[cur].dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      return;
+    }
+    e.preventDefault();
+    if (cur >= 0) items[cur].classList.remove("kb-active");
+    cur = e.key === "ArrowDown" ? (cur + 1) % items.length : (cur <= 0 ? items.length - 1 : cur - 1);
+    items[cur].classList.add("kb-active");
+    items[cur].scrollIntoView({ block: "nearest" });
+  }, true);
 
   document.addEventListener("click", (e) => {
     const pWrap = document.getElementById("partnerSearchWrap");
