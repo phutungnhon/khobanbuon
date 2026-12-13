@@ -2705,6 +2705,7 @@
               <th class="num" style="width:128px;">Thành tiền</th>
               <th style="width:135px;">MÃ HÓA ĐƠN</th>
               <th style="width:92px;">Thùng</th>
+              <th style="width:170px;" title="Tra theo Order No. (hoặc Mã hóa đơn) trong SĐH">Cửa hàng</th>
               <th style="width:120px;">Vị trí</th>
               <th style="width:42px; text-align:center; padding:4px;">
                 <button type="button" class="btn btn-primary btn-plus-sm" title="Thêm 1 dòng mới" onclick="addEmptyImportDraftRow()">+</button>
@@ -17888,6 +17889,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (!item.manual_price) delete item._moveTop;
     } else if (field === "invoice_code") {
       item.invoice_code = val;
+      const stEl = document.getElementById("impStore_" + idx);
+      if (stEl) stEl.innerHTML = importStoreHtml(item);
       // v250: gõ tay mã hóa đơn/số đơn hàng -> cập nhật ngay màu ô vị trí (đỏ nếu đơn Tồn Kho)
       const binEl = document.getElementById("impBin_" + idx);
       if (binEl) {
@@ -17910,6 +17913,15 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     importCart.splice(idx, 1);
     ensureImportDraftRowExists();
     renderImportCart();
+  }
+
+  // Cột "Cửa hàng" của phiếu nhập: tra Order No. / Mã hóa đơn trong SĐH
+  function importStoreHtml(item) {
+    if (!sdhKey(item.order_no) && !sdhKey(item.invoice_code)) return `<span style="color:var(--muted);">—</span>`;
+    const r = soanStoreOf({ order: item.order_no, invoice: item.invoice_code });
+    const color = r.state === "stock" ? "#dc2626" : (r.state === "ok" ? "inherit" : "var(--muted)");
+    const tip = item.order_no ? `Order No.: ${item.order_no}` : `Mã HĐ: ${item.invoice_code}`;
+    return `<span style="color:${color}; font-weight:${r.state === "ok" || r.state === "stock" ? 600 : 400};" title="${escapeHtml(tip)}">${escapeHtml(r.label)}</span>`;
   }
 
   function renderImportCart() {
@@ -17965,6 +17977,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
                 oninput="updateImportCartItem(${idx}, 'box_no', this.value)"
                 onpaste="handleImportBoxColumnPaste(event, ${idx})" />
             </td>
+            <td style="font-size:12px;" id="impStore_${idx}">${importStoreHtml(item)}</td>
             <td style="color:var(--muted); font-size:12px;">—</td>
             <td style="text-align:center;">
               ${importCart.length > 1 ? `<button class="btn btn-muted btn-sm" onclick="removeImportCartItem(${idx})">✕</button>` : ""}
@@ -18007,6 +18020,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
               oninput="updateImportCartItem(${idx}, 'box_no', this.value)"
               onpaste="handleImportBoxColumnPaste(event, ${idx})" />
           </td>
+          <td style="font-size:12px;" id="impStore_${idx}">${importStoreHtml(item)}</td>
           <td style="white-space:nowrap; font-family:Consolas,monospace; font-size:12px; font-weight:600;">
             ${(item.bin_location && String(item.bin_location).trim())
               ? escapeHtml(item.bin_location)
