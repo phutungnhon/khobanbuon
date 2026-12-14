@@ -2774,10 +2774,10 @@
             <span style="position:absolute; right:8px; pointer-events:none; font-size:13px;">📅</span>
           </div>
         </div>
-        <button class="btn btn-primary" id="btnSoanRun" onclick="soanRun()">🔍 Truy xuất</button>
         <button class="btn btn-soft" id="btnSoanSdh" onclick="soanRefreshSdh()" title="Tải bản SĐH mới nhất từ SharePoint (qua Supabase) để lấy tên cửa hàng theo Order No.">🔄 Cập nhật SĐH</button>
         <button class="btn btn-outline" onclick="soanPrint()" title="In phiếu soạn khổ A4 theo thứ tự đang sắp xếp">🖨 In phiếu soạn (A4)</button>
         <button class="btn btn-success" onclick="soanExportExcel()" title="Xuất các dòng đang hiển thị ra file Excel (không có cột Vị trí; dòng tiêu đề cố định, có bộ lọc)">📗 Xuất Excel</button>
+        <button style="margin-left:auto;" class="btn btn-primary" id="btnSoanRun" onclick="soanRun()">🔍 Truy xuất</button>
       </div>
 
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
@@ -3035,7 +3035,7 @@
         <label style="display:flex; align-items:center; gap:5px; margin:0 6px 8px 0; cursor:pointer; font-size:13px; color:var(--text);">
           <input type="checkbox" id="nxtOnlyMoved" style="width:auto;" onchange="renderNxtTable()" /> Chỉ hiện mã có phát sinh Nhập/Xuất
         </label>
-        <button class="btn btn-primary" id="btnRunNxt" onclick="loadNxtReport()">Truy xuất</button>
+        <button style="margin-left:auto;" class="btn btn-primary" id="btnRunNxt" onclick="loadNxtReport()">Truy xuất</button>
       </div>
 
       <div class="grid-4" style="margin-bottom: 14px;">
@@ -3110,15 +3110,15 @@
       <div class="card-title">
         <span>Theo dõi Công nợ &amp; Danh bạ Khách sỉ <span id="partnerCountBadge" class="badge badge-import" style="margin-left:4px;">0</span></span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-primary btn-sm" onclick="runPartnersQuery()">🔍 Truy xuất</button>
-          <button class="btn btn-outline btn-sm" onclick="printPartnersDebtSheet()" title="In phiếu công nợ cho cửa hàng đang lọc">🖨️ In phiếu công nợ</button>
-          <button class="btn btn-outline btn-sm" style="border-color:#0f766e; color:#0f766e;" onclick="printPartnersReconciliation()" title="In biên bản đối chiếu công nợ cuối tháng">📑 Đối chiếu cuối tháng</button>
-          <button class="btn btn-success btn-sm" onclick="exportPartnersDebtSummaryExcel()" title="Xuất Excel bảng tổng hợp công nợ đang hiển thị">⬇ Xuất Excel</button>
+          <button class="btn btn-muted btn-sm" onclick="resetPartnersTabToInitial()">↻ Tạo lại</button>
           <button class="btn btn-muted btn-sm" style="color:#b91c1c; border-color:#fca5a5;" onclick="clearAllPartnersOpeningDebtOfPeriod()" title="Xóa toàn bộ Nợ cũ đầu kỳ của tất cả khách sỉ về 0 để chốt lại tồn đầu kỳ báo cáo mới">🗑 Xóa hết tồn đầu</button>
           <button class="btn btn-soft btn-sm" onclick="openPartnerOpeningDebtModal()" title="Chốt lại tồn đầu (Nợ cũ đầu kỳ) chính xác tại ngày đầu kỳ báo cáo từ Excel">📥 Nhập lại tồn đầu</button>
-          <button class="btn btn-success btn-sm" onclick="exportPartnersListExcel()" title="Tải Excel danh sách cửa hàng (MSKH, SĐT, Địa chỉ, Tỉnh, CK)">📗 Tải danh sách CH</button>
-          <button class="btn btn-muted btn-sm" onclick="resetPartnersTabToInitial()">↻ Tạo lại</button>
           <button class="btn btn-primary btn-sm" onclick="openPartnerModal()">+ Thêm khách hàng</button>
+          <button class="btn btn-success btn-sm" onclick="exportPartnersListExcel()" title="Tải Excel danh sách cửa hàng (MSKH, SĐT, Địa chỉ, Tỉnh, CK)">📗 Tải danh sách CH</button>
+          <button class="btn btn-success btn-sm" onclick="exportPartnersDebtSummaryExcel()" title="Xuất Excel bảng tổng hợp công nợ đang hiển thị">⬇ Xuất Excel</button>
+          <button class="btn btn-outline btn-sm" style="border-color:#0f766e; color:#0f766e;" onclick="printPartnersReconciliation()" title="In biên bản đối chiếu công nợ cuối tháng">📑 Đối chiếu cuối tháng</button>
+          <button class="btn btn-outline btn-sm" onclick="printPartnersDebtSheet()" title="In phiếu công nợ cho cửa hàng đang lọc">🖨️ In phiếu công nợ</button>
+          <button class="btn btn-primary btn-sm" onclick="runPartnersQuery()">🔍 Truy xuất</button>
         </div>
       </div>
 
@@ -3253,10 +3253,10 @@
       <div class="card-title">
         <span>💳 Sổ Thanh Toán &amp; Thu Công Nợ <span id="payCountBadge" class="badge badge-import" style="margin-left:4px;">0</span></span>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-soft btn-sm" id="btnTogglePayEntryPanel" onclick="togglePaymentEntryPanel()" title="Ẩn hoặc hiện khu vực nhập phiếu thu &amp; dán từ Excel">🙈 Ẩn khung nhập</button>
-          <button class="btn btn-primary btn-sm" onclick="loadPaymentTabData()">🔍 Truy xuất</button>
-          <button class="btn btn-success btn-sm" onclick="exportPaymentTableToExcel()">⬇ Xuất Excel (.xlsx)</button>
           <button class="btn btn-muted btn-sm" onclick="confirmResetPaymentTab()">↻ Tạo lại</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btnTogglePayEntryPanel" onclick="togglePaymentEntryPanel()" title="Ẩn hoặc hiện khu vực nhập phiếu thu &amp; dán từ Excel">🙈 Ẩn khung nhập</button>
+          <button class="btn btn-success btn-sm" onclick="exportPaymentTableToExcel()">⬇ Xuất Excel (.xlsx)</button>
+          <button class="btn btn-primary btn-sm" onclick="loadPaymentTabData()">🔍 Truy xuất</button>
         </div>
       </div>
 
@@ -3550,7 +3550,7 @@
               style="position:absolute; right:32px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
           </div>
         </div>
-        <button class="btn btn-primary" id="btnLoadStockCard" onclick="loadStockCard()">Truy xuất</button>
+        <button style="margin-left:auto;" class="btn btn-primary" id="btnLoadStockCard" onclick="loadStockCard()">Truy xuất</button>
       </div>
       <div id="stcInfo" style="margin-bottom:10px; font-size:13px; color:var(--muted);"></div>
       <div class="table-wrap">
@@ -3616,8 +3616,8 @@
             <option value="DONE">Đã chuyển hàng</option>
           </select>
         </div>
-        <button type="button" class="btn btn-primary" id="btnRunOrders" onclick="loadOrdersCatalog()">Truy xuất</button>
         <button type="button" class="btn btn-success" onclick="exportOrdersCatalogExcel()" title="Tải Excel các đơn đang hiển thị sau khi Truy xuất (theo đúng bộ lọc Số đơn / Khách / Tình trạng)">📗 Xuất Excel</button>
+        <button style="margin-left:auto;" type="button" class="btn btn-primary" id="btnRunOrders" onclick="loadOrdersCatalog()">Truy xuất</button>
       </div>
       <div class="table-wrap">
         <table style="min-width: 1000px;">
@@ -3692,7 +3692,7 @@
           <label>Tìm số phiếu / Khách hàng / SĐT</label>
           <input type="text" id="histSearch" placeholder="Gõ số phiếu hoặc tên khách hàng..." oninput="renderVouchersTable()" />
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="margin-left:auto; display:flex; gap:6px; align-items:center;">
           <button type="button" class="btn btn-soft btn-sm" onclick="setHistoryToday()">Hôm nay</button>
           <button type="button" class="btn btn-muted btn-sm" onclick="clearHistoryDates()">Tất cả ngày</button>
           <button type="button" class="btn btn-primary" id="btnRunHistory" onclick="loadVouchers()">Truy xuất</button>
@@ -3781,12 +3781,12 @@
     style="position:absolute; right:32px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
 </div>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div style="font-size:12px; color:var(--muted);" id="dsVoucherCountNote">Chưa tải dữ liệu</div>
+        <div style="margin-left:auto; display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn btn-soft" onclick="setDailySummaryPreset('today')">Hôm nay</button>
           <button type="button" class="btn btn-soft" onclick="setDailySummaryPreset('month')">Tháng này</button>
           <button type="button" class="btn btn-primary" id="btnRunDailySummary" onclick="loadDailySummaryReport()">Truy xuất</button>
         </div>
-        <div style="margin-left:auto; font-size:12px; color:var(--muted);" id="dsVoucherCountNote">Chưa tải dữ liệu</div>
       </div>
 
       <div style="font-size:13.5px; font-weight:700; color:var(--primary); text-transform:uppercase; margin-bottom:6px; text-align:center;">
