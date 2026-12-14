@@ -3522,9 +3522,11 @@
       <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px;">
         <div style="width:240px;">
           <label>Mã phụ tùng</label>
-          <input type="text" id="stcPartCode" list="stcPartCodeList" placeholder="Nhập mã phụ tùng..." autocomplete="off"
-            oninput="stcSuggestCodes(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();loadStockCard();}" style="font-family:Consolas,monospace; font-weight:700;" />
-          <datalist id="stcPartCodeList"></datalist>
+          <div style="position:relative;">
+            <input type="text" id="stcPartCode" placeholder="Gõ mã hoặc tên phụ tùng..." autocomplete="off"
+              oninput="stcSuggestCodes(this.value)" onkeydown="stcSuggestKeydown(event)" onblur="stcHideSuggest()" style="font-family:Consolas,monospace; font-weight:700;" />
+            <div id="stcSuggestBox" class="quick-suggest-dropdown" style="display:none; position:absolute; top:100%; left:0; width:380px; max-width:90vw; max-height:340px; overflow-y:auto; z-index:60;"></div>
+          </div>
         </div>
         <div style="width:170px;">
           <label>Từ ngày</label>
@@ -13234,17 +13236,76 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     document.getElementById("stcBody").innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:26px;">Nhập mã phụ tùng, chọn khoảng ngày rồi bấm <strong>Truy xuất</strong>.</td></tr>`;
   }
 
-  function stcSuggestCodes(val) {
+  // Gợi ý phụ tùng nhanh (tìm theo mã hoặc tên, như Phiếu xuất)
+  let stcSugList = [], stcSugActive = 0, stcSugSeq = 0;
+
+  function stcHideSuggest() {
     clearTimeout(stcSuggestTimer);
-    const kw = String(val || "").trim().toUpperCase().replace(/^'+/, "");
-    const dl = document.getElementById("stcPartCodeList");
-    if (!sb || kw.length < 3 || !dl) return;
+    stcSugSeq++;
+    stcSugList = [];
+    const box = document.getElementById("stcSuggestBox");
+    if (box) box.style.display = "none";
+  }
+
+  function stcSuggestCodes(val) {
+    stcHideSuggest();
+    const kw = String(val || "").trim().replace(/^'+/, "");
+    const box = document.getElementById("stcSuggestBox");
+    if (!sb || kw.length < 2 || !box) return;
+    const seq = stcSugSeq;
     stcSuggestTimer = setTimeout(async () => {
       try {
-        const { data } = await sb.from("parts_master").select("part_code, part_name").ilike("part_code", kw + "%").limit(12);
-        dl.innerHTML = (data || []).map(r => `<option value="${escapeHtml(r.part_code)}">${escapeHtml(r.part_name || "")}</option>`).join("");
+        const list = await quoteFetchParts(kw);
+        if (seq !== stcSugSeq) return;
+        stcSugList = list;
+        stcSugActive = 0;
+        box.innerHTML = list.length ? list.map((p, k) => `
+          <div class="quick-item ${k === 0 ? "active-suggest" : ""}" onmousedown="event.preventDefault(); stcPickPart(${k})">
+            <div class="quick-info">
+              <div class="quick-code">${escapeHtml(p.part_code)}</div>
+              <div class="quick-name">${escapeHtml(p.part_name)}</div>
+              <div class="quick-meta"><span class="badge" data-stcstock="${escapeHtml(String(p.part_code).toUpperCase())}">Tồn: …</span><span>Giá lẻ: <strong>${fmtNum(p.retail_price)} đ</strong></span></div>
+            </div>
+          </div>`).join("")
+          : `<div style="padding:8px 10px; color:var(--muted); font-size:12px;">Không tìm thấy phụ tùng phù hợp</div>`;
+        box.style.display = "block";
+        if (!list.length) return;
+        const m = await getVoucherStockMap(qToday(), list.map(p => String(p.part_code).toUpperCase()));
+        if (seq !== stcSugSeq || !m) return;
+        box.querySelectorAll("[data-stcstock]").forEach(el => {
+          const q = Math.round(Number(m.get(el.dataset.stcstock) || 0));
+          el.className = "badge " + (q > 0 ? "badge-ok" : "badge-low");
+          el.textContent = "Tồn: " + fmtNum(q);
+        });
       } catch (_) {}
-    }, 500);
+    }, PIDX.codes ? 40 : 200);
+  }
+
+  function stcPickPart(k) {
+    const p = stcSugList[k];
+    if (!p) return;
+    document.getElementById("stcPartCode").value = String(p.part_code).toUpperCase();
+    stcHideSuggest();
+    loadStockCard();
+  }
+
+  function stcSuggestKeydown(e) {
+    const box = document.getElementById("stcSuggestBox");
+    const open = box && box.style.display === "block" && stcSugList.length > 0;
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && open) {
+      e.preventDefault();
+      stcSugActive = Math.max(0, Math.min(stcSugList.length - 1, stcSugActive + (e.key === "ArrowDown" ? 1 : -1)));
+      const items = box.querySelectorAll(".quick-item");
+      items.forEach((el, n) => el.classList.toggle("active-suggest", n === stcSugActive));
+      items[stcSugActive]?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (open) return stcPickPart(stcSugActive);
+      stcHideSuggest();
+      loadStockCard();
+    } else if (e.key === "Escape") {
+      stcHideSuggest();
+    }
   }
 
   // Mở thẻ kho từ tab khác (NXT / Tồn Kho)
@@ -13328,6 +13389,20 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   }
 
   // Dựng thẻ kho của 1 mã, cùng quy tắc với computeStockCore để Tồn sau khớp Tồn Kho / NXT
+  // Cửa hàng đặt hàng của mã này trong phiếu nhập (tra Order No. / Mã HĐ trong SĐH)
+  function stcImportStores(items, code) {
+    const byStore = new Map();
+    for (const it of items) {
+      if (String(it?.part_code || "").trim().toUpperCase() !== code) continue;
+      const r = soanStoreOf({ order: it.order_no, invoice: it.invoice_code });
+      if (r.state !== "ok" && r.state !== "stock") continue;
+      byStore.set(r.label, (byStore.get(r.label) || 0) + Math.abs(Number(it.qty || 0)));
+    }
+    const list = [...byStore.entries()];
+    if (list.length < 2) return list.length ? list[0][0] : "";
+    return list.map(([n, q]) => `${n} (${fmtNum(q)})`).join(", ");
+  }
+
   function buildStockCardRows(allLedger, allVouchers, code, fromVal, toVal, bigBatches = null) {
     const startTs = new Date(fromVal + "T00:00:00.000+07:00").getTime();
     const endTs = new Date(toVal + "T23:59:59.999+07:00").getTime();
@@ -13348,7 +13423,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
       if (q === 0) continue;
       const t = String(v.tx_type || "").trim().toUpperCase();
-      events.push({ ts, order: 1, kind: "delta", delta: sign * q, label: TYPE_LABELS[t] || t, ref: cleanCode(v.voucher_code), partner: String(v.partner_name || "").trim() });
+      const ev = { ts, order: 1, kind: "delta", delta: sign * q, label: TYPE_LABELS[t] || t, ref: cleanCode(v.voucher_code), partner: String(v.partner_name || "").trim() };
+      if (t === "IMPORT") ev.stores = stcImportStores(getVoucherItemsSafe(v), code);
+      events.push(ev);
     }
 
     for (const r of (allLedger || [])) {
@@ -13414,7 +13491,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         if (e.delta > 0) inQty = e.delta; else outQty = -e.delta;
         bal += e.delta;
       }
-      rows.push({ ts: e.ts, label: e.label, ref: e.ref, partner: e.partner || "", inQty, outQty, bal });
+      rows.push({ ts: e.ts, label: e.label, ref: e.ref, partner: e.partner || "", stores: e.stores || "", inQty, outQty, bal });
     }
     return rows;
   }
@@ -13435,7 +13512,10 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     btn.disabled = true;
     btn.textContent = "Đang tải...";
     body.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:26px;">Đang tổng hợp thẻ kho...</td></tr>`;
+    stcHideSuggest();
     try {
+      // SĐH: để hiện cửa hàng đặt hàng ở dòng Nhập kho (chỉ tải lại khi có bản mới)
+      try { await loadSdhFromSupabase(true); } catch (_) {}
       const [{ allLedger, allVouchers, bigBatches }, pmRes] = await Promise.all([
         stcFetchAllSources(toVal, code),
         sb.from("parts_master").select("part_code, part_name, inventory ( bin_location )").eq("part_code", code).limit(1)
@@ -13461,7 +13541,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           <td style="white-space:nowrap; font-variant-numeric:tabular-nums;">${fmtStcDateTime(r.ts)}</td>
           <td>${escapeHtml(r.label)}</td>
           <td style="font-family:Consolas,monospace;">${escapeHtml(r.ref)}</td>
-          <td>${escapeHtml(r.partner || "")}</td>
+          <td>${r.stores ? `<strong>${escapeHtml(r.stores)}</strong> <span style="color:var(--muted); font-size:11.5px;">• ${escapeHtml(r.partner || "")}</span>` : escapeHtml(r.partner || "")}</td>
           <td class="num" style="color:var(--success); font-weight:${r.inQty ? 600 : 400};">${r.inQty ? "+" + fmtNum(r.inQty) : "0"}</td>
           <td class="num" style="color:var(--primary); font-weight:${r.outQty ? 600 : 400};">${r.outQty ? "-" + fmtNum(r.outQty) : "0"}</td>
           <td class="num" style="font-weight:700; ${balStyle}">${fmtNum(r.bal)}</td>
@@ -13481,7 +13561,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       "NGÀY GIỜ": r.isOpening ? fmtStcDateTime(r.ts).slice(0, 10) : fmtStcDateTime(r.ts),
       "LOẠI": r.label,
       "SỐ PHIẾU": r.ref || "",
-      "CỬA HÀNG": r.partner || "",
+      "CỬA HÀNG": r.stores ? `${r.stores} (${r.partner})` : (r.partner || ""),
       "NHẬP": r.inQty || 0,
       "XUẤT": r.outQty || 0,
       "TỒN SAU": r.bal
