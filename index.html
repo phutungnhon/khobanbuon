@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v325</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v326</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2151,6 +2151,9 @@
     <button class="sb-item" id="tabBtnDailySummary" onclick="switchTab('daily_summary')">
       <span class="sb-left"><span class="sb-icon">📋</span><span class="sb-text">Báo cáo Tổng hợp Phiếu</span></span>
     </button>
+    <button class="sb-item" id="tabBtnEditedVouchers" data-pq-hidden="1" style="display:none;" onclick="switchTab('edited_vouchers')">
+      <span class="sb-left"><span class="sb-icon">✏️</span><span class="sb-text">Phiếu đã chỉnh sửa</span></span>
+    </button>
   </aside>
 
   <main class="a1-main">
@@ -3962,8 +3965,106 @@
     </div>
   </div>
 
+  <!-- ==================== TAB: PHIẾU NHẬP / XUẤT ĐÃ CHỈNH SỬA (CHỈ ADMIN) ==================== -->
+  <div class="tab-pane" id="pane-edited_vouchers">
+    <div class="card">
+      <div class="card-title">
+        <span>✏️ Danh sách Phiếu Nhập / Xuất đã chỉnh sửa <span class="badge badge-low" style="margin-left:6px;">Chỉ tài khoản Admin</span></span>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="evCountBadge" class="badge badge-import">0 lượt sửa</span>
+          <button type="button" class="btn btn-muted btn-sm" onclick="resetEditedVouchersTab()">↻ Tạo lại</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnLoadEditedVouchers" onclick="loadEditedVouchers()">🔍 Truy xuất</button>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px;">
+        <div style="width:165px;">
+          <label>Từ ngày sửa</label>
+          <div style="display:flex; align-items:center; gap:4px; position:relative;">
+            <input type="text" id="evFromDateDisplay" placeholder="dd/mm/yyyy" maxlength="10" style="font-variant-numeric:tabular-nums; flex:1;"
+              oninput="onDdMmYyyyInput('evFromDate', 'evFromDateDisplay', this.value, null)"
+              onblur="syncDdMmYyyyFromIso('evFromDate', 'evFromDateDisplay')" />
+            <button type="button" onclick="openDatePickerFor('evFromDate')" title="Mở lịch chọn ngày"
+              style="padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:#f8fafc; cursor:pointer; font-size:13px; line-height:1; flex-shrink:0;">📅</button>
+            <input type="date" id="evFromDate" onchange="onIsoDatePicked('evFromDate', 'evFromDateDisplay', this.value, null)"
+              style="position:absolute; right:32px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
+          </div>
+        </div>
+        <div style="width:165px;">
+          <label>Đến ngày sửa</label>
+          <div style="display:flex; align-items:center; gap:4px; position:relative;">
+            <input type="text" id="evToDateDisplay" placeholder="dd/mm/yyyy" maxlength="10" style="font-variant-numeric:tabular-nums; flex:1;"
+              oninput="onDdMmYyyyInput('evToDate', 'evToDateDisplay', this.value, null)"
+              onblur="syncDdMmYyyyFromIso('evToDate', 'evToDateDisplay')" />
+            <button type="button" onclick="openDatePickerFor('evToDate')" title="Mở lịch chọn ngày"
+              style="padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:#f8fafc; cursor:pointer; font-size:13px; line-height:1; flex-shrink:0;">📅</button>
+            <input type="date" id="evToDate" onchange="onIsoDatePicked('evToDate', 'evToDateDisplay', this.value, null)"
+              style="position:absolute; right:32px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
+          </div>
+        </div>
+        <div style="width:210px;">
+          <label>Loại phiếu</label>
+          <select id="evTypeFilter" onchange="renderEditedVouchersTable()">
+            <option value="ALL" selected>Tất cả (Phiếu nhập &amp; Xuất)</option>
+            <option value="IMPORT">Chỉ Phiếu nhập</option>
+            <option value="EXPORT">Chỉ Phiếu xuất</option>
+          </select>
+        </div>
+        <div style="flex:1; min-width:220px;">
+          <label>Tìm số phiếu / Khách hàng / Người sửa</label>
+          <input type="text" id="evSearch" placeholder="Gõ số phiếu, tên cửa hàng, tài khoản sửa hoặc lý do..." oninput="renderEditedVouchersTable()" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table style="min-width: 960px;">
+          <thead>
+            <tr>
+              <th style="width:46px; text-align:center;">STT</th>
+              <th style="width:155px;">Thời gian sửa</th>
+              <th style="width:140px;">Số phiếu</th>
+              <th style="width:150px;">Loại phiếu</th>
+              <th>Khách hàng / Đối tác</th>
+              <th>Tóm tắt thay đổi</th>
+              <th style="width:120px;">Người sửa</th>
+              <th style="width:110px; text-align:center;">Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody id="editedVouchersBody">
+            <tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Chọn khoảng ngày rồi bấm <strong>Truy xuất</strong> để xem danh sách phiếu đã chỉnh sửa.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
     </div>
   </main>
+</div>
+
+<!-- Modal xem chi tiết trước / sau khi chỉnh sửa phiếu (Chỉ Admin) -->
+<div class="modal-backdrop no-print" id="editDiffModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="editDiffTitle">Chi tiết chỉnh sửa phiếu</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeEditDiffModal()">✕</button>
+    </div>
+    <div id="editDiffMeta" style="background:var(--primary-light); border:1px solid var(--primary-soft); padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:12.5px; line-height:1.5;"></div>
+    <div id="editDiffSummaryTable" style="margin-bottom:10px;"></div>
+    <div class="grid-2" style="gap:12px;">
+      <div>
+        <strong style="font-size:12.5px; color:#991b1b;">Trước khi chỉnh sửa</strong>
+        <pre id="editDiffBefore" style="background:#f8fafc; border:1px solid var(--border); padding:8px; border-radius:6px; max-height:300px; overflow:auto; font-size:11.5px; margin-top:4px;"></pre>
+      </div>
+      <div>
+        <strong style="font-size:12.5px; color:#065f46;">Sau khi chỉnh sửa</strong>
+        <pre id="editDiffAfter" style="background:#f8fafc; border:1px solid var(--border); padding:8px; border-radius:6px; max-height:300px; overflow:auto; font-size:11.5px; margin-top:4px;"></pre>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeEditDiffModal()">Đóng</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modal Nhập lại tồn đầu (Nợ cũ đầu kỳ báo cáo) hàng loạt cho Khách sỉ -->
@@ -5026,7 +5127,7 @@
   const A1_TAB_TITLES = {
     home: "Trang chủ", voucher: "Lập Phiếu Xuất", orders: "Danh mục đơn hàng", import_voucher: "Nhập Kho", soanhang: "Soạn Hàng", payment: "Thanh toán",
     nxt: "Báo cáo NXT", partners: "Khách sỉ & Công nợ", inventory: "Tồn Kho", stockcard: "Thẻ kho",
-    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", quote: "Báo giá", phanquyen: "Phân quyền", kiemke: "Kiểm kê"
+    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", edited_vouchers: "Phiếu đã sửa", quote: "Báo giá", phanquyen: "Phân quyền", kiemke: "Kiểm kê"
   };
   let a1OpenTabs = ["home", "voucher"];
   let a1ActiveTab = "voucher";
@@ -5074,9 +5175,9 @@
     home:{title:"Cổng thông tin", items:["tabBtnHome"]},
     nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnQuote","tabBtnPayment"]},
     dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnKiemKe","tabBtnStockCard","tabBtnPartners","tabBtnPhanQuyen"]},
-    bc:{title:"Báo cáo", items:["tabBtnNxt","tabBtnHistory","tabBtnDailySummary"]}
+    bc:{title:"Báo cáo", items:["tabBtnNxt","tabBtnHistory","tabBtnDailySummary","tabBtnEditedVouchers"]}
   };
-  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc"};
+  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",edited_vouchers:"bc"};
   function selectMainMenu(g) {
     const grp = A1_GROUPS[g];
     if (!grp) return;
@@ -5104,7 +5205,7 @@
   const TAB_SLUGS = {
     home: "trang-chu", voucher: "xuat-kho", orders: "don-hang", import_voucher: "nhap-kho",
     soanhang: "soan-hang", quote: "bao-gia", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
-    inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop", phanquyen: "phan-quyen", kiemke: "kiem-ke"
+    inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop", edited_vouchers: "phieu-da-sua", phanquyen: "phan-quyen", kiemke: "kiem-ke"
   };
   function tabFromHash() {
     const h = location.hash.replace(/^#\/?/, "");
@@ -5116,6 +5217,7 @@
   });
 
   function switchTab(name) {
+    if (name === "edited_vouchers" && !isAdminUser()) { showToast("Chỉ tài khoản admin mới được xem phiếu đã chỉnh sửa.", true); return; }
     if (currentUser && !can(name, "xem")) { showToast("Bạn không có quyền vào mục này.", true); return; }
     if (document.getElementById("pane-" + name)) {
       if (!a1OpenTabs.includes(name)) a1OpenTabs.push(name);
@@ -5145,6 +5247,7 @@
       stockcard: "tabBtnStockCard",
       history: "tabBtnHistory",
       daily_summary: "tabBtnDailySummary",
+      edited_vouchers: "tabBtnEditedVouchers",
       phanquyen: "tabBtnPhanQuyen",
       kiemke: "tabBtnKiemKe"
     };
@@ -5162,6 +5265,7 @@
       stockcard: "Thẻ kho (Biến động theo mã phụ tùng)",
       history: "Lịch sử Phiếu Nhập / Xuất",
       daily_summary: "Báo cáo Tổng hợp Phiếu",
+      edited_vouchers: "Danh sách Phiếu Nhập / Xuất đã chỉnh sửa (Admin)",
       phanquyen: "Phân quyền nhân viên",
       kiemke: "Kiểm kê (đổ lại dữ liệu tồn kho & giá)"
     };
@@ -5211,6 +5315,7 @@
     if (name === "quote") quoteInit();
     if (name === "phanquyen") pqInit();
     if (name === "kiemke") kkInit();
+    if (name === "edited_vouchers") initEditedVouchersTab();
     if (name === "import_voucher") {
       if (!importCart.some(r => !r.is_draft && r.part_code)) {
         _forceShowImpDraft = true;
@@ -5444,6 +5549,11 @@
     if (cfgBtn && !canSp("cau_hinh")) cfgBtn.style.display = "none";
 
     // Ẩn mục menu không có quyền Xem
+    const evMenuBtn = document.getElementById("tabBtnEditedVouchers");
+    if (evMenuBtn) {
+      if (isAdminUser()) { delete evMenuBtn.dataset.pqHidden; }
+      else { evMenuBtn.dataset.pqHidden = "1"; evMenuBtn.style.display = "none"; }
+    }
     const btnOf = { voucher: "tabBtnVoucher", orders: "tabBtnOrders", import_voucher: "tabBtnImportVoucher", soanhang: "tabBtnSoanHang",
       quote: "tabBtnQuote", payment: "tabBtnPayment", nxt: "tabBtnNxt", partners: "tabBtnPartners", inventory: "tabBtnInventory",
       stockcard: "tabBtnStockCard", history: "tabBtnHistory", daily_summary: "tabBtnDailySummary", phanquyen: "tabBtnPhanQuyen", kiemke: "tabBtnKiemKe" };
@@ -7718,6 +7828,8 @@
     }
 
     // v256: sửa đơn -> cảnh báo nếu đơn nằm trước mốc chốt tồn; sửa đơn đã chuyển hàng -> bắt buộc ghi lý do
+    const _editedExportBeforeSnapshot = editingOldVoucherCode ? (originalEditingVoucherObj ? JSON.parse(JSON.stringify(originalEditingVoucherObj)) : { voucher_code: editingOldVoucherCode, tx_type: txType }) : null;
+    const _editedExportReasonText = _editReason || "";
     if (editingOldVoucherCode) {
       try {
         const chotTs = await getLatestStockChotTs();
@@ -8024,6 +8136,16 @@
       created_at: txDateIso
     };
 
+    if (_editedExportBeforeSnapshot) {
+      await recordVoucherEditLog({
+        voucherCode,
+        txType,
+        partnerName,
+        editReason: _editedExportReasonText,
+        beforeObj: _editedExportBeforeSnapshot,
+        afterObj: savedVoucherObj
+      });
+    }
     if (partnerName) {
       const pKey = partnerName.trim().toLowerCase();
       partnerOrderCounts.set(pKey, (partnerOrderCounts.get(pKey) || 0) + 1);
@@ -17527,6 +17649,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   function onImportDateChanged() {
     const inp = document.getElementById("impCode");
     if (!inp) return;
+    const _editedImportBeforeSnapshot = editingOldImportCode ? (originalEditingImportObj ? JSON.parse(JSON.stringify(originalEditingImportObj)) : { voucher_code: editingOldImportCode, tx_type: "IMPORT" }) : null;
     if (editingOldImportCode) {
       const orig = originalEditingImportObj;
       const origIso = orig && orig.created_at ? toInputDate(new Date(orig.created_at)) : null;
@@ -18758,6 +18881,27 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const roundedImpAmount = Math.round(totalImpAmount / 1000) * 1000;
     if (roundedImpAmount > 0) {
       await sb.from("stock_vouchers").update({ total_amount: roundedImpAmount }).eq("voucher_code", voucherCode);
+    }
+    if (_editedImportBeforeSnapshot) {
+      await recordVoucherEditLog({
+        voucherCode,
+        txType: "IMPORT",
+        partnerName: partnerName || "",
+        editReason: "",
+        beforeObj: _editedImportBeforeSnapshot,
+        afterObj: {
+          voucher_code: voucherCode,
+          tx_type: "IMPORT",
+          payment_status: paymentStatus,
+          partner_name: partnerName || "",
+          note: note || "",
+          total_amount: roundedImpAmount,
+          items: itemsPayload,
+          created_by: createdBy,
+          created_at: txDateIso
+        }
+      });
+      originalEditingImportObj = null;
     }
     if ((document.getElementById("impReturnPartnerSelect")?.value || "").trim() || isCustomerReturnNote(note)) {
       await deductReturnFromCustomerDebt(chosenRetPartner, roundedImpAmount, voucherCode, txDateIso);
@@ -22528,6 +22672,278 @@ document.addEventListener("click", function (e) {
       }
     } catch (_) {}
   });
+
+
+  // ==================== TÍNH NĂNG ADMIN: XEM PHIẾU NHẬP & XUẤT ĐÃ CHỈNH SỬA ====================
+  let editedVouchersCache = [];
+
+  function initEditedVouchersTab() {
+    if (!isAdminUser()) {
+      showToast("Chỉ tài khoản admin mới được xem phiếu đã chỉnh sửa.", true);
+      switchTab("voucher");
+      return;
+    }
+    const fromEl = document.getElementById("evFromDate");
+    const toEl = document.getElementById("evToDate");
+    if (fromEl && !fromEl.value) {
+      const now = new Date();
+      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+      setPairDateIso("evFromDate", "evFromDateDisplay", toInputDate(firstDay));
+    }
+    if (toEl && !toEl.value) {
+      setPairDateIso("evToDate", "evToDateDisplay", toInputDate(new Date()));
+    }
+  }
+
+  function resetEditedVouchersTab() {
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    setPairDateIso("evFromDate", "evFromDateDisplay", toInputDate(firstDay));
+    setPairDateIso("evToDate", "evToDateDisplay", toInputDate(now));
+    const tf = document.getElementById("evTypeFilter");
+    if (tf) tf.value = "ALL";
+    const s = document.getElementById("evSearch");
+    if (s) s.value = "";
+    editedVouchersCache = [];
+    const badge = document.getElementById("evCountBadge");
+    if (badge) badge.textContent = "0 lượt sửa";
+    const tbody = document.getElementById("editedVouchersBody");
+    if (tbody) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Chọn khoảng ngày rồi bấm <strong>Truy xuất</strong> để xem danh sách phiếu đã chỉnh sửa.</td></tr>`;
+    }
+  }
+
+  async function recordVoucherEditLog({ voucherCode, txType, partnerName, editReason, beforeObj, afterObj }) {
+    if (!sb || !voucherCode) return;
+    const actor = currentUser?.username || document.getElementById("vUser")?.value?.trim() || "unknown";
+    const beforeItems = Array.isArray(beforeObj?.items) ? beforeObj.items : [];
+    const afterItems = Array.isArray(afterObj?.items) ? afterObj.items : [];
+    const beforeAmt = Math.round(Number(beforeObj?.total_amount ?? 0));
+    const afterAmt = Math.round(Number(afterObj?.total_amount ?? 0));
+    const reasonPart = editReason ? ` | Lý do: ${editReason}` : "";
+    const summary = `Số dòng: ${beforeItems.length} → ${afterItems.length} | Tổng tiền: ${fmtNum(beforeAmt)} đ → ${fmtNum(afterAmt)} đ${reasonPart}`;
+
+    const payload = {
+      voucher_code: String(voucherCode).trim(),
+      tx_type: String(txType || "").trim(),
+      partner_name: String(partnerName || "").trim() || null,
+      edited_at: new Date().toISOString(),
+      edited_by: actor,
+      summary,
+      before_snapshot: beforeObj || null,
+      after_snapshot: afterObj || null
+    };
+
+    try {
+      const { error } = await sb.from("voucher_edit_logs").insert(payload);
+      if (error) {
+        await logAuditEvent("EDIT_VOUCHER", `[${cleanCode(voucherCode)}] (${TYPE_LABELS[txType] || txType}) ${partnerName ? partnerName + " — " : ""}${summary}`);
+      }
+    } catch (_) {
+      try {
+        await logAuditEvent("EDIT_VOUCHER", `[${cleanCode(voucherCode)}] (${TYPE_LABELS[txType] || txType}) ${partnerName ? partnerName + " — " : ""}${summary}`);
+      } catch (__) {}
+    }
+  }
+
+  async function loadEditedVouchers() {
+    if (!isAdminUser()) {
+      showToast("Chỉ tài khoản admin mới được xem phiếu đã chỉnh sửa.", true);
+      return;
+    }
+    if (!sb) return;
+    initEditedVouchersTab();
+
+    const fromIso = document.getElementById("evFromDate")?.value || "";
+    const toIso = document.getElementById("evToDate")?.value || "";
+    const btn = document.getElementById("btnLoadEditedVouchers");
+    if (btn) btn.disabled = true;
+
+    try {
+      let q = sb
+        .from("voucher_edit_logs")
+        .select("id, voucher_code, tx_type, partner_name, edited_at, edited_by, summary, before_snapshot, after_snapshot")
+        .order("edited_at", { ascending: false })
+        .limit(500);
+
+      if (fromIso) q = q.gte("edited_at", `${fromIso}T00:00:00+07:00`);
+      if (toIso) q = q.lte("edited_at", `${toIso}T23:59:59.999+07:00`);
+
+      const { data, error } = await q;
+      if (error) {
+        const msg = String(error.message || "");
+        if (/voucher_edit_logs|does not exist|404/i.test(msg)) {
+          let fq = sb
+            .from("stock_vouchers_cancelled")
+            .select("*")
+            .ilike("archive_reason", "EDIT%")
+            .order("archived_at", { ascending: false })
+            .limit(300);
+          if (fromIso) fq = fq.gte("archived_at", `${fromIso}T00:00:00+07:00`);
+          if (toIso) fq = fq.lte("archived_at", `${toIso}T23:59:59.999+07:00`);
+          const { data: fbData, error: fbErr } = await fq;
+          if (fbErr) throw error;
+          editedVouchersCache = (fbData || []).map(v => ({
+            id: v.id,
+            voucher_code: v.voucher_code,
+            tx_type: v.tx_type,
+            partner_name: v.partner_name || "",
+            edited_at: v.archived_at || v.created_at,
+            edited_by: v.created_by || "—",
+            summary: v.archive_reason && v.archive_reason !== "EDIT"
+              ? v.archive_reason.replace(/^EDIT:\s*/i, "Lý do: ")
+              : `Bản trước khi sửa • Tổng tiền cũ: ${fmtNum(v.total_amount || 0)} đ (${Array.isArray(v.items) ? v.items.length : 0} mã)`,
+            before_snapshot: v,
+            after_snapshot: null
+          }));
+          renderEditedVouchersTable();
+          return;
+        }
+        throw error;
+      }
+
+      editedVouchersCache = data || [];
+      renderEditedVouchersTable();
+    } catch (err) {
+      showToast(vnErr(err, "Lỗi tải danh sách phiếu đã chỉnh sửa"), true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function renderEditedVouchersTable() {
+    const tbody = document.getElementById("editedVouchersBody");
+    const badge = document.getElementById("evCountBadge");
+    if (!tbody) return;
+    if (!isAdminUser()) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#b91c1c; padding:22px;">Chỉ tài khoản admin mới được xem mục này.</td></tr>`;
+      return;
+    }
+
+    const typeFilter = document.getElementById("evTypeFilter")?.value || "ALL";
+    const kw = (document.getElementById("evSearch")?.value || "").trim().toLowerCase();
+
+    const rows = editedVouchersCache.filter(r => {
+      const t = String(r.tx_type || "").toUpperCase();
+      if (typeFilter === "IMPORT" && t !== "IMPORT") return false;
+      if (typeFilter === "EXPORT" && t === "IMPORT") return false;
+      if (kw) {
+        const hay = `${cleanCode(r.voucher_code || "")} ${r.voucher_code || ""} ${r.partner_name || ""} ${r.edited_by || ""} ${r.summary || ""}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    if (badge) badge.textContent = `${fmtNum(rows.length)} lượt sửa`;
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">Không có phiếu nhập/xuất đã chỉnh sửa nào khớp điều kiện.</td></tr>`;
+      return;
+    }
+
+    window._evVisibleRows = rows;
+    tbody.innerHTML = rows.map((r, i) => {
+      const isImp = String(r.tx_type || "").toUpperCase() === "IMPORT";
+      const badgeCls = isImp ? "badge-import" : "badge-export";
+      const typeText = TYPE_LABELS[r.tx_type] || r.tx_type || "Phiếu";
+      const dt = r.edited_at ? fmtDateTime(r.edited_at) : "—";
+      return `
+        <tr>
+          <td style="text-align:center; font-weight:600;">${i + 1}</td>
+          <td style="white-space:nowrap;">${escapeHtml(dt)}</td>
+          <td class="code">${escapeHtml(cleanCode(r.voucher_code || ""))}</td>
+          <td><span class="badge ${badgeCls}">${escapeHtml(typeText)}</span></td>
+          <td>${escapeHtml(r.partner_name || "Khách lẻ")}</td>
+          <td>${escapeHtml(r.summary || "—")}</td>
+          <td><strong>${escapeHtml(r.edited_by || "—")}</strong></td>
+          <td style="text-align:center;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="openEditDiffModal(${i})">👁 Chi tiết</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function openEditDiffModal(idx) {
+    if (!isAdminUser()) return;
+    const list = window._evVisibleRows || editedVouchersCache;
+    const r = list[idx];
+    if (!r) return;
+
+    document.getElementById("editDiffTitle").textContent = `Chi tiết chỉnh sửa phiếu ${cleanCode(r.voucher_code || "")}`;
+    document.getElementById("editDiffMeta").innerHTML =
+      `<strong>Loại phiếu:</strong> ${escapeHtml(TYPE_LABELS[r.tx_type] || r.tx_type || "—")} &nbsp;|&nbsp; ` +
+      `<strong>Đối tác:</strong> ${escapeHtml(r.partner_name || "Khách lẻ")} &nbsp;|&nbsp; ` +
+      `<strong>Người sửa:</strong> ${escapeHtml(r.edited_by || "—")} &nbsp;|&nbsp; ` +
+      `<strong>Thời gian sửa:</strong> ${escapeHtml(r.edited_at ? fmtDateTime(r.edited_at) : "—")}` +
+      (r.summary ? `<div style="margin-top:4px; color:var(--primary);"><strong>Tóm tắt:</strong> ${escapeHtml(r.summary)}</div>` : "");
+
+    const bItems = Array.isArray(r.before_snapshot?.items) ? r.before_snapshot.items : [];
+    const aItems = Array.isArray(r.after_snapshot?.items) ? r.after_snapshot.items : [];
+    const sumBox = document.getElementById("editDiffSummaryTable");
+    if (sumBox) {
+      if (bItems.length || aItems.length) {
+        const mapBefore = new Map(bItems.map(it => [String(it.part_code || "").toUpperCase(), it]));
+        const mapAfter = new Map(aItems.map(it => [String(it.part_code || "").toUpperCase(), it]));
+        const allCodes = [...new Set([...mapBefore.keys(), ...mapAfter.keys()])];
+        sumBox.innerHTML = `
+          <div class="table-wrap" style="max-height:220px; margin-top:0;">
+            <table style="font-size:12px;">
+              <thead>
+                <tr>
+                  <th>Mã phụ tùng</th>
+                  <th>Tên phụ tùng</th>
+                  <th class="num">SL cũ → mới</th>
+                  <th class="num">Đơn giá cũ → mới</th>
+                  <th class="num">Thành tiền cũ → mới</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allCodes.map(c => {
+                  const ob = mapBefore.get(c);
+                  const oa = mapAfter.get(c);
+                  const name = oa?.part_name || ob?.part_name || "";
+                  const qB = ob ? fmtNum(ob.qty) : "—";
+                  const qA = oa ? fmtNum(oa.qty) : "—";
+                  const pB = ob ? fmtNum(ob.unit_price) : "—";
+                  const pA = oa ? fmtNum(oa.unit_price) : "—";
+                  const tB = ob ? fmtNum(ob.line_total ?? (Number(ob.qty || 0) * Number(ob.unit_price || 0))) : "—";
+                  const tA = oa ? fmtNum(oa.line_total ?? (Number(oa.qty || 0) * Number(oa.unit_price || 0))) : "—";
+                  let st = "Giữ nguyên";
+                  let bg = "";
+                  if (!ob && oa) { st = "+ Thêm mới"; bg = "background:#ecfdf5;"; }
+                  else if (ob && !oa) { st = "− Đã xóa"; bg = "background:#fef2f2;"; }
+                  else if (Number(ob.qty) !== Number(oa.qty) || Number(ob.unit_price) !== Number(oa.unit_price)) {
+                    st = "✎ Đã sửa"; bg = "background:#fffbeb;";
+                  }
+                  return `<tr style="${bg}">
+                    <td class="code">${escapeHtml(c)}</td>
+                    <td>${escapeHtml(name)}</td>
+                    <td class="num">${qB} → <strong>${qA}</strong></td>
+                    <td class="num">${pB} → <strong>${pA}</strong></td>
+                    <td class="num">${tB} → <strong>${tA}</strong></td>
+                    <td><strong>${st}</strong></td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        sumBox.innerHTML = "";
+      }
+    }
+
+    document.getElementById("editDiffBefore").textContent = r.before_snapshot ? JSON.stringify(r.before_snapshot, null, 2) : "(Không có dữ liệu trước sửa)";
+    document.getElementById("editDiffAfter").textContent = r.after_snapshot ? JSON.stringify(r.after_snapshot, null, 2) : "(Chưa có dữ liệu sau sửa)";
+    document.getElementById("editDiffModal").style.display = "flex";
+  }
+
+  function closeEditDiffModal() {
+    const m = document.getElementById("editDiffModal");
+    if (m) m.style.display = "none";
+  }
 
 </script>
 </body>
