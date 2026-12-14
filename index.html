@@ -1441,6 +1441,7 @@
   th[data-dir="desc"]::after { content:" ▼"; font-size:10px; }
   .partner-dropdown-item.kb-active { background:#dbeafe !important; box-shadow:inset 3px 0 0 #2563eb; }
   body.dark-mode .partner-dropdown-item.kb-active { background:#1e3a8a !important; }
+  #printSheet.a4portrait tr.p-total-row td.num { font-size:12px !important; padding-left:2px !important; padding-right:2px !important; }
 </style>
   <style id="dynamicPageSize">@page { size: A4 portrait; margin: 8mm; }</style>
   <style id="uiDialogCss">
@@ -4205,8 +4206,8 @@
         <button class="btn btn-outline btn-sm" id="btnSwitchPrintDebt" onclick="switchPrintMode('DEBT')">🖨 In công nợ</button>
         <button class="btn btn-soft btn-sm" id="btnSwitchPrintPick" onclick="switchPrintMode('PICKING')">📦 In soạn hàng</button>
         <select id="paperOrientation" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="changePaperSize()">
-          <option value="a4landscape" selected>Khổ A4 Ngang (297 x 210 mm) — Mặc định</option>
-          <option value="a4portrait">Khổ A4 Dọc (210 x 297 mm)</option>
+          <option value="a4portrait" selected>Khổ A4 Dọc (210 x 297 mm) — Mặc định</option>
+          <option value="a4landscape">Khổ A4 Ngang (297 x 210 mm)</option>
           <option value="landscape">Khổ A5 Ngang (210 x 148 mm)</option>
           <option value="portrait">Khổ A5 Dọc (148 x 210 mm)</option>
         </select>
@@ -12931,7 +12932,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         </thead>
         <tbody>
           ${debtRowsHtml}
-          <tr>
+          <tr class="p-total-row">
             <td colspan="3" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>
             <td class="ctr" style="font-weight:bold;">${fmtNum(totalQty)}</td>
             ${showRetailCol ? `<td></td>` : ""}
@@ -12945,7 +12946,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       <div class="p-words"><strong>Bằng chữ:</strong> ${numberToVietnameseWords(sumAmountShown)} đồng.</div>
       ${showNoteRow ? `<div style="font-size:12.5px; margin:2px 0 6px;"><strong>Ghi chú:</strong> ${escapeHtml(v.note)}</div>` : ""}`;
       })()}
-      <div style="font-style:italic; font-size:13px; line-height:1.35; text-align:center; margin:4px auto 8px; white-space:nowrap;">
+      <div style="font-style:italic; font-size:13px; line-height:1.35; text-align:center; margin:4px auto 8px;">
         Mọi kiến nghị được chấp thuận trong vòng 03 ngày kể từ khi xuất hàng, ngoài thời hạn trên sẽ không được giải quyết.
       </div>
 
@@ -12957,7 +12958,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
     const paperSelEl = document.getElementById("paperOrientation");
     if (paperSelEl) {
-      paperSelEl.value = (currentPrintMode === "DEBT") ? "a4landscape" : (paperSelEl.value || "a4portrait");
+      // Mở mới: mặc định A4 dọc. Đang mở (đổi mẫu, ẩn/hiện cột): giữ khổ người dùng đã chọn
+      const isOpen = document.getElementById("printModal").style.display === "flex";
+      if (!isOpen || !paperSelEl.value) paperSelEl.value = "a4portrait";
     }
     changePaperSize();
     const pm = document.getElementById("printModal");
