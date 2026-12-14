@@ -12031,6 +12031,26 @@
     }
   }
 
+  // Mã số khách mới = số MS lớn nhất hiện có + 1 (MS096 -> MS097)
+  function nextPartnerMskh(list) {
+    let max = 0;
+    (list || []).forEach(p => {
+      const m = /^\s*MS\s*0*(\d+)\s*$/i.exec(String(p?.mskh || ""));
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+    return "MS" + String(max + 1).padStart(3, "0");
+  }
+
+  async function fetchAllPartnerMskh() {
+    if (!sb) return null;
+    try {
+      const { data, error } = await sb.from("partners").select("mskh");
+      return error ? null : (data || []);
+    } catch (_) { return null; }
+  }
+
+  let _autoMskh = ""; // mã app tự điền cho khách đang thêm
+
   function openPartnerModal(encoded) {
     if (encoded) {
       const p = JSON.parse(decodeURIComponent(encoded));
@@ -12048,7 +12068,15 @@
     } else {
       document.getElementById("partnerModalTitle").textContent = "Thêm khách hàng mới";
       document.getElementById("pmId").value = "";
-      document.getElementById("pmMskh").value = "";
+      _autoMskh = nextPartnerMskh(partnersList);
+      document.getElementById("pmMskh").value = _autoMskh;
+      // hỏi lại máy chủ phòng khi máy khác vừa thêm khách
+      fetchAllPartnerMskh().then(list => {
+        const inp = document.getElementById("pmMskh");
+        if (!list || document.getElementById("pmId").value || inp.value !== _autoMskh) return;
+        _autoMskh = nextPartnerMskh(list);
+        inp.value = _autoMskh;
+      });
       document.getElementById("pmName").value = "";
       document.getElementById("pmType").value = "WHOLESALE";
       document.getElementById("pmPhone").value = "";
@@ -12319,7 +12347,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   async function savePartner() {
     if (!sb) return;
     const id = document.getElementById("pmId").value;
-    const mskh = document.getElementById("pmMskh").value.trim().toUpperCase();
+    let mskh = document.getElementById("pmMskh").value.trim().toUpperCase();
     const name = document.getElementById("pmName").value.trim();
     const address = document.getElementById("pmAddress").value.trim();
     const province = document.getElementById("pmProvince").value.trim().toUpperCase();
@@ -12330,6 +12358,18 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (!address) return showToast("Vui lòng nhập Địa chỉ (bắt buộc)!", true);
     if (!province) return showToast("Vui lòng nhập Tỉnh / Thành phố (bắt buộc)!", true);
     if (!phone) return showToast("Vui lòng nhập Số điện thoại (bắt buộc)!", true);
+
+    // Khách mới: không để trùng mã
+    if (!id) {
+      const list = (await fetchAllPartnerMskh()) || partnersList;
+      if (list.some(p => String(p.mskh || "").trim().toUpperCase() === mskh)) {
+        if (mskh !== _autoMskh) return showToast(`MSKH ${mskh} đã có khách khác dùng!`, true);
+        mskh = nextPartnerMskh(list);
+        _autoMskh = mskh;
+        document.getElementById("pmMskh").value = mskh;
+        showToast(`Mã vừa được máy khác dùng, đã đổi sang ${mskh}.`, false);
+      }
+    }
 
     const payload = {
       mskh,
