@@ -2843,7 +2843,7 @@
   <div class="tab-pane" id="pane-quote">
     <div class="card">
       <div class="card-title">
-        <span>📝 Báo giá <span class="badge badge-low" style="margin-left:6px;">Không trừ kho • tự xóa sau 7 ngày</span></span>
+        <span>📝 Báo giá <span class="badge badge-low" style="margin-left:6px;">Không trừ kho • tự xóa khi hết hiệu lực</span></span>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <button class="btn btn-sm btn-primary" id="qBtnModeEdit" onclick="quoteSetMode('edit')">✏ Soạn báo giá</button>
           <button class="btn btn-sm btn-outline" id="qBtnModeList" onclick="quoteSetMode('list')">📚 Danh sách báo giá <span class="badge badge-import" id="qListCount">0</span></button>
@@ -2860,7 +2860,12 @@
           <div><label>Số báo giá</label><input type="text" id="qCode" readonly style="font-weight:700; background:#f8fafc;" /></div>
           <div><label>Ngày lập</label><input type="text" id="qDateTxt" readonly style="background:#f8fafc;" /></div>
           <div>
-            <label>Hiệu lực đến ngày (tối đa 7 ngày)</label>
+            <label style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;"><span>Hiệu lực đến ngày (tối đa 90 ngày)</span>
+              <span style="display:inline-flex; gap:4px;">
+                <button type="button" class="btn btn-soft btn-sm" style="padding:0 8px;" onclick="quoteSetValidDays(7)">7 ngày</button>
+                <button type="button" class="btn btn-soft btn-sm" style="padding:0 8px;" onclick="quoteSetValidDays(15)">15</button>
+                <button type="button" class="btn btn-soft btn-sm" style="padding:0 8px;" onclick="quoteSetValidDays(30)">30</button>
+              </span></label>
             <div style="position:relative; display:flex; align-items:center;">
               <input type="text" id="qValidDisplay" onkeyup="quoteRenderMeta()" placeholder="dd/mm/yyyy" maxlength="10" style="padding-right:30px; font-variant-numeric:tabular-nums;"
                 oninput="onDdMmYyyyInput('qValid', 'qValidDisplay', this.value, quoteClampValid)"
@@ -2972,7 +2977,7 @@
           <div style="width:280px;"><label>Tìm theo khách / số báo giá</label><input type="text" id="qListSearch" placeholder="Gõ để lọc..." oninput="quoteRenderList()" /></div>
           <button class="btn btn-soft" onclick="quoteLoadList(true)">🔄 Tải lại</button>
           <button class="btn btn-success" onclick="quoteExportAllExcel()" title="Tải 1 file Excel gồm sheet Tổng hợp + mỗi báo giá còn hiệu lực 1 sheet">📗 Tải Excel tất cả báo giá</button>
-          <span style="font-size:12px; color:var(--muted);">Báo giá tự xóa sau 7 ngày kể từ ngày lập. Cần giữ lâu thì in ra giấy hoặc PDF trước.</span>
+          <span style="font-size:12px; color:var(--muted);">Báo giá tự xóa khi hết hiệu lực (giữ ít nhất 7 ngày kể từ ngày lập). Cần giữ lâu hơn thì in ra giấy hoặc PDF trước.</span>
         </div>
         <div class="table-wrap">
           <table style="min-width:900px;">
@@ -8050,7 +8055,8 @@
 
   // ==================== BÁO GIÁ (v272): lưu & in báo giá, KHÔNG trừ kho, KHÔNG tính công nợ ====================
   // Bảng Supabase riêng `quotes` (xem quotes.sql). Tự xóa sau QUOTE_KEEP_DAYS ngày kể từ ngày lập.
-  const QUOTE_KEEP_DAYS = 7;
+  const QUOTE_KEEP_DAYS = 7;   // hiệu lực mặc định, cũng là thời gian giữ tối thiểu
+  const QUOTE_MAX_DAYS = 90;   // hiệu lực tối đa được phép chọn
   const QUOTE_COLS = "id, quote_code, quote_date, valid_until, partner_name, partner_phone, ck_pct, note, items, discount_amount, total_amount, status, converted_voucher_code, created_by, created_at";
   let qState = { id: null, code: "", date: "", rows: [] };
   let qList = [];
@@ -8097,7 +8103,16 @@
   function qSubtotal() { return qState.rows.reduce((a, r) => a + qLine(r), 0); }
   function qExtra() { return Math.min(Math.round(qNum(qEl("qExtraDisc")?.value) / 1000) * 1000, qSubtotal()); }
   function qCk() { return Math.min(100, qNum(qEl("qCkPct")?.value)); }
-  function quoteMaxValidIso() { return qAddDays(qState.date || qToday(), QUOTE_KEEP_DAYS); }
+  function quoteMaxValidIso() { return qAddDays(qState.date || qToday(), QUOTE_MAX_DAYS); }
+  function quoteExpireMs(q) {
+    const byCreate = Date.parse(q.created_at) + QUOTE_KEEP_DAYS * 86400000;
+    const byValid = q.valid_until ? Date.parse(String(q.valid_until).slice(0, 10) + "T23:59:59+07:00") : 0;
+    return Math.max(byCreate, byValid || 0);
+  }
+  function quoteSetValidDays(n) {
+    setPairDateIso("qValid", "qValidDisplay", qAddDays(qState.date || qToday(), n));
+    quoteRenderMeta();
+  }
   function quoteErrText(error) {
     const m = String(error?.message || error || "");
     if (String(error?.code) === "42P01" || /relation .*quotes.* does not exist|Could not find the table/i.test(m)) {
@@ -8172,10 +8187,16 @@
   function quoteClampValid(iso) {
     setTimeout(quoteRenderMeta, 0);
     if (!iso) return;
+    const min = qState.date || qToday();
+    if (iso < min) {
+      setPairDateIso("qValid", "qValidDisplay", min);
+      showToast("Ngày hiệu lực không được trước ngày lập.", true);
+      return;
+    }
     const max = quoteMaxValidIso();
     if (iso > max) {
       setPairDateIso("qValid", "qValidDisplay", max);
-      showToast(`Báo giá chỉ giữ ${QUOTE_KEEP_DAYS} ngày — đã đặt hiệu lực tối đa đến ${qIsoToVn(max)}.`, false);
+      showToast(`Hiệu lực tối đa ${QUOTE_MAX_DAYS} ngày — đã đặt đến ${qIsoToVn(max)}.`, false);
     }
   }
 
@@ -8604,7 +8625,7 @@
       line_total: qLine(r)
     }));
     const sub = qSubtotal(), extra = qExtra();
-    let validIso = qEl("qValid").value || quoteMaxValidIso();
+    let validIso = qEl("qValid").value || qAddDays(qState.date || qToday(), QUOTE_KEEP_DAYS);
     if (validIso > quoteMaxValidIso()) validIso = quoteMaxValidIso();
     const _qFoundP = findPartnerByInputName(qEl("qPartnerSelect").value);
     const base = {
@@ -8716,7 +8737,7 @@
       return ws;
   }
 
-  // v297: tải 1 file Excel gồm TẤT CẢ báo giá còn hiệu lực (chưa chuyển PX, chưa quá 7 ngày)
+  // v297: tải 1 file Excel gồm TẤT CẢ báo giá còn hiệu lực (chưa chuyển PX, chưa hết hạn)
   async function quoteExportAllExcel() {
     if (!sb) return showToast("Chưa kết nối Supabase!", true);
     if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
@@ -8857,7 +8878,7 @@
     const k = qList.findIndex(x => x.id === saved.id);
     if (k >= 0) qList[k] = saved; else qList.unshift(saved);
     qEl("qListCount").textContent = String(qList.length);
-    showToast(`✔ Đã lưu báo giá ${saved.quote_code} — không trừ kho, tự xóa sau ${QUOTE_KEEP_DAYS} ngày.`, false);
+    showToast(`✔ Đã lưu báo giá ${saved.quote_code} — không trừ kho, hiệu lực đến ${qIsoToVn(saved.valid_until)}.`, false);
     if (printAfter) quotePrint(saved);
     quoteResetForm();
   }
@@ -8867,7 +8888,8 @@
     if (!sb || Date.now() - qLastPurge < 10 * 60 * 1000) return;
     qLastPurge = Date.now();
     const cutoff = new Date(Date.now() - QUOTE_KEEP_DAYS * 86400000).toISOString();
-    try { await sb.from("quotes").delete().lt("created_at", cutoff); } catch (_) {}
+    // Chỉ xóa khi đã giữ đủ số ngày tối thiểu VÀ đã qua ngày hiệu lực
+    try { await sb.from("quotes").delete().lt("created_at", cutoff).or(`valid_until.is.null,valid_until.lt.${qToday()}`); } catch (_) {}
   }
   async function quoteLoadList(force) {
     if (!sb) return showToast("Chưa kết nối Supabase!", true);
@@ -8884,7 +8906,7 @@
     quoteRenderList();
   }
   function quoteRemainDays(q) {
-    const exp = Date.parse(q.created_at) + QUOTE_KEEP_DAYS * 86400000;
+    const exp = quoteExpireMs(q);
     return Math.max(0, Math.ceil((exp - Date.now()) / 86400000));
   }
   function quoteRenderList() {
@@ -8893,7 +8915,7 @@
     const view = qList.filter(q => !kw || String(q.quote_code || "").toLowerCase().includes(kw) || String(q.partner_name || "").toLowerCase().includes(kw));
     const tb = qEl("qListBody");
     if (!view.length) {
-      tb.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">${qList.length ? "Không có báo giá nào khớp." : "Chưa có báo giá nào (báo giá quá 7 ngày đã tự xóa)."}</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:22px;">${qList.length ? "Không có báo giá nào khớp." : "Chưa có báo giá nào (báo giá hết hạn đã tự xóa)."}</td></tr>`;
       return;
     }
     tb.innerHTML = view.map(q => {
@@ -9063,7 +9085,19 @@
   }
 
   // ---------- In báo giá (không QR, không tồn kho, không công nợ) ----------
-  function quotePrint(q) {
+  let currentPrintQuote = null; // báo giá đang xem trước (để đổi mẫu in / ẩn hiện cột)
+
+  // In soạn hàng từ báo giá: dùng chung mẫu soạn hàng của phiếu xuất
+  function quotePrintPicking(q) {
+    currentPrintQuote = q;
+    return openPrintModal({
+      voucher_code: q.quote_code, partner_name: q.partner_name, partner_mskh: q.partner_mskh,
+      created_at: q.quote_date, note: q.note, items: getVoucherItemsSafe({ items: q.items }),
+      _quote: q
+    }, "PICKING");
+  }
+
+  function quotePrint(q, keepPaper) {
     // Sắp xếp giống phiếu xuất: giá nhập tay lên đầu, rồi hàng đặt, rồi hàng thường; trong nhóm theo mã
     const items = [...getVoucherItemsSafe({ items: q.items })].sort((a, b) => {
       const rankDiff = getItemPriorityRank(a) - getItemPriorityRank(b);
@@ -9083,6 +9117,13 @@
     const qt = qCalcTotals(items, extra);
     const grand = qt.grand;
     let totQty = 0, totRev = 0, totDebt = 0;
+    // Cột in: cùng quy tắc với phiếu xuất
+    const on = id => qEl(id)?.checked !== false;
+    const showCk = on("pColDiscount");
+    const showRetail = on("pColRetail");
+    const showRev = showCk ? on("pColRev") : true;
+    const showSell = showCk && on("pColSell");
+    const showNote = on("pColNote");
     const rowsHtml = items.map((it, i) => {
       const qty = Math.abs(Number(it.qty) || 0);
       const sell = Math.round(Number(it.unit_price) || 0);
@@ -9094,12 +9135,13 @@
         <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(it.part_code)}</td>
         <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}</td>
         <td class="ctr p-full-val">${fmtNum(qty)}</td>
-        <td class="num p-full-val">${fmtNum(retail)}</td>
-        <td class="num p-full-val">${fmtNum(rev)}</td>
-        <td class="num p-full-val">${fmtNum(sell)}</td>
-        <td class="num p-full-val" style="font-weight:bold;">${fmtNum(debt)}</td>
+        ${showRetail ? `<td class="num p-full-val">${fmtNum(retail)}</td>` : ""}
+        ${showRev ? `<td class="num p-full-val"${showCk ? "" : ` style="font-weight:bold;"`}>${fmtNum(rev)}</td>` : ""}
+        ${showSell ? `<td class="num p-full-val">${fmtNum(sell)}</td>` : ""}
+        ${showCk ? `<td class="num p-full-val" style="font-weight:bold;">${fmtNum(debt)}</td>` : ""}
       </tr>`;
     }).join("");
+    const shownTotal = showCk ? grand : totRev;
     const sheetHtml = `<div class="quote-p${isA4 ? " q-a4" : ""}">
       <h2>BÁO GIÁ</h2>
       <div class="qp-info">
@@ -9107,7 +9149,7 @@
         <div><strong>Ngày lập:</strong> ${qIsoToVn(q.quote_date)}</div>
         <div><strong>Khách hàng:</strong> ${escapeHtml(q.partner_name || "Khách lẻ")}</div>
         <div><strong>Điện thoại:</strong> ${escapeHtml(q.partner_phone || "")}</div>
-        <div><strong>Chiết khấu:</strong> ${ckTxt(ckPrint)}</div>
+        ${showCk ? `<div><strong>Chiết khấu:</strong> ${ckTxt(ckPrint)}</div>` : ""}
       </div>
       <table class="p-table p-table-main" style="width:100%; table-layout:fixed;">
         <thead>
@@ -9116,10 +9158,10 @@
             <th style="width:128px;">MÃ PHỤ TÙNG</th>
             <th>TÊN PHỤ TÙNG</th>
             <th style="width:40px;">SL</th>
-            <th style="width:92px;">GIÁ BÁN LẺ</th>
-            <th style="width:92px;">DOANH THU</th>
-            <th style="width:92px;">GIÁ BÁN</th>
-            <th style="width:92px;">CÔNG NỢ</th>
+            ${showRetail ? `<th style="width:92px;">GIÁ BÁN LẺ</th>` : ""}
+            ${showRev ? `<th style="width:92px;">DOANH THU</th>` : ""}
+            ${showSell ? `<th style="width:92px;">GIÁ BÁN</th>` : ""}
+            ${showCk ? `<th style="width:92px;">CÔNG NỢ</th>` : ""}
           </tr>
         </thead>
         <tbody>
@@ -9127,28 +9169,32 @@
           <tr>
             <td colspan="3" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>
             <td class="ctr" style="font-weight:bold;">${fmtNum(totQty)}</td>
-            <td></td>
-            <td class="num p-full-val" style="font-weight:bold;">${fmtNum(totRev)}</td>
-            <td></td>
-            <td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(extra > 0 ? totDebt : grand)} đ</td>
+            ${showRetail ? `<td></td>` : ""}
+            ${showRev ? `<td class="num p-full-val" style="font-weight:bold;">${fmtNum(totRev)}</td>` : ""}
+            ${showSell ? `<td></td>` : ""}
+            ${showCk ? `<td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(extra > 0 ? totDebt : grand)} đ</td>` : ""}
           </tr>
         </tbody>
       </table>
       <div class="qp-sum">
-        ${extra > 0 ? `<div><span>Cộng tiền hàng:</span><span>${fmtNum(sub)}</span></div><div><span>Giảm thêm:</span><span>- ${fmtNum(extra)}</span></div>` : ""}
-        <div class="qp-grand"><span>TỔNG BÁO GIÁ:</span><span>${fmtNum(grand)}</span></div>
+        ${showCk && extra > 0 ? `<div><span>Cộng tiền hàng:</span><span>${fmtNum(sub)}</span></div><div><span>Giảm thêm:</span><span>- ${fmtNum(extra)}</span></div>` : ""}
+        <div class="qp-grand"><span>TỔNG BÁO GIÁ:</span><span>${fmtNum(shownTotal)}</span></div>
       </div>
-      <div class="qp-words"><strong>Bằng chữ:</strong> ${numberToVietnameseWords(grand)} đồng.</div>
-      <div class="qp-foot">${q.note ? `<div><strong>Ghi chú:</strong> ${escapeHtml(q.note)}</div>` : ""}</div>
+      <div class="qp-words"><strong>Bằng chữ:</strong> ${numberToVietnameseWords(shownTotal)} đồng.</div>
+      <div class="qp-foot">${showNote && q.note ? `<div><strong>Ghi chú:</strong> ${escapeHtml(q.note)}</div>` : ""}</div>
     </div>`;
     // Mở cửa sổ xem trước dùng chung với phiếu xuất kho (In ngay / Chụp phiếu / Đóng / chọn khổ giấy)
     currentPrintVoucher = null;
+    currentPrintQuote = q;
+    currentPrintMode = "DEBT";
     const titleEl = qEl("printModalTitle");
     if (titleEl) titleEl.textContent = "Xem trước & In Báo Giá";
-    ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = qEl(id); if (b) b.style.display = "none"; });
+    ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = qEl(id); if (b) b.style.display = ""; });
+    const debtBtn = qEl("btnSwitchPrintDebt");
+    if (debtBtn) debtBtn.textContent = "🖨 In báo giá";
     qEl("printSheet").innerHTML = sheetHtml;
     const sel = qEl("paperOrientation");
-    if (sel) sel.value = paper === "A4 landscape" ? "a4landscape" : (paper === "A4 portrait" ? "a4portrait" : (paper === "A5 landscape" ? "landscape" : "portrait"));
+    if (sel && !keepPaper) sel.value = paper === "A4 landscape" ? "a4landscape" : (paper === "A4 portrait" ? "a4portrait" : (paper === "A5 landscape" ? "landscape" : "portrait"));
     changePaperSize();
     const pm = qEl("printModal");
     pm.style.display = "flex"; fitPrintPreview();
@@ -12552,6 +12598,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   }
 
   function switchPrintMode(mode) {
+    if (currentPrintQuote) return mode === "PICKING" ? quotePrintPicking(currentPrintQuote) : quotePrint(currentPrintQuote, true);
     if (!currentPrintVoucher) return;
     openPrintModal(currentPrintVoucher, mode);
   }
@@ -12559,6 +12606,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   async function openPrintModal(v, mode = "DEBT") {
     currentPrintVoucher = v;
     currentPrintMode = mode || "DEBT";
+    currentPrintQuote = v._quote || null;
+    const swDebt = document.getElementById("btnSwitchPrintDebt");
+    if (swDebt) swDebt.textContent = v._quote ? "🖨 In báo giá" : "🖨 In công nợ";
     ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = ""; });
 
     const titleEl = document.getElementById("printModalTitle");
@@ -12979,7 +13029,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }
   }
 
-  function closePrintModal() { document.getElementById("printModal").style.display = "none"; }
+  function closePrintModal() { currentPrintQuote = null; document.getElementById("printModal").style.display = "none"; }
 
   function changePaperSize() {
     const orient = document.getElementById("paperOrientation")?.value || "a4portrait";
@@ -22247,7 +22297,9 @@ document.addEventListener("click", function (e) {
       discount: document.getElementById("pColDiscount")?.checked !== false
     };
     try { localStorage.setItem("print_col_prefs_v1", JSON.stringify(prefs)); } catch (_) {}
-    if (currentPrintVoucher) {
+    if (currentPrintQuote) {
+      if (currentPrintMode !== "PICKING") quotePrint(currentPrintQuote, true);
+    } else if (currentPrintVoucher) {
       openPrintModal(currentPrintVoucher, currentPrintMode);
     }
   }
