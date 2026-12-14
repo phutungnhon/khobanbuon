@@ -10279,43 +10279,114 @@
         : `Hiển thị đầy đủ ${fmtNum(rows.length)} mã.`;
   }
 
-  function exportNxtToExcel() {
+  async function exportNxtToExcel() {
     const rows = getFilteredNxtRows();
     if (rows.length === 0) return showToast("Chưa có dữ liệu báo cáo NXT để xuất!", true);
+    if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, kiểm tra mạng rồi thử lại.", true);
 
-    const exportData = rows.map((r, i) => {
-      const sellP = Number(r.retail_price ?? r.avg_cost ?? 0);
-      const cQty = Number(r.closing_qty || 0);
-      const sellVal = r.closing_sell_val !== undefined ? Number(r.closing_sell_val) : Math.round(cQty * sellP);
-      return {
-        "STT": i + 1,
-        "MÃ PHỤ TÙNG": r.part_code,
-        "TÊN PHỤ TÙNG": r.part_name,
-        "VỊ TRÍ KỆ": r.bin_location || "",
-        "TỒN ĐẦU KỲ": Number(r.opening_qty || 0),
-        "NHẬP TRONG KỲ": Number(r.in_qty || 0),
-        "TIỀN NHẬP (GIÁ BÁN)": r.in_sell_val !== undefined ? Number(r.in_sell_val) : Math.round(Number(r.in_qty || 0) * sellP),
-        "XUẤT TRONG KỲ": Number(r.out_qty || 0),
-        "TIỀN XUẤT (GIÁ BÁN)": r.out_sell_val !== undefined ? Number(r.out_sell_val) : Math.round(Number(r.out_qty || 0) * sellP),
-        "ĐIỀU CHỈNH TỒN": Number(r.adj_qty || 0),
-        "TỒN CUỐI KỲ": cQty,
-        "GIÁ BÁN LẺ": sellP,
-        "GIÁ TRỊ TỒN CUỐI (GIÁ BÁN)": sellVal
-      };
+    const fromIso = document.getElementById("nxtFromDate").value;
+    const toIso = document.getElementById("nxtToDate").value;
+    const vn = iso => String(iso || "").split("-").reverse().join("/");
+
+    const wb = new ExcelJS.Workbook();
+    const HEAD = 3, FIRST = 4, LAST = HEAD + rows.length; // dòng 3 là tiêu đề cột
+    const ws = wb.addWorksheet("BaoCao_NXT", {
+      views: [{ state: "frozen", ySplit: HEAD }],
+      pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+        printTitlesRow: `${HEAD}:${HEAD}`, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } }
+    });
+    // J..M là cột phụ (ẩn) = đơn giá × số lượng, để dòng tổng tiền chạy theo bộ lọc
+    [7, 20, 12, 44, 13, 11, 11, 11, 11, 15, 15, 15, 15].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    for (let c = 10; c <= 13; c++) ws.getColumn(c).hidden = true;
+
+    const font = (extra) => Object.assign({ name: "Times New Roman", size: 11 }, extra || {});
+    const fill = argb => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
+    const thin = { style: "thin", color: { argb: "FF9CA3AF" } };
+    const border = { top: thin, bottom: thin, left: thin, right: thin };
+
+    ws.mergeCells("A1:I1");
+    const title = ws.getCell("A1");
+    title.value = `N-X-T từ ngày ${vn(fromIso)} đến ngày ${vn(toIso)}`;
+    title.font = font({ size: 18, bold: true, color: { argb: "FFDC2626" } });
+    title.alignment = { horizontal: "center", vertical: "middle" };
+    ws.getRow(1).height = 32;
+
+    // màu riêng cho Đ.KỲ / NHẬP / XUẤT / TỒN
+    const headColor = ["FF64748B", "FF15803D", "FFEA580C", "FF1D4ED8"];
+    const bodyColor = ["FFF1F5F9", "FFECFDF5", "FFFFF7ED", "FFEFF6FF"];
+
+    const headers = ["STT", "MÃ PHỤ TÙNG", "VỊ TRÍ", "TÊN PHỤ TÙNG", "ĐƠN GIÁ", "Đ.KỲ", "NHẬP", "XUẤT", "TỒN"];
+    headers.forEach((h, i) => {
+      const c = ws.getCell(HEAD, i + 1);
+      c.value = h;
+      c.font = font({ bold: true, color: { argb: "FFFFFFFF" } });
+      c.fill = fill(i >= 5 ? headColor[i - 5] : "FF1E3A8A");
+      c.alignment = { horizontal: "center", vertical: "middle" };
+      c.border = border;
+    });
+    ws.getRow(HEAD).height = 22;
+
+    const totals = [0, 0, 0, 0];
+    rows.forEach((r, i) => {
+      const n = FIRST + i;
+      const price = Number(r.retail_price ?? r.avg_cost ?? 0);
+      const qty = [r.opening_qty, r.in_qty, r.out_qty, r.closing_qty].map(x => Number(x || 0));
+      const vals = [i + 1, String(r.part_code || ""), String(r.bin_location || ""), String(r.part_name || ""), price, ...qty];
+      vals.forEach((v, k) => {
+        const c = ws.getCell(n, k + 1);
+        c.value = v;
+        c.border = border;
+        c.font = font({ bold: k === 1 || k === 8, color: { argb: k >= 5 && v < 0 ? "FFDC2626" : "FF000000" } });
+        if (k >= 4) c.numFmt = "#,##0";
+        if (k === 0 || k === 2) c.alignment = { horizontal: "center" };
+        if (k >= 5) c.fill = fill(bodyColor[k - 5]);
+      });
+      // Tồn khác Đ.kỳ + Nhập - Xuất do điều chỉnh tồn: đánh dấu vàng và ghi chú
+      const adj = Number(r.adj_qty || 0);
+      if (adj) {
+        const c = ws.getCell(n, 9);
+        c.fill = fill("FFFDE68A");
+        c.note = `Có điều chỉnh tồn: ${adj > 0 ? "+" : ""}${fmtNum(adj)}`;
+      }
+      ["F", "G", "H", "I"].forEach((col, k) => {
+        const money = price * qty[k];
+        totals[k] += money;
+        const c = ws.getCell(n, 10 + k);
+        c.value = { formula: `E${n}*${col}${n}`, result: money };
+        c.numFmt = "#,##0";
+      });
     });
 
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    ws["!cols"] = [
-      { wch: 6 }, { wch: 16 }, { wch: 34 }, { wch: 14 },
-      { wch: 12 }, { wch: 13 }, { wch: 14 }, { wch: 13 },
-      { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 13 }, { wch: 16 }
-    ];
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "BaoCao_NXT");
+    // Dòng chữ đỏ: tổng tiền theo đơn giá (chỉ tính các dòng đang hiện khi lọc)
+    ws.mergeCells("A2:E2");
+    const lbl = ws.getCell("A2");
+    lbl.value = "TỔNG TIỀN (theo đơn giá):";
+    lbl.font = font({ bold: true, color: { argb: "FFDC2626" } });
+    lbl.alignment = { horizontal: "right", vertical: "middle" };
+    ["J", "K", "L", "M"].forEach((col, k) => {
+      const c = ws.getCell(2, 6 + k);
+      c.value = { formula: `SUBTOTAL(9,${col}${FIRST}:${col}${LAST})`, result: totals[k] };
+      c.numFmt = "#,##0";
+      c.font = font({ size: 10, bold: true, color: { argb: "FFDC2626" } });
+      c.alignment = { horizontal: "right", vertical: "middle", shrinkToFit: true };
+      c.fill = fill(bodyColor[k]);
+      c.border = border;
+      ws.getColumn(6 + k).width = Math.max(13, fmtNum(totals[k]).length + 2);
+    });
+    ws.getRow(2).height = 22;
 
-    const fromStr = document.getElementById("nxtFromDate").value.split("-").reverse().join("");
-    const toStr = document.getElementById("nxtToDate").value.split("-").reverse().join("");
-    XLSX.writeFile(wb, `Bao_Cao_NXT_${fromStr}_${toStr}.xlsx`);
+    ws.autoFilter = { from: { row: HEAD, column: 1 }, to: { row: LAST, column: 9 } };
+    ws.pageSetup.printArea = `A1:I${LAST}`;
+
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Bao_Cao_NXT_${vn(fromIso).replace(/\//g, "")}_${vn(toIso).replace(/\//g, "")}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
     showToast(`Đã xuất file Excel (${fmtNum(rows.length)} mã)!`, false);
   }
 
