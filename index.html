@@ -15646,7 +15646,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         : `<button class="btn btn-outline btn-sm" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu công nợ">🖨 CN</button>
            <button class="btn btn-soft btn-sm" onclick="reprintVoucher('${encoded}', 'PICKING')" title="In phiếu soạn hàng">📦 Soạn</button>
            <button class="btn btn-outline btn-sm" onclick="editVoucherFromHistory('${encoded}')" title="Sửa đơn gốc (bắt buộc ghi lý do)">Sửa</button>
-           <button class="btn btn-muted btn-sm" onclick="showVoucherEditHistory('${code}')" title="Lịch sử chỉnh sửa">🕘</button>`;
+           <button class="btn btn-muted btn-sm" onclick="showVoucherEditHistory('${code}')" title="Lịch sử chỉnh sửa">🕘</button>
+           <button class="btn btn-outline btn-sm" style="color:#92400e;" onclick="revertVoucherToSaved('${code}')" title="Chuyển ngược về trạng thái Đã lưu (không tính công nợ, tồn kho không đổi)">↩ Về Đã lưu</button>`;
       const chk = pend
         ? `<input type="checkbox" class="ord-sel" data-code="${code}" ${_ordersSelected.has(String(v.voucher_code || "")) ? "checked" : ""} onchange="onOrderRowSelect(this)" />`
         : "";
@@ -15864,6 +15865,47 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       try { loadDebtVouchers(); } catch (_) {}
     } catch (e) {
       showToast("Lỗi chuyển hàng: " + (e.message || e), true);
+    }
+  }
+  // Chuyển ngược đơn xuất từ "Đã chuyển hàng" về "Đã lưu": chỉ đổi payment_status sang SV_*, tồn kho không đổi, ngừng tính công nợ
+  async function revertVoucherToSaved(code) {
+    if (!sb || !code) return;
+    try {
+      const { data, error } = await sb.from("stock_vouchers")
+        .select("voucher_code, tx_type, partner_name, payment_status, created_at, total_amount, items")
+        .eq("voucher_code", code).neq("status", "CANCELLED").limit(1);
+      const v = (data || [])[0];
+      if (error || !v) return showToast("Không tìm thấy đơn " + code, true);
+      if (!String(v.tx_type || "").startsWith("EXPORT_")) return showToast(`Đơn ${code} không phải phiếu xuất.`, true);
+      if (isSavedPending(v)) { showToast(`Đơn ${code} đang ở trạng thái Đã lưu rồi.`, false); return; }
+      if (isPeriodLocked(v.created_at)) return showToast(periodLockMsg(), true);
+      const ok = await uiConfirm(
+        `Chuyển đơn ${code} về trạng thái Đã lưu?\n\n` +
+        `• Đơn sẽ KHÔNG còn được tính vào công nợ khách hàng.\n` +
+        `• Tồn kho không đổi.\n\n` +
+        `⚠ Lưu ý: nếu đơn này đã được thu tiền hoặc trừ vào công nợ ở tab khác thì công nợ của khách sẽ thay đổi. Hãy kiểm tra lại sau khi chuyển.`,
+        "Xác nhận chuyển về Đã lưu"
+      );
+      if (!ok) return;
+      const next = payToSaved(payBase(v.payment_status));
+      const { error: e2 } = await sb.from("stock_vouchers").update({ payment_status: next }).eq("voucher_code", code);
+      if (e2) return showToast("Lỗi chuyển về Đã lưu: " + e2.message, true);
+      try {
+        await recordVoucherEditLog({
+          voucherCode: code, txType: v.tx_type, partnerName: v.partner_name,
+          editReason: "Chuyển ngược từ Đã chuyển hàng về Đã lưu",
+          beforeObj: { ...v, payment_status: v.payment_status },
+          afterObj: { ...v, payment_status: next }
+        });
+      } catch (_) {}
+      window._partnerMonthCacheKey = null;
+      showToast(`✔ Đã chuyển đơn ${code} về trạng thái Đã lưu — không còn tính công nợ!`, false);
+      window._ordersQueried = false;
+      if (document.getElementById("pane-orders")?.classList.contains("active")) await loadOrdersCatalog();
+      refreshHistoryIfQueried();
+      try { loadDebtVouchers(); } catch (_) {}
+    } catch (e) {
+      showToast("Lỗi chuyển về Đã lưu: " + (e.message || e), true);
     }
   }
   async function showVoucherEditHistory(code) {
