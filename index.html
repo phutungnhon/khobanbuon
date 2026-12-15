@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v328</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v329</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2572,6 +2572,7 @@
             <button class="btn btn-primary" id="btnSaveOnly" onclick="saveVoucher(null)" title="Lưu đơn: trừ tồn ngay, chưa tính công nợ. Bấm Chuyển hàng trong Danh mục đơn hàng để tính công nợ.">Lưu đơn hàng</button>
             <button class="btn btn-outline" onclick="previewCurrentCart('DEBT')">🖨 In công nợ</button>
             <button class="btn btn-soft" onclick="previewCurrentCart('PICKING')">📦 In soạn hàng</button>
+            <button class="btn btn-success" onclick="exportVoucherCartExcel()">⬇ Xuất Excel</button>
             <button class="btn btn-muted" onclick="confirmClearCartItemsOnly()" title="Xóa toàn bộ mã hàng bên dưới để nhập lại phiếu mới">↻ Tạo lại</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -7188,6 +7189,84 @@
   function calcLineTotal(item) {
     if (item.is_draft) return 0;
     return Math.abs(item.qty) * Math.round(Number(item.unit_price || 0));
+  }
+
+  async function exportVoucherCartExcel() {
+    const items = cart.filter(x => !x.is_draft && x.part_code);
+    if (!items.length) return showToast("Phiếu chưa có phụ tùng để xuất Excel!", true);
+    if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
+
+    const val = id => String(document.getElementById(id)?.value || "").trim();
+    const typeEl = document.getElementById("vType");
+    const typeText = typeEl?.options[typeEl.selectedIndex]?.text || "";
+    const code = val("vCode");
+    const dateIso = getSelectedVoucherIso();
+    const dmy = fmtDateOnly(dateIso);
+    const partner = val("vPartner") || val("vPartnerSelect") || "Khách lẻ";
+
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Phieu", {
+      views: [{ state: "frozen", ySplit: 4 }],
+      pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "4:4" }
+    });
+    ws.columns = [6, 18, 36, 14, 8, 13, 15, 13, 15].map(width => ({ width }));
+    const thin = { style: "thin", color: { argb: "FF9CA3AF" } };
+    const border = { top: thin, bottom: thin, left: thin, right: thin };
+    const banner = (r, text, font) => {
+      ws.mergeCells(`A${r}:I${r}`);
+      const c = ws.getCell(`A${r}`);
+      c.value = text;
+      c.font = font;
+      c.alignment = { horizontal: "center", vertical: "middle" };
+    };
+    banner(1, `PHIẾU ${typeText.toUpperCase()}`, { size: 16, bold: true, color: { argb: "FFDC2626" } });
+    banner(2, `Số phiếu: ${code}   •   Ngày: ${dmy}`, { italic: true });
+    banner(3, `Cửa hàng / Khách hàng: ${partner}`, { bold: true });
+
+    const head = ws.getRow(4);
+    head.values = ["STT", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "VỊ TRÍ", "SL", "GIÁ BÁN LẺ", "DOANH THU", "GIÁ BÁN", "CÔNG NỢ"];
+    head.eachCell(c => {
+      c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+      c.alignment = { horizontal: "center", vertical: "middle" };
+      c.border = border;
+    });
+
+    let sumQty = 0, sumRev = 0, sumDebt = 0;
+    items.forEach((it, i) => {
+      const n = i + 5;
+      const qty = Number(it.qty || 0);
+      const retail = Math.round(Number(it.retail_price || 0));
+      const price = Math.round(Number(it.unit_price || 0));
+      const rev = Math.abs(qty) * retail;
+      const debt = Number(calcLineTotal(it) || 0);
+      sumQty += qty; sumRev += rev; sumDebt += debt;
+      const row = ws.addRow([i + 1, it.part_code, it.part_name || "", it.bin_location || "", qty, retail, rev, price, debt]);
+      row.eachCell({ includeEmpty: true }, c => { c.border = border; });
+    });
+
+    const last = items.length + 4;
+    const total = ws.addRow(["", "", "TỔNG CỘNG", "",
+      { formula: `SUM(E5:E${last})`, result: sumQty }, "",
+      { formula: `SUM(G5:G${last})`, result: sumRev }, "",
+      { formula: `SUM(I5:I${last})`, result: sumDebt }]);
+    total.eachCell({ includeEmpty: true }, c => {
+      c.border = border;
+      c.font = { bold: true };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+    });
+    [5, 6, 7, 8, 9].forEach(k => { ws.getColumn(k).numFmt = "#,##0"; });
+
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Phieu_${code || "xuat"}.xlsx`.replace(/[\\/:*?"<>|]/g, "_");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Đã xuất Excel phiếu ${code} (${fmtNum(items.length)} mã)!`, false);
   }
 
   function renderCart() {
