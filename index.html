@@ -2043,6 +2043,39 @@
     }
     th[data-impth] { cursor:pointer; user-select:none; white-space:nowrap; }
 </style>
+<style id="skin-v337">
+/* v337: giao diện phẳng, 1 màu nhấn, không emoji */
+.flat-stats{display:flex;align-items:stretch;border:0.5px solid var(--border);border-radius:4px;overflow:hidden;background:#fff}
+.flat-stats>span{padding:4px 12px;font-size:12.5px;font-weight:500;border-right:0.5px solid var(--border);color:#334155;white-space:nowrap;display:flex;align-items:center}
+.flat-stats>span:last-child{border-right:none}
+.flat-stats>span.is-debt{color:#b91c1c}
+.dot-st{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot-st.warn{background:#b45309}.dot-st.ok{background:#15803d}
+#pane-orders .btn-outline,#pane-voucher .btn-outline{background:#fff;color:#334155;border:1px solid #cbd5e1}
+#pane-orders .btn-outline:hover,#pane-voucher .btn-outline:hover{background:#f1f5f9}
+#pane-orders table td,#pane-orders table th{padding-top:6px;padding-bottom:6px}
+#pane-orders td.code a{font-weight:400 !important;text-decoration:none !important;font-family:Consolas,monospace}
+#pane-orders .ord-sec{visibility:hidden}
+#pane-orders tr:hover .ord-sec,#pane-orders tr:focus-within .ord-sec{visibility:visible}
+#pane-orders .btn-danger-text{color:#b91c1c;background:transparent;border:1px solid transparent}
+#pane-orders .btn-danger-text:hover{background:#fef2f2;border-color:#fecaca}
+#pane-voucher #partnerSearchWrap{padding-bottom:2px}
+#pane-voucher #vPartnerSelect{height:40px;font-size:16px;font-weight:500;border:1px solid var(--primary);border-radius:4px;padding:0 12px}
+#pane-voucher #partnerSearchWrap label{font-size:12px}
+#pane-voucher .cust-meta-box{background:transparent !important;border:0.5px solid var(--border) !important;border-radius:4px !important;box-shadow:none !important}
+#vHeadRow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
+#vHeadRow>#partnerSearchWrap,#vHeadRow>#vHeadGrid{display:contents !important}
+#partnerSearchWrap>div:nth-child(1){flex:1 1 380px;min-width:0}
+#partnerSearchWrap>div:nth-child(2){flex:0 0 78px;width:78px !important}
+#partnerSearchWrap>button{flex:0 0 auto}
+#vHeadGrid>div{min-width:0}
+#vHeadGrid label{white-space:nowrap}
+#vHeadGrid>div:nth-child(1){flex:0 0 250px}
+#vHeadGrid>div:nth-child(2){flex:0 0 165px}
+#vHeadGrid>div:nth-child(3){flex:0 0 130px}
+#vHeadGrid>div:nth-child(4){display:none}
+#vHeadGrid>div:nth-child(5){flex:0 0 100px}
+</style>
 </head>
 <body>
 <!-- v285: MÀN ĐĂNG NHẬP -->
@@ -2461,7 +2494,26 @@
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1.6fr 1.2fr 1.1fr 1.4fr 1fr; gap:8px; margin-bottom:8px;">
+        <div id="vHeadRow">
+        <div class="partner-search-wrap" id="partnerSearchWrap" style="margin-bottom:8px; display:flex; gap:8px; align-items:flex-end;">
+          <div style="flex:1; min-width:0; position:relative;">
+            <label id="lblPartner">Cửa hàng / Khách hàng</label>
+            <input type="text" id="vPartnerSelect" placeholder="Bấm hoặc gõ MSKH / tên cửa hàng..." autocomplete="off"
+              onfocus="showPartnerSuggest()" onclick="showPartnerSuggest()" oninput="filterPartnerSuggest()" />
+            <div class="partner-dropdown-list" id="partnerSuggestList"></div>
+            <input type="hidden" id="vPartnerMskh" />
+            <input type="hidden" id="vPartner" />
+            <input type="hidden" id="vPhone" />
+            <input type="hidden" id="vNote" />
+          </div>
+          <div style="width:122px; flex:0 0 auto;">
+            <label style="white-space:nowrap;">CK KH (%)</label>
+            <input type="number" id="vHeaderDiscountPct" min="0" max="100" step="0.5" value="0" style="width:100%; min-width:0; font-weight:700; color:var(--primary);" oninput="onHeaderDiscountInput()" />
+          </div>
+          <button type="button" class="btn btn-soft" style="flex:0 0 auto; white-space:nowrap; height:34px;" id="btnSavePartnerCk" onclick="saveHeaderDiscountToPartner()" title="Lưu mức chiết khấu này vào thông tin khách hàng">Lưu CK</button>
+        </div>
+
+        <div id="vHeadGrid" style="display:grid; grid-template-columns: 1.6fr 1.2fr 1.1fr 1.4fr 1fr; gap:8px; margin-bottom:8px;">
           <div>
             <label>Loại phiếu</label>
             <select id="vType" onchange="onVoucherTypeChange()">
@@ -2480,14 +2532,14 @@
                 onblur="syncDateDisplayFromIso()"
                 onkeydown="handleDateTextKeydown(event, 'vDate', 'vDateDisplay', (iso) => { if(iso) persistLastExportVoucherDate(iso); if(iso) onExportDateChanged(); })" />
               <button type="button" onclick="openDatePickerFor('vDate')" title="Mở lịch chọn ngày"
-                style="padding:6px 7px; border:1px solid var(--border); border-radius:6px; background:#f8fafc; cursor:pointer; font-size:13px; line-height:1; flex-shrink:0;">📅</button>
+                style="padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:#f8fafc; cursor:pointer; font-size:11px; line-height:1; flex-shrink:0; color:#64748b;">▾</button>
               <input type="date" id="vDate" onchange="onNativeDatePicked(this.value)"
                 style="position:absolute; right:30px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
             </div>
           </div>
           <div>
             <label>Số Phiếu</label>
-            <input type="text" id="vCode" style="font-weight:700;" oninput="onVCodeManualInput(this)" onblur="onVCodeManualBlur(this)" />
+            <input type="text" id="vCode" style="font-weight:500;" oninput="onVCodeManualInput(this)" onblur="onVCodeManualBlur(this)" />
           </div>
           <div>
             <label>Thanh toán</label>
@@ -2503,22 +2555,6 @@
           </div>
         </div>
 
-        <div class="partner-search-wrap" id="partnerSearchWrap" style="margin-bottom:8px; display:flex; gap:8px; align-items:flex-end;">
-          <div style="flex:1; min-width:0; position:relative;">
-            <label id="lblPartner">Cửa hàng / Khách hàng</label>
-            <input type="text" id="vPartnerSelect" placeholder="Bấm hoặc gõ MSKH / tên cửa hàng..." autocomplete="off"
-              onfocus="showPartnerSuggest()" onclick="showPartnerSuggest()" oninput="filterPartnerSuggest()" />
-            <div class="partner-dropdown-list" id="partnerSuggestList"></div>
-            <input type="hidden" id="vPartnerMskh" />
-            <input type="hidden" id="vPartner" />
-            <input type="hidden" id="vPhone" />
-            <input type="hidden" id="vNote" />
-          </div>
-          <div style="width:122px; flex:0 0 auto;">
-            <label style="white-space:nowrap;">Mức CK KH (%)</label>
-            <input type="number" id="vHeaderDiscountPct" min="0" max="100" step="0.5" value="0" style="width:100%; min-width:0; font-weight:700; color:var(--primary);" oninput="onHeaderDiscountInput()" />
-          </div>
-          <button type="button" class="btn btn-soft" style="flex:0 0 auto; white-space:nowrap; height:34px;" id="btnSavePartnerCk" onclick="saveHeaderDiscountToPartner()" title="Lưu mức chiết khấu này vào thông tin khách hàng">💾 Lưu CK</button>
         </div>
 
         <!-- KHỐI THÔNG TIN KHÁCH & BẢNG TỔNG HỢP KIỂU MẪU EXCEL -->
@@ -2571,12 +2607,12 @@
         <!-- THANH NÚT THAO TÁC NGAY TRÊN BẢNG CHI TIẾT -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0;">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-success" id="btnSaveTransfer" style="display:none; background:#16a34a; color:#fff; border-color:#16a34a;" onclick="saveAndTransferVoucher()" title="Lưu các chỉnh sửa của đơn rồi chuyển hàng ngay (bắt đầu tính công nợ)">Lưu &amp; Chuyển hàng</button>
+            <button class="btn btn-outline" id="btnSaveTransfer" style="display:none;" onclick="saveAndTransferVoucher()" title="Lưu các chỉnh sửa của đơn rồi chuyển hàng ngay (bắt đầu tính công nợ)">Lưu &amp; Chuyển hàng</button>
             <button class="btn btn-primary" id="btnSaveOnly" onclick="saveVoucher(null)" title="Lưu đơn: trừ tồn ngay, chưa tính công nợ. Bấm Chuyển hàng trong Danh mục đơn hàng để tính công nợ.">Lưu đơn hàng</button>
-            <button class="btn btn-outline" onclick="previewCurrentCart('DEBT')">🖨 In công nợ</button>
-            <button class="btn btn-soft" onclick="previewCurrentCart('PICKING')">📦 In soạn hàng</button>
-            <button class="btn btn-success" onclick="exportVoucherCartExcel()">⬇ Xuất Excel</button>
-            <button class="btn btn-muted" onclick="confirmClearCartItemsOnly()" title="Xóa toàn bộ mã hàng bên dưới để nhập lại phiếu mới">↻ Tạo lại</button>
+            <button class="btn btn-outline" onclick="previewCurrentCart('DEBT')">In công nợ</button>
+            <button class="btn btn-outline" onclick="previewCurrentCart('PICKING')">In soạn hàng</button>
+            <button class="btn btn-outline" onclick="exportVoucherCartExcel()">Xuất Excel</button>
+            <button class="btn btn-outline" onclick="confirmClearCartItemsOnly()" title="Xóa toàn bộ mã hàng bên dưới để nhập lại phiếu mới">Tạo lại</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
             <span style="font-size:12px; color:var(--muted); font-weight:600;">Sắp xếp A–Z:</span>
@@ -3592,12 +3628,14 @@
       <div class="card-title">
         <span>Danh mục đơn hàng (đơn xuất đã lưu)</span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <span id="ordTotalRevBadge" style="background:#fee2e2; color:#b91c1c; border:1.5px solid #ef4444; border-radius:999px; padding:4px 14px; font-weight:800; font-size:14px;">Doanh thu: 0 đ</span>
-          <span id="ordTotalDebtBadge" style="background:#b91c1c; color:#fff; border:1.5px solid #991b1b; border-radius:999px; padding:4px 14px; font-weight:800; font-size:14px;">Công nợ: 0 đ</span>
-          <span class="badge badge-low" id="ordersPendingBadge">Đã lưu: 0</span>
-          <span class="badge badge-ok" id="ordersDoneBadge">Đã chuyển hàng: 0</span>
+          <div class="flat-stats">
+            <span id="ordTotalRevBadge">Doanh thu: 0 đ</span>
+            <span id="ordTotalDebtBadge" class="is-debt">Công nợ: 0 đ</span>
+            <span id="ordersPendingBadge">Đã lưu: 0</span>
+            <span id="ordersDoneBadge">Đã chuyển hàng: 0</span>
+          </div>
           <button class="btn btn-primary btn-sm" id="btnBulkTransfer" onclick="transferSelectedOrders()" disabled>Chuyển hàng đã chọn (0)</button>
-          <button class="btn btn-muted btn-sm" onclick="resetOrdersTab()">↻ Tạo lại</button>
+          <button class="btn btn-outline btn-sm" onclick="resetOrdersTab()">Tạo lại</button>
           <button class="btn btn-primary btn-sm" onclick="switchTab('voucher')">+ Đơn hàng mới</button>
         </div>
       </div>
@@ -3608,7 +3646,7 @@
               oninput="onDdMmYyyyInput('ordFromDate', 'ordFromDateDisplay', this.value, null)" onblur="syncDdMmYyyyFromIso('ordFromDate', 'ordFromDateDisplay')" />
             <input type="date" id="ordFromDate" onchange="onIsoDatePicked('ordFromDate', 'ordFromDateDisplay', this.value, null)"
               style="position:absolute; right:0; width:34px; height:100%; opacity:0; cursor:pointer; z-index:2;" title="Chọn ngày từ lịch" />
-            <span style="position:absolute; right:8px; pointer-events:none; font-size:13px;">📅</span>
+            <span style="position:absolute; right:9px; pointer-events:none; font-size:11px; color:#64748b;">▾</span>
           </div></div>
         <div style="width:155px;"><label>Đến ngày</label>
           <div style="position:relative; display:flex; align-items:center;">
@@ -3616,7 +3654,7 @@
               oninput="onDdMmYyyyInput('ordToDate', 'ordToDateDisplay', this.value, null)" onblur="syncDdMmYyyyFromIso('ordToDate', 'ordToDateDisplay')" />
             <input type="date" id="ordToDate" onchange="onIsoDatePicked('ordToDate', 'ordToDateDisplay', this.value, null)"
               style="position:absolute; right:0; width:34px; height:100%; opacity:0; cursor:pointer; z-index:2;" title="Chọn ngày từ lịch" />
-            <span style="position:absolute; right:8px; pointer-events:none; font-size:13px;">📅</span>
+            <span style="position:absolute; right:9px; pointer-events:none; font-size:11px; color:#64748b;">▾</span>
           </div></div>
         <div style="width:150px;"><label>Số đơn hàng</label><input type="text" id="ordCodeSearch" oninput="renderOrdersTable()" /></div>
         <div style="flex:1; min-width:170px;"><label>Tên khách hàng</label><input type="text" id="ordCustSearch" oninput="renderOrdersTable()" /></div>
@@ -3627,7 +3665,7 @@
             <option value="DONE">Đã chuyển hàng</option>
           </select>
         </div>
-        <button type="button" class="btn btn-success" onclick="exportOrdersCatalogExcel()" title="Tải Excel các đơn đang hiển thị sau khi Truy xuất (theo đúng bộ lọc Số đơn / Khách / Tình trạng)">📗 Xuất Excel</button>
+        <button type="button" class="btn btn-outline" onclick="exportOrdersCatalogExcel()" title="Tải Excel các đơn đang hiển thị sau khi Truy xuất (theo đúng bộ lọc Số đơn / Khách / Tình trạng)">Xuất Excel</button>
         <button style="margin-left:auto;" type="button" class="btn btn-primary" id="btnRunOrders" onclick="loadOrdersCatalog()">Truy xuất</button>
       </div>
       <div class="table-wrap">
@@ -15706,19 +15744,19 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const encoded = encodeURIComponent(JSON.stringify(v));
       const code = escapeHtml(v.voucher_code || "");
       const stBadge = pend
-        ? `<span class="badge badge-low">Đã lưu</span>`
-        : `<span class="badge badge-ok">Đã chuyển hàng</span>`;
+        ? `<span style="white-space:nowrap;"><span class="dot-st warn"></span>Đã lưu</span>`
+        : `<span style="white-space:nowrap;"><span class="dot-st ok"></span>Đã chuyển hàng</span>`;
       const actions = pend
         ? `<button class="btn btn-primary btn-sm" onclick="transferVoucher('${code}')">Chuyển hàng</button>
-           <button class="btn btn-outline btn-sm" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu công nợ">🖨 CN</button>
-           <button class="btn btn-soft btn-sm" onclick="reprintVoucher('${encoded}', 'PICKING')" title="In phiếu soạn hàng">📦 Soạn</button>
            <button class="btn btn-outline btn-sm" onclick="editVoucherFromHistory('${encoded}')">Sửa</button>
-           <button class="btn btn-muted btn-sm" style="color:#9b1c1c;" onclick="cancelOrderFromCatalog('${code}')">Xóa</button>`
-        : `<button class="btn btn-outline btn-sm" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu công nợ">🖨 CN</button>
-           <button class="btn btn-soft btn-sm" onclick="reprintVoucher('${encoded}', 'PICKING')" title="In phiếu soạn hàng">📦 Soạn</button>
-           <button class="btn btn-outline btn-sm" onclick="editVoucherFromHistory('${encoded}')" title="Sửa đơn gốc (bắt buộc ghi lý do)">Sửa</button>
-           <button class="btn btn-muted btn-sm" onclick="showVoucherEditHistory('${code}')" title="Lịch sử chỉnh sửa">🕘</button>
-           <button class="btn btn-outline btn-sm" style="color:#92400e;" onclick="revertVoucherToSaved('${code}')" title="Chuyển ngược về trạng thái Đã lưu (không tính công nợ, tồn kho không đổi)">↩ Về Đã lưu</button>`;
+           <button class="btn btn-outline btn-sm ord-sec" onclick="reprintVoucher('${encoded}', 'PICKING')" title="In phiếu soạn hàng">Soạn</button>
+           <button class="btn btn-outline btn-sm ord-sec" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu công nợ">CN</button>
+           <button class="btn btn-sm btn-danger-text ord-sec" onclick="cancelOrderFromCatalog('${code}')">Xóa</button>`
+        : `<button class="btn btn-outline btn-sm" onclick="editVoucherFromHistory('${encoded}')" title="Sửa đơn gốc (bắt buộc ghi lý do)">Sửa</button>
+           <button class="btn btn-outline btn-sm ord-sec" onclick="reprintVoucher('${encoded}', 'PICKING')" title="In phiếu soạn hàng">Soạn</button>
+           <button class="btn btn-outline btn-sm ord-sec" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu công nợ">CN</button>
+           <button class="btn btn-outline btn-sm ord-sec" onclick="showVoucherEditHistory('${code}')" title="Lịch sử chỉnh sửa">Lịch sử</button>
+           <button class="btn btn-outline btn-sm ord-sec" onclick="revertVoucherToSaved('${code}')" title="Chuyển ngược về trạng thái Đã lưu (không tính công nợ, tồn kho không đổi)">Về Đã lưu</button>`;
       const chk = pend
         ? `<input type="checkbox" class="ord-sel" data-code="${code}" ${_ordersSelected.has(String(v.voucher_code || "")) ? "checked" : ""} onchange="onOrderRowSelect(this)" />`
         : "";
@@ -15726,7 +15764,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         <td style="text-align:center;">${chk}</td>
         <td style="text-align:center;">${i + 1}</td>
         <td>${fmtDate(v.created_at)}</td>
-        <td class="code"><a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')" style="color:var(--primary); text-decoration:underline; font-weight:700; cursor:pointer;" title="Bấm để chỉnh sửa đơn hàng">${escapeHtml(cleanCode(v.voucher_code))}</a></td>
+        <td class="code"><a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')" style="color:var(--primary); cursor:pointer;" title="Bấm để chỉnh sửa đơn hàng">${escapeHtml(cleanCode(v.voucher_code))}</a></td>
         <td>${escapeHtml(v.partner_name || "Khách lẻ")}</td>
         <td>${escapeHtml(v.note || "")}</td>
         <td class="num">${fmtNum(computeVoucherRevenue(v))} đ</td>
@@ -16505,6 +16543,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         invoice_code: it.invoice_code || "",
         order_no: it.order_no || "",
         box_no: it.box_no || "",
+        _noAuto: true,
         is_draft: false
       }));
       ensureImportDraftRowExists();
@@ -17010,7 +17049,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
   function importRowSdhReason(item) {
     if (!sdhOrderInfo.size) return "Chưa nạp SĐH — bấm Nạp file SĐH / Cập nhật SĐH (Online)";
-    const ks = [sdhKey(item.order_no), sdhKey(item.invoice_code)].filter(Boolean);
+    const ks = [sdhKey(item.order_no), sdhKey(item._invAuto ? "" : item.invoice_code)].filter(Boolean);
     if (!ks.length) return "Dòng chưa có Số đơn hàng / Mã hóa đơn nên không đối chiếu được SĐH";
     for (const k of ks) { const i = sdhOrderInfo.get(k); if (i) return i.isStock ? "Đơn khách Tồn Kho — cần gán vị trí" : "Đơn " + k + " có trong SĐH nhưng KHÔNG phải khách Tồn kho"; }
     return "Đơn " + ks[0] + " không có trong SĐH đã nạp";
@@ -17019,7 +17058,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   function isImportRowStockOrder(item) {
     if (!sdhOrderInfo.size) return false;
     const k1 = sdhKey(item.order_no);
-    const k2 = sdhKey(item.invoice_code);
+    const k2 = sdhKey(item._invAuto ? "" : item.invoice_code);
     return Boolean((k1 && sdhOrderInfo.get(k1)?.isStock) || (k2 && sdhOrderInfo.get(k2)?.isStock));
   }
 
@@ -18792,8 +18831,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
   // Cột "Cửa hàng" của phiếu nhập: tra Order No. / Mã hóa đơn trong SĐH
   function importStoreHtml(item) {
-    if (!sdhKey(item.order_no) && !sdhKey(item.invoice_code)) return `<span style="color:var(--muted);">—</span>`;
-    const r = soanStoreOf({ order: item.order_no, invoice: item.invoice_code });
+    if (!sdhKey(item.order_no) && !sdhKey(item._invAuto ? "" : item.invoice_code)) return `<span style="color:var(--muted);">—</span>`;
+    const r = soanStoreOf({ order: item.order_no, invoice: item._invAuto ? "" : item.invoice_code });
     const color = r.state === "stock" ? "#dc2626" : (r.state === "ok" ? "inherit" : "var(--muted)");
     const tip = item.order_no ? `Order No.: ${item.order_no}` : `Mã HĐ: ${item.invoice_code}`;
     return `<span style="color:${color}; font-weight:${r.state === "ok" || r.state === "stock" ? 600 : 400};" title="${escapeHtml(tip)}">${escapeHtml(r.label)}</span>`;
@@ -18884,8 +18923,62 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (render) renderImportCart();
   }
 
+  // v341: Nhập thường (không phải Yamaha, không phải Khách trả lại) -> Mã hóa đơn = Số phiếu nhập, Thùng = Thông tin người nhập (tự điền, vẫn sửa tay được)
+  function impIsNormalImport() {
+    if (typeof _impFromYamaha !== "undefined" && _impFromYamaha) return false;
+    if (document.getElementById("impReturnPartnerSelect")?.value) return false;
+    if (isCustomerReturnNote(document.getElementById("impNote")?.value || "")) return false;
+    return true;
+  }
+  function impSyncAutoFill() {
+    const normal = impIsNormalImport();
+    const inv = (document.getElementById("impCode")?.value || "").trim();
+    const who = (document.getElementById("impPartner")?.value || "").trim();
+    importCart.forEach(it => {
+      if (!it || it.is_draft || !it.part_code || it._noAuto) return;
+      [["invoice_code", "_invAuto", "_invAutoVal", "_invManual", inv], ["box_no", "_boxAuto", "_boxAutoVal", "_boxManual", who]].forEach(([f, a, av, man, val]) => {
+        if (it[a]) {
+          if (String(it[f] || "") !== it[av]) { it[a] = false; it[man] = true; return; }
+          if (normal) { it[f] = val; it[av] = val; } else { it[f] = ""; it[a] = false; delete it[av]; }
+          return;
+        }
+        if (normal && !it[man] && !String(it[f] || "").trim() && val) { it[f] = val; it[a] = true; it[av] = val; }
+      });
+    });
+  }
+  function impRefreshAutoCells() {
+    impSyncAutoFill();
+    document.querySelectorAll("#importCartBody tr[data-idx]").forEach(tr => {
+      const it = importCart[Number(tr.dataset.idx)];
+      if (!it || it.is_draft) return;
+      const i1 = tr.children[6]?.querySelector("input"), i2 = tr.children[7]?.querySelector("input");
+      if (i1 && document.activeElement !== i1) i1.value = it.invoice_code || "";
+      if (i2 && document.activeElement !== i2) i2.value = it.box_no || "";
+      const st = document.getElementById("impStore_" + tr.dataset.idx);
+      if (st) st.innerHTML = importStoreHtml(it);
+    });
+  }
+  document.addEventListener("input", e => {
+    const id = e.target && e.target.id;
+    if (id === "impCode" || id === "impPartner" || id === "impNote") impRefreshAutoCells();
+  });
+  document.addEventListener("change", e => {
+    if (e.target && e.target.id === "impReturnPartnerSelect") impRefreshAutoCells();
+  });
+  ["generateImportVoucherCode", "onSelectReturnPartner", "applyCustomerReturnNote"].forEach(n => {
+    const orig = window[n];
+    if (typeof orig !== "function") return;
+    window[n] = function (...args) {
+      const r = orig.apply(this, args);
+      impRefreshAutoCells();
+      Promise.resolve(r).then(() => impRefreshAutoCells()).catch(() => {});
+      return r;
+    };
+  });
+
   function renderImportCart() {
     ensureImportDraftRowExists();
+    impSyncAutoFill();
     const tbody = document.getElementById("importCartBody");
     if (!tbody) return;
 
@@ -19107,6 +19200,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   }
 
   async function saveImportVoucherCore() {
+    impSyncAutoFill();
     if (!sb) return;
     const validItems = importCart.filter(x => !x.is_draft && x.part_code);
     if (validItems.length === 0) return showToast("Phiếu nhập chưa có phụ tùng nào!", true);
@@ -19161,7 +19255,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const partnerName = (document.getElementById("impPartner")?.value || "").trim() || null;
     const paymentStatus = document.getElementById("impPaymentStatus")?.value || "DEBT";
     const createdBy = (document.getElementById("impUser")?.value || "").trim() || "thukho";
-    const invList = [...new Set(validItems.map(x => (x.invoice_code || "").trim()).filter(Boolean))];
+    const invList = [...new Set(validItems.map(x => (x._invAuto ? "" : (x.invoice_code || "")).trim()).filter(Boolean))];
     const rawNote = (document.getElementById("impNote")?.value || "").trim();
     const note = rawNote || (invList.length > 0 ? "HĐ: " + invList.join(", ") : null);
     const txDateIso = getSelectedImportVoucherIso();
