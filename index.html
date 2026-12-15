@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v329</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v330</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13350,11 +13350,40 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
       const prevZoom = sheet.style.zoom;
       sheet.style.zoom = "1";
+      // v330: chụp đủ toàn bộ phiếu (không bị cắt khi phiếu dài / nằm trong khung cuộn)
+      const fullW = Math.ceil(Math.max(sheet.scrollWidth, sheet.offsetWidth));
+      const fullH = Math.ceil(Math.max(sheet.scrollHeight, sheet.offsetHeight)) + 8;
       const canvas = await html2canvas(sheet, {
         scale: 2,
         backgroundColor: "#ffffff",
         useCORS: true,
-        logging: false
+        logging: false,
+        width: fullW,
+        height: fullH,
+        windowWidth: Math.max(fullW + 40, document.documentElement.clientWidth),
+        windowHeight: fullH + 40,
+        scrollX: 0,
+        scrollY: 0,
+        onclone: (doc) => {
+          const el = doc.getElementById("printSheet");
+          if (!el) return;
+          el.style.zoom = "1";
+          el.style.height = "auto";
+          el.style.maxHeight = "none";
+          el.style.overflow = "visible";
+          el.style.paddingBottom = "14px";
+          el.style.boxShadow = "none";
+          let p = el.parentElement;
+          while (p && p !== doc.body && p !== doc.documentElement) {
+            p.style.overflow = "visible";
+            p.style.height = "auto";
+            p.style.maxHeight = "none";
+            p.style.transform = "none";
+            p.style.position = "static";
+            p.style.display = "block";
+            p = p.parentElement;
+          }
+        }
       }).finally(() => { sheet.style.zoom = prevZoom; });
 
       if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
@@ -15478,7 +15507,12 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const now = new Date();
       setPairDateIso("ordFromDate", "ordFromDateDisplay", `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`);
     }
-    if (t && !t.value) setPairDateIso("ordToDate", "ordToDateDisplay", toInputDate(new Date()));
+    if (t && !t.value) {
+      // v330: mặc định từ ngày 01 tới ngày cuối tháng (28/29/30/31)
+      const now = new Date();
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      setPairDateIso("ordToDate", "ordToDateDisplay", `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`);
+    }
     renderOrdersTable();
   }
   function resetOrdersTab() {
