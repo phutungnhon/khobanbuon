@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v326</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v327</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -13560,7 +13560,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
       if (q === 0) continue;
       const t = String(v.tx_type || "").trim().toUpperCase();
-      const ev = { ts, order: 1, kind: "delta", delta: sign * q, label: TYPE_LABELS[t] || t, ref: cleanCode(v.voucher_code), partner: String(v.partner_name || "").trim() };
+      const ev = { ts, order: 1, kind: "delta", delta: sign * q, label: TYPE_LABELS[t] || t, ref: cleanCode(v.voucher_code), vcode: v.voucher_code, partner: String(v.partner_name || "").trim() };
       if (t === "IMPORT") { ev.stores = stcImportStores(getVoucherItemsSafe(v), code); ev.boxes = stcImportBoxes(getVoucherItemsSafe(v), code); }
       events.push(ev);
     }
@@ -13628,7 +13628,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         if (e.delta > 0) inQty = e.delta; else outQty = -e.delta;
         bal += e.delta;
       }
-      rows.push({ ts: e.ts, label: e.label, ref: e.ref, partner: e.partner || "", stores: e.stores || "", boxes: e.boxes || "", inQty, outQty, bal });
+      rows.push({ ts: e.ts, label: e.label, ref: e.ref, vcode: e.vcode || "", partner: e.partner || "", stores: e.stores || "", boxes: e.boxes || "", inQty, outQty, bal });
     }
     return rows;
   }
@@ -13677,7 +13677,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           <td style="text-align:center;">${i + 1}</td>
           <td style="white-space:nowrap; font-variant-numeric:tabular-nums;">${fmtStcDateTime(r.ts)}</td>
           <td>${escapeHtml(r.label)}</td>
-          <td style="font-family:Consolas,monospace;">${escapeHtml(r.ref)}</td>
+          <td style="font-family:Consolas,monospace;">${r.vcode ? `<a href="javascript:void(0)" onclick="openVoucherFromStockCard(${i})" style="color:var(--primary); text-decoration:underline; font-weight:700; cursor:pointer;" title="Bấm để mở phiếu này">${escapeHtml(r.ref)}</a>` : escapeHtml(r.ref)}</td>
           <td>${r.stores ? `<strong>${escapeHtml(r.stores)}</strong> <span style="color:var(--muted); font-size:11.5px;">• ${escapeHtml(r.partner || "")}</span>` : escapeHtml(r.partner || "")}</td>
           <td style="font-weight:600; white-space:nowrap;">${escapeHtml(r.boxes || "")}</td>
           <td class="num" style="color:var(--success); font-weight:${r.inQty ? 600 : 400};">${r.inQty ? "+" + fmtNum(r.inQty) : "0"}</td>
@@ -13691,6 +13691,18 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       btn.disabled = false;
       btn.textContent = "Truy xuất";
     }
+  }
+
+  // Bấm số phiếu trên thẻ kho: tải lại ĐẦY ĐỦ phiếu (dữ liệu thẻ kho chỉ gồm 1 mã) rồi mở ở tab Nhập / Xuất
+  async function openVoucherFromStockCard(i) {
+    const vcode = stcRows?.[i]?.vcode;
+    if (!vcode || !sb) return;
+    const { data: v, error } = await sb.from("stock_vouchers").select("*").eq("voucher_code", vcode).maybeSingle();
+    if (error || !v) return showToast(error ? "Lỗi mở phiếu: " + error.message : "Không tìm thấy phiếu (có thể đã bị xóa).", true);
+    const isImp = v.tx_type === "IMPORT";
+    const dirty = (isImp ? importCart : cart).some(r => !r.is_draft && r.part_code);
+    if (dirty && !await uiConfirm(`Màn ${isImp ? "nhập kho" : "xuất kho"} đang có dữ liệu.\nMở phiếu ${cleanCode(v.voucher_code)} sẽ THAY THẾ dữ liệu đó.\n\nTiếp tục?`)) return;
+    editVoucherFromHistory(encodeURIComponent(JSON.stringify(v)));
   }
 
   function exportStockCardToExcel() {
@@ -13970,6 +13982,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
 
       invAllRows = all;
+      window._invDataIso = "";
       populateInvPartTypeFilter(invAllRows);
       renderInventoryRows();
     } catch (err) {
@@ -14537,62 +14550,60 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }
   }
 
-  function exportInventoryToExcel() {
+  async function exportInventoryToExcel() {
     const rows = Array.isArray(window.lastInventoryRows) ? window.lastInventoryRows : [];
-    if (!rows || rows.length === 0) {
-      return showToast("Chưa có dữ liệu tồn kho để xuất Excel!", true);
-    }
+    if (!rows.length) return showToast("Chưa có dữ liệu tồn kho để xuất Excel!", true);
+    if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
 
-    const excelRows = rows.map((p) => ({
-      "MÃ PHỤ TÙNG": p.part_code || "",
-      "VỊ TRÍ": p.bin_location || "",
-      "TÊN PHỤ TÙNG": p.part_name || "",
-      "TỒN KHO": Number(p.qty_on_hand || 0),
-      "GIÁ BÁN LẺ": Number(p.retail_price || 0),
-      "GIÁ NHẬP": Number(p.wholesale_price || p.avg_cost || 0),
-      "LOẠI PHỤ TÙNG": p.part_type || ""
-    }));
+    const iso = window._invDataIso || toInputDate(new Date());
+    const dmy = iso.split("-").reverse().join("/");
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("TonKho", {
+      views: [{ state: "frozen", ySplit: 2 }],
+      pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:2" }
+    });
+    ws.columns = [20, 16, 44, 12, 16, 18, 18].map(width => ({ width }));
+    const thin = { style: "thin", color: { argb: "FF9CA3AF" } };
+    const border = { top: thin, bottom: thin, left: thin, right: thin };
 
-    const ws = XLSX.utils.json_to_sheet(excelRows);
-    const lastRow = excelRows.length + 1;
+    ws.mergeCells("A1:G1");
+    const title = ws.getCell("A1");
+    title.value = `TỒN KHO NGÀY ${dmy}`;
+    title.font = { size: 18, bold: true, color: { argb: "FFDC2626" } };
+    title.alignment = { horizontal: "center", vertical: "middle" };
+    ws.getRow(1).height = 30;
 
-    // Tạo nút lọc (AutoFilter) ngay trên dòng tiêu đề đầu tiên (A1:G1)
-    ws["!autofilter"] = { ref: `A1:G${lastRow}` };
+    const head = ws.getRow(2);
+    head.values = ["MÃ PHỤ TÙNG", "VỊ TRÍ", "TÊN PHỤ TÙNG", "TỒN KHO", "GIÁ BÁN LẺ", "THÀNH TIỀN", "LOẠI PHỤ TÙNG"];
+    head.height = 22;
+    head.eachCell(c => {
+      c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+      c.alignment = { horizontal: "center", vertical: "middle" };
+      c.border = border;
+    });
 
-    // Đóng băng dòng đầu tiên (dòng tiêu đề) để kéo xuống không mất tiêu đề
-    ws["!freeze"] = {
-      xSplit: 0,
-      ySplit: 1,
-      topLeftCell: "A2",
-      activePane: "bottomLeft",
-      state: "frozen"
-    };
-    ws["!views"] = [{
-      state: "frozen",
-      ySplit: 1,
-      topLeftCell: "A2",
-      showGridLines: true
-    }];
+    rows.forEach((p, i) => {
+      const n = i + 3;
+      const qty = Math.round(Number(p.qty_on_hand || 0));
+      const price = Math.max(0, Math.round(Number(p.retail_price || 0)));
+      const row = ws.addRow([p.part_code || "", p.bin_location || "", p.part_name || "", qty, price,
+        { formula: `D${n}*E${n}`, result: qty * price }, p.part_type || ""]);
+      row.eachCell({ includeEmpty: true }, c => { c.border = border; });
+      [4, 5, 6].forEach(k => { row.getCell(k).numFmt = "#,##0"; });
+    });
+    ws.autoFilter = `A2:G${rows.length + 2}`;
 
-    ws["!cols"] = [
-      { wch: 20 },
-      { wch: 16 },
-      { wch: 38 },
-      { wch: 12 },
-      { wch: 15 },
-      { wch: 15 },
-      { wch: 18 }
-    ];
-
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "TonKho");
-    if (!wb.Workbook) wb.Workbook = {};
-    wb.Workbook.Views = [{ activeTab: 0, firstSheet: 0, showSheetTab: true }];
-
-    const now = new Date();
-    const stamp = `${String(now.getDate()).padStart(2, "0")}${String(now.getMonth() + 1).padStart(2, "0")}${now.getFullYear()}`;
-    XLSX.writeFile(wb, `Ton_Kho_Phu_Tung_${stamp}.xlsx`);
-    showToast(`Đã xuất file Excel (${fmtNum(excelRows.length)} mã) có bật lọc tiêu đề & khóa dòng 1!`, false);
+    const buf = await wb.xlsx.writeBuffer();
+    const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `Ton_Kho_Phu_Tung_${dmy.replace(/\//g, "")}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Đã xuất file Excel tồn kho ngày ${dmy} (${fmtNum(rows.length)} mã)!`, false);
   }
 
   function addFromInv(encoded) { addToCart(JSON.parse(decodeURIComponent(encoded))); }
@@ -21865,6 +21876,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             bin_location: r.bin_location || "",
             avg_cost: Number(r.avg_cost || 0)
           }));
+          window._invDataIso = dateIso;
           await applyPriceLogToInvRows(invAllRows, dateIso);
           populateInvPartTypeFilter(invAllRows);
           renderInventoryRows();
@@ -21971,6 +21983,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
 
       invAllRows = nextRows;
+      window._invDataIso = dateIso;
       await applyPriceLogToInvRows(invAllRows, dateIso);
       populateInvPartTypeFilter(invAllRows);
       renderInventoryRows();
