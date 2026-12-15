@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v331</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v334</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -304,6 +304,9 @@
     tr:hover td { background: #fafcff; }
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .code { font-family: Consolas, monospace; font-weight: 600; color: var(--primary); white-space: nowrap; }
+    .code.cart-code { font-weight: 400; }
+    td.cart-dup { background: #fecaca !important; box-shadow: inset 0 0 0 1.5px #ef4444; }
+    td.cart-dup .code, td.cart-dup input { color: #991b1b !important; background: transparent; }
     .sub-info { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
 
         .row-backorder td {
@@ -6372,6 +6375,14 @@
     if (!cart[idx]) return;
     if (field === "part_code") cart[idx].part_code = val;
     if (field === "part_name") cart[idx].part_name = val;
+    if (field === "part_code") {
+      const td = document.activeElement?.closest?.("td");
+      if (td) {
+        const k = cartCodeKey(val);
+        const hit = !!k && cart.some((x, i) => i !== idx && !x.is_draft && cartCodeKey(x.part_code) === k);
+        td.classList.toggle("cart-dup", hit);
+      }
+    }
 
     clearTimeout(inlineSuggestTimer);
     if (String(val || "").trim().length < 3) {
@@ -6488,7 +6499,7 @@
     if (!wrap || wrap.querySelector("input")) return;
     wrap.innerHTML = `
       <div class="inline-cell-wrap">
-        <input type="text" id="cartCodeEdit_${idx}" class="cart-code-edit" style="padding:5px 7px; font-family:Consolas,monospace; font-weight:600; width:100%;"
+        <input type="text" id="cartCodeEdit_${idx}" class="cart-code-edit" style="padding:5px 7px; font-family:Consolas,monospace; font-weight:400; width:100%;"
           title="Enter: lưu mã mới | Xóa trắng + Enter: xóa dòng | Esc: hủy"
           value="${escapeHtml(item.part_code)}"
           oninput="onEditCartCodeInput(${idx}, this.value)"
@@ -7233,6 +7244,7 @@
     });
 
     let sumQty = 0, sumRev = 0, sumDebt = 0;
+    const dupK = dupCodeKeys(items);
     items.forEach((it, i) => {
       const n = i + 5;
       const qty = Number(it.qty || 0);
@@ -7243,6 +7255,11 @@
       sumQty += qty; sumRev += rev; sumDebt += debt;
       const row = ws.addRow([i + 1, it.part_code, it.part_name || "", it.bin_location || "", qty, retail, rev, price, debt]);
       row.eachCell({ includeEmpty: true }, c => { c.border = border; });
+      row.getCell(2).font = { bold: false };
+      if (dupK.has(cartCodeKey(it.part_code))) {
+        row.getCell(2).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFCA5A5" } };
+        row.getCell(2).font = { bold: false, color: { argb: "FF7F1D1D" } };
+      }
     });
 
     const last = items.length + 4;
@@ -7269,11 +7286,29 @@
     showToast(`Đã xuất Excel phiếu ${code} (${fmtNum(items.length)} mã)!`, false);
   }
 
+  // v336: mã trùng trong cùng 1 phiếu -> tô đỏ (màn hình, Excel, bản in)
+  function cartCodeKey(c) { return String(c || "").replace(/\s+/g, "").toUpperCase(); }
+  function dupCodeKeys(list) {
+    const m = new Map();
+    (list || []).forEach(x => {
+      if (!x || x.is_draft || !x.part_code) return;
+      const k = cartCodeKey(x.part_code);
+      if (k) m.set(k, (m.get(k) || 0) + 1);
+    });
+    const out = new Set();
+    m.forEach((n, k) => { if (n > 1) out.add(k); });
+    return out;
+  }
+  let _printDupKeys = new Set();
+  function dupPrint(it) {
+    return _printDupKeys.has(cartCodeKey(it.part_code)) ? " background:#fecaca; color:#991b1b; -webkit-print-color-adjust:exact; print-color-adjust:exact;" : "";
+  }
   function renderCart() {
     ensureDraftRowExists();
     const tbody = document.getElementById("cartBody");
     const activeItems = cart.filter(x => !x.is_draft && x.part_code);
     document.getElementById("cartCountBadge").textContent = activeItems.length;
+    const dupKeys = dupCodeKeys(cart);
 
     const isAdjust = document.getElementById("vType").value === "ADJUST";
 
@@ -7284,7 +7319,7 @@
             <td style="text-align:center; color:var(--muted);">${idx + 1}</td>
             <td>
               <div class="inline-cell-wrap">
-                <input type="text" class="draft-code-input" style="padding:5px 7px; font-family:Consolas,monospace; font-weight:600;"
+                <input type="text" class="draft-code-input" style="padding:5px 7px; font-family:Consolas,monospace; font-weight:400;"
                   placeholder="Điền hoặc dán mã..." value="${escapeHtml(item.part_code)}"
                   oninput="onDraftInput(${idx}, 'part_code', this.value)"
                   onpaste="handleRowPaste(event, ${idx})"
@@ -7330,8 +7365,8 @@
       return `
         <tr id="cartRow_${idx}" class="${rowCls}">
           <td style="text-align:center; font-weight:600;">${idx + 1}</td>
-          <td>
-            <div id="cartCodeWrap_${idx}"><div class="code" style="cursor:pointer;" title="Bấm để sửa hoặc xóa mã" onclick="startEditCartCode(${idx})">${escapeHtml(item.part_code)}</div></div>
+          <td${dupKeys.has(cartCodeKey(item.part_code)) ? ' class="cart-dup" title="Mã bị trùng trong phiếu"' : ''}>
+            <div id="cartCodeWrap_${idx}"><div class="code cart-code" style="cursor:pointer;" title="Bấm để sửa hoặc xóa mã" onclick="startEditCartCode(${idx})">${escapeHtml(item.part_code)}</div></div>
             <div class="sub-info">Tồn: <strong style="${isOverStock ? 'color:#b91c1c;' : ''}">${fmtNum(item.qty_on_hand)}</strong></div>
           </td>
           <td>
@@ -13027,6 +13062,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       });
 
       let totalPickQty = 0;
+      _printDupKeys = dupCodeKeys(rawItems);
       const pickRowsHtml = rawItems.map((it, idx) => {
         const q = Math.abs(it.qty || 0);
         totalPickQty += q;
@@ -13034,7 +13070,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         return `
           <tr class="${isBo ? 'p-row-backorder' : ''}">
             <td class="ctr p-one-line">${idx + 1}</td>
-            <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(it.part_code)}</td>
+            <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:normal;${dupPrint(it)}">${escapeHtml(it.part_code)}</td>
             <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}${it.box_no ? ` <em>(Thùng: ${escapeHtml(it.box_no)})</em>` : ""}</td>
             <td class="ctr p-one-line" style="font-weight:bold; font-size:12.5px;">${fmtNum(q)}</td>
             <td class="ctr p-one-line">${fmtNum(it.tk_qty)}</td>
@@ -13132,6 +13168,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (rankDiff !== 0) return rankDiff;
       return compareExcelCode(a.part_code, b.part_code);
     });
+    _printDupKeys = dupCodeKeys(sortedDebtItems);
     const debtRowsHtml = sortedDebtItems.map((it, idx) => {
       const q = Math.abs(it.qty || 0);
       const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
@@ -13160,7 +13197,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       return `
         <tr class="${pRowCls}">
           <td class="ctr p-full-val">${idx + 1}</td>
-          <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(it.part_code)}</td>
+          <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:normal;${dupPrint(it)}">${escapeHtml(it.part_code)}</td>
           <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}${it.box_no ? ` <em>(Thùng: ${escapeHtml(it.box_no)})</em>` : ""}</td>
           <td class="ctr p-full-val">${fmtNum(q)}</td>
           ${showRetailCol ? `<td class="num p-full-val">${fmtNum(rp)}</td>` : ""}
@@ -15700,16 +15737,147 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }).join("");
     updateOrdersSelectionUi();
   }
-  // v298: Xuất Excel danh mục đơn hàng — đúng các đơn đang hiển thị sau Truy xuất + bộ lọc
+  // v333: Xuất Excel danh mục đơn hàng — bố cục như báo giá: sheet "Tổng hợp" + MỖI ĐƠN HÀNG (của từng cửa hàng) 1 sheet riêng.
+  // Đơn xuất nội bộ: sheet chỉ có phần doanh thu (SL x giá bán lẻ), không có cột giá bán / công nợ.
+  function ordIsInternal(v) {
+    const t = String(v?.tx_type || "");
+    return typeof isInternalExportType === "function" ? isInternalExportType(t) : t === "EXPORT_SERVICE";
+  }
+  function ordFillSheet(wb, sheetName, v) {
+    const internal = ordIsInternal(v);
+    const items = [...getVoucherItemsSafe(v)].sort((a, b) => (getItemPriorityRank(a) - getItemPriorityRank(b)) || compareExcelCode(a.part_code, b.part_code));
+    const ncol = internal ? 6 : 8;
+    const L = internal ? "F" : "H";
+    const ws = wb.addWorksheet(sheetName, { views: [{ state: "frozen", ySplit: 7 }], pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "7:7", margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } } });
+    ws.columns = internal
+      ? [{ width: 6 }, { width: 18 }, { width: 38 }, { width: 7 }, { width: 13 }, { width: 14 }]
+      : [{ width: 6 }, { width: 18 }, { width: 38 }, { width: 7 }, { width: 13 }, { width: 14 }, { width: 13 }, { width: 14 }];
+    const thin = { style: "thin", color: { argb: "FF475569" } };
+    const border = { top: thin, left: thin, bottom: thin, right: thin };
+    const numFmt = "#,##0";
+    const code = cleanCode(v.voucher_code);
+    const pend = isSavedPending(v);
+
+    ws.mergeCells(`A1:${L}1`);
+    ws.getCell("A1").value = internal ? "PHIẾU XUẤT NỘI BỘ — BẢNG KÊ DOANH THU" : "PHIẾU XUẤT KHO";
+    ws.getCell("A1").font = { bold: true, size: 16 };
+    ws.getCell("A1").alignment = { horizontal: "center" };
+    // v335: Ngày lập = ô ngày thật dd/mm/yyyy (bỏ giờ); bỏ dòng Tình trạng; "Người lập" đổi thành "Số Thùng: ........ Thùng"
+    const _d = new Date(v.created_at);
+    const dateVal = isNaN(_d.getTime()) ? fmtDate(v.created_at) : new Date(Date.UTC(_d.getFullYear(), _d.getMonth(), _d.getDate()));
+    const info = [
+      ["Số đơn hàng:", code, "Ngày lập:", dateVal],
+      ["Cửa hàng / KH:", v.partner_name || "Khách lẻ"],
+      ["Điện thoại:", v.partner_phone || "", "Số Thùng:", "........ Thùng"]
+    ];
+    const labCol = internal ? 5 : 6;
+    info.forEach((rw, k) => {
+      const row = ws.getRow(3 + k);
+      row.getCell(1).value = rw[0]; row.getCell(3).value = rw[1];
+      ws.mergeCells(3 + k, 1, 3 + k, 2);
+      row.getCell(1).font = { bold: true };
+      if (rw.length > 2) {
+        row.getCell(labCol).value = rw[2]; row.getCell(labCol + 1).value = rw[3];
+        if (labCol + 1 < ncol) ws.mergeCells(3 + k, labCol + 1, 3 + k, ncol);
+        row.getCell(labCol).font = { bold: true };
+        row.getCell(labCol + 1).alignment = { horizontal: "left" };
+        if (rw[3] instanceof Date) row.getCell(labCol + 1).numFmt = "dd/mm/yyyy";
+      }
+    });
+
+    const hr = 7;
+    const head = ws.getRow(hr);
+    head.values = internal
+      ? ["STT", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "SL", "GIÁ BÁN LẺ", "DOANH THU"]
+      : ["STT", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "SL", "GIÁ BÁN LẺ", "DOANH THU", "GIÁ BÁN", "CÔNG NỢ"];
+    head.eachCell(c => {
+      c.font = { bold: true }; c.border = border;
+      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+    });
+    head.height = 30;
+
+    let r = hr + 1, totQty = 0, revRaw = 0;
+    const dupK = dupCodeKeys(items);
+    items.forEach((it, i) => {
+      const qty = Math.abs(Number(it.qty) || 0);
+      const sell = Math.round(Number(it.unit_price) || 0);
+      const retail = Math.round(Number(it.retail_price) || 0) || sell;
+      const amt = it.line_total !== undefined && it.line_total !== null && !(sell > 0) ? Math.abs(Number(it.line_total) || 0) : qty * sell;
+      totQty += qty; revRaw += qty * retail;
+      const row = ws.getRow(r);
+      row.values = internal
+        ? [i + 1, it.part_code, it.part_name || "", qty, retail, qty * retail]
+        : [i + 1, it.part_code, it.part_name || "", qty, retail, qty * retail, sell, amt];
+      row.eachCell({ includeEmpty: true }, (c, col) => {
+        if (col > ncol) return;
+        c.border = border;
+        if (col >= 5) c.numFmt = numFmt;
+        if (col === 1 || col === 4) c.alignment = { horizontal: "center" };
+        if (it.manual_price && !internal) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+      });
+      row.getCell(2).font = { name: "Consolas", bold: false };
+      if (dupK.has(cartCodeKey(it.part_code))) {
+        row.getCell(2).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFCA5A5" } };
+        row.getCell(2).font = { name: "Consolas", bold: false, color: { argb: "FF7F1D1D" } };
+      }
+      if (!internal) row.getCell(8).font = { bold: true };
+      r++;
+    });
+
+    ws.autoFilter = { from: { row: hr, column: 1 }, to: { row: Math.max(r - 1, hr), column: ncol } };  // v335: bộ lọc ở dòng tiêu đề
+    const rev = internal ? revRaw : computeVoucherRevenue(v);
+    const grand = internal ? 0 : ordGrand(v);
+    const disc = internal ? 0 : Math.max(0, rev - grand);
+    const tot = ws.getRow(r);
+    ws.mergeCells(r, 1, r, 3);
+    tot.getCell(1).value = "TỔNG CỘNG:";
+    tot.getCell(4).value = totQty;
+    tot.getCell(6).value = revRaw;
+    if (!internal) tot.getCell(8).value = grand;
+    for (let c = 1; c <= ncol; c++) {
+      const cell = tot.getCell(c);
+      cell.border = border; cell.font = { bold: true };
+      if (c >= 5) cell.numFmt = numFmt;
+    }
+    tot.getCell(1).alignment = { horizontal: "right" };
+    tot.getCell(4).alignment = { horizontal: "center" };
+    r += 2;
+
+    const sumRows = internal ? [["Doanh thu:", rev]] : [["Doanh thu:", rev], ["Giảm giá:", disc], ["TỔNG TIỀN (CÔNG NỢ):", grand]];
+    sumRows.forEach(([lbl, val], k) => {
+      const row = ws.getRow(r + k);
+      ws.mergeCells(r + k, internal ? 4 : 5, r + k, ncol - 1);
+      row.getCell(internal ? 4 : 5).value = lbl; row.getCell(ncol).value = val;
+      row.getCell(internal ? 4 : 5).alignment = { horizontal: "right" };
+      row.getCell(ncol).numFmt = numFmt;
+      row.getCell(internal ? 4 : 5).font = { bold: true };
+      row.getCell(ncol).font = { bold: true, color: (!internal && k === 2) ? { argb: "FFB91C1C" } : undefined };
+    });
+    r += sumRows.length + 1;
+    ws.mergeCells(r, 1, r, ncol);
+    ws.getCell(r, 1).value = "Bằng chữ: " + numberToVietnameseWords(internal ? rev : grand) + " đồng.";
+    ws.getCell(r, 1).font = { italic: true };
+    if (v.note) {
+      r++; ws.mergeCells(r, 1, r, ncol);
+      ws.getCell(r, 1).value = "Ghi chú: " + v.note;
+    }
+    return { totQty, rev, disc, grand, internal, nItems: items.length };
+  }
+
   async function exportOrdersCatalogExcel() {
     if (!window._ordersQueried) return showToast("Hãy bấm Truy xuất trước rồi mới Xuất Excel.", true);
-    const rows = Array.isArray(window._ordersViewRows) ? window._ordersViewRows : [];
-    if (!rows.length) return showToast("Không có đơn hàng nào đang hiển thị để xuất.", true);
+    const viewRows = Array.isArray(window._ordersViewRows) ? window._ordersViewRows : [];
+    if (!viewRows.length) return showToast("Không có đơn hàng nào đang hiển thị để xuất.", true);
     if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
-    showUpdatingOverlay(true, `⏳ Đang tải chi tiết ${rows.length} đơn hàng...`);
+    showUpdatingOverlay(true, `⏳ Đang tải chi tiết ${viewRows.length} đơn hàng...`);
     try {
-      await ensureOrdersItemsLoaded(rows);
-      showUpdatingOverlay(true, `⏳ Đang tạo Excel ${rows.length} đơn hàng...`);
+      await ensureOrdersItemsLoaded(viewRows);
+      showUpdatingOverlay(true, `⏳ Đang tạo Excel ${viewRows.length} đơn hàng...`);
+      // gom theo cửa hàng (tên khách) rồi theo số đơn: các đơn cùng cửa hàng nằm cạnh nhau
+      const rows = [...viewRows].sort((a, b) =>
+        String(a.partner_name || "Khách lẻ").localeCompare(String(b.partner_name || "Khách lẻ"), "vi") ||
+        String(a.voucher_code || "").localeCompare(String(b.voucher_code || "")));
       const fromVal = document.getElementById("ordFromDate")?.value || "";
       const toVal = document.getElementById("ordToDate")?.value || "";
       const vnD = iso => iso ? iso.split("-").reverse().join("/") : "...";
@@ -15718,82 +15886,75 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const thin = { style: "thin", color: { argb: "FF475569" } };
       const border = { top: thin, left: thin, bottom: thin, right: thin };
       const numFmt = "#,##0";
-      const headFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
-      const styleHead = row => { row.height = 28; row.eachCell(c => { c.font = { bold: true }; c.border = border; c.fill = headFill; c.alignment = { horizontal: "center", vertical: "middle", wrapText: true }; }); };
 
       const wb = new ExcelJS.Workbook();
-      // ----- Sheet 1: Danh mục -----
-      const ws = wb.addWorksheet("Danh mục đơn hàng", { views: [{ state: "frozen", ySplit: 4 }], pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
-      ws.columns = [{ width: 6 }, { width: 17 }, { width: 13 }, { width: 28 }, { width: 13 }, { width: 28 }, { width: 8 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 12 }];
-      ws.mergeCells("A1:K1");
-      ws.getCell("A1").value = "DANH MỤC ĐƠN HÀNG";
-      ws.getCell("A1").font = { bold: true, size: 15 };
-      ws.mergeCells("A2:K2");
-      ws.getCell("A2").value = `Từ ngày ${vnD(fromVal)} đến ngày ${vnD(toVal)} — Tình trạng: ${stTxt} — xuất lúc ${new Date().toLocaleString("vi-VN")}`;
-      ws.getCell("A2").font = { italic: true };
-      const hr = 4;
-      ws.getRow(hr).values = ["STT", "NGÀY LƯU", "SỐ ĐƠN HÀNG", "KHÁCH HÀNG", "ĐIỆN THOẠI", "GHI CHÚ", "SỐ MÃ", "TỔNG DOANH THU", "TỔNG TIỀN", "TÌNH TRẠNG", "NGƯỜI LẬP"];
-      styleHead(ws.getRow(hr));
-      let r = hr + 1, sRev = 0, sNet = 0, dRev = 0, dNet = 0, pendCnt = 0;
+      const NC = 13;
+      const sum = wb.addWorksheet("Tổng hợp", { views: [{ state: "frozen", ySplit: 4 }], pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+      sum.columns = [{ width: 6 }, { width: 17 }, { width: 17 }, { width: 28 }, { width: 14 }, { width: 13 }, { width: 8 }, { width: 9 }, { width: 15 }, { width: 13 }, { width: 17 }, { width: 15 }, { width: 28 }];
+      sum.mergeCells(1, 1, 1, NC);
+      sum.getCell("A1").value = "DANH MỤC ĐƠN HÀNG";
+      sum.getCell("A1").font = { bold: true, size: 15 };
+      sum.mergeCells(2, 1, 2, NC);
+      sum.getCell("A2").value = `Từ ngày ${vnD(fromVal)} đến ngày ${vnD(toVal)} — Tình trạng: ${stTxt} — xuất lúc ${new Date().toLocaleString("vi-VN")}`;
+      sum.getCell("A2").font = { italic: true };
+      const head = sum.getRow(4);
+      head.values = ["STT", "SỐ ĐƠN HÀNG", "NGÀY LƯU", "CỬA HÀNG / KHÁCH HÀNG", "ĐIỆN THOẠI", "LOẠI", "SỐ MÃ", "TỔNG SL", "DOANH THU", "GIẢM GIÁ", "TỔNG TIỀN (CÔNG NỢ)", "TÌNH TRẠNG", "GHI CHÚ"];
+      head.height = 30;
+      head.eachCell(c => {
+        c.font = { bold: true }; c.border = border;
+        c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+        c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+      });
+
+      const used = new Set(["tổng hợp"]);
+      // v334: tên sheet = tên cửa hàng; trùng tên thì thêm _2, _3, ...
+      const sheetNameOf = (partner) => {
+        const clean = t => String(t || "").replace(/[\\\/\?\*\[\]:']/g, "-").trim();
+        let base = clean(partner).slice(0, 31).trim() || "Khách lẻ";
+        if (base.toLowerCase() === "tổng hợp") base = "Tổng hợp_CH";
+        let nm = base, k = 2;
+        while (used.has(nm.toLowerCase())) { const suf = "_" + (k++); nm = base.slice(0, 31 - suf.length) + suf; }
+        used.add(nm.toLowerCase());
+        return nm;
+      };
+
+      let r = 5, nSale = 0, nInt = 0, sRev = 0, sDisc = 0, sGrand = 0, iRev = 0;
       rows.forEach((v, i) => {
+        const nm = sheetNameOf(v.partner_name || "Khách lẻ");
+        const st = ordFillSheet(wb, nm, v);
+        if (st.internal) { nInt++; iRev += st.rev; } else { nSale++; sRev += st.rev; sDisc += st.disc; sGrand += st.grand; }
         const pend = isSavedPending(v);
-        const rev = computeVoucherRevenue(v), net = ordGrand(v);
-        sRev += rev; sNet += net;
-        if (pend) pendCnt++; else { dRev += rev; dNet += net; }
-        const row = ws.getRow(r++);
-        row.values = [i + 1, fmtDate(v.created_at), cleanCode(v.voucher_code), v.partner_name || "Khách lẻ", v.partner_phone || "", v.note || "", getVoucherItemsSafe(v).length, rev, net, pend ? "Đã lưu" : "Đã chuyển hàng", v.created_by || ""];
+        const row = sum.getRow(r++);
+        row.values = [i + 1, cleanCode(v.voucher_code), fmtDate(v.created_at), v.partner_name || "Khách lẻ", v.partner_phone || "", st.internal ? "Xuất nội bộ" : "Bán hàng", st.nItems, st.totQty, st.rev, st.internal ? "" : st.disc, st.internal ? "" : st.grand, pend ? "Đã lưu" : "Đã chuyển hàng", v.note || ""];
+        row.getCell(2).value = { text: cleanCode(v.voucher_code), hyperlink: `#'${nm}'!A1` };
+        row.getCell(2).font = { bold: true, color: { argb: "FF1D4ED8" }, underline: true };
         row.eachCell({ includeEmpty: true }, (c, col) => {
-          if (col > 11) return;
+          if (col > NC) return;
           c.border = border;
-          if (col === 8 || col === 9) c.numFmt = numFmt;
-          if ([1, 2, 3, 7, 10].includes(col)) c.alignment = { horizontal: "center" };
+          if (col >= 9 && col <= 11) c.numFmt = numFmt;
+          if ([1, 2, 3, 6, 7, 8, 12].includes(col)) c.alignment = { horizontal: "center" };
         });
-        row.getCell(3).font = { bold: true };
-        row.getCell(9).font = { bold: true };
-        row.getCell(10).font = { color: { argb: pend ? "FFB45309" : "FF15803D" }, bold: true };
+        row.getCell(11).font = { bold: true };
+        row.getCell(12).font = { bold: true, color: { argb: pend ? "FFB45309" : "FF15803D" } };
       });
       const lastData = r - 1;
-      const totLine = (label, rev, net, red) => {
-        const row = ws.getRow(r);
-        ws.mergeCells(r, 1, r, 7);
-        row.getCell(1).value = label; row.getCell(8).value = rev; row.getCell(9).value = net;
-        for (let c = 1; c <= 11; c++) { const cell = row.getCell(c); cell.border = border; cell.font = { bold: true, color: red && c === 9 ? { argb: "FFB91C1C" } : undefined }; if (c === 8 || c === 9) cell.numFmt = numFmt; }
+      const totLine = (label, rev, disc, grand, red) => {
+        const row = sum.getRow(r);
+        sum.mergeCells(r, 1, r, 8);
+        row.getCell(1).value = label;
+        row.getCell(9).value = rev; row.getCell(10).value = disc; row.getCell(11).value = grand;
+        for (let c = 1; c <= NC; c++) {
+          const cell = row.getCell(c);
+          cell.border = border;
+          cell.font = { bold: true, color: red && c === 11 ? { argb: "FFB91C1C" } : undefined };
+          if (c >= 9 && c <= 11) cell.numFmt = numFmt;
+        }
         row.getCell(1).alignment = { horizontal: "right" };
         r++;
       };
-      totLine(`TỔNG CỘNG (${rows.length} đơn):`, sRev, sNet, !pendCnt);
-      if (pendCnt) totLine(`Trong đó đã chuyển hàng (${rows.length - pendCnt} đơn, tính công nợ):`, dRev, dNet, true);
-      ws.autoFilter = { from: { row: hr, column: 1 }, to: { row: lastData, column: 11 } };
-
-      // ----- Sheet 2: Chi tiết xuất (v300: STT | Mã PT | Tên PT | Số lượng | Giá bán lẻ | Doanh thu | Đơn giá | Thành tiền | Hóa đơn | Cửa hàng) -----
-      const wd = wb.addWorksheet("Chi tiết xuất", { views: [{ state: "frozen", ySplit: 1 }] });
-      wd.columns = [{ width: 6 }, { width: 18 }, { width: 38 }, { width: 10 }, { width: 13 }, { width: 15 }, { width: 13 }, { width: 15 }, { width: 12 }, { width: 28 }];
-      wd.getRow(1).values = ["STT", "Mã phụ tùng", "Tên phụ tùng", "Số lượng", "GIÁ BÁN LẺ", "DOANH THU", "Đơn giá", "Thành Tiền", "Hóa Đơn", "Cửa hàng"];
-      styleHead(wd.getRow(1));
-      let d = 2, n = 0, tQty = 0, tRev = 0, tAmt = 0;
-      rows.forEach(v => {
-        getVoucherItemsSafe(v).forEach(it => {
-          const q = Math.abs(Number(it.qty || 0));
-          const sp = Math.round(Number(it.unit_price || 0));
-          const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
-          const amt = it.line_total !== undefined ? Math.abs(Number(it.line_total)) : q * sp;
-          tQty += q; tRev += q * rp; tAmt += amt;
-          const row = wd.getRow(d++);
-          row.values = [++n, it.part_code || "", it.part_name || "", q, rp, q * rp, sp, amt, cleanCode(v.voucher_code), v.partner_name || "Khách lẻ"];
-          row.eachCell({ includeEmpty: true }, (c, col) => {
-            if (col > 10) return;
-            c.border = border;
-            if (col >= 5 && col <= 8) c.numFmt = numFmt;
-            if ([1, 4, 9].includes(col)) c.alignment = { horizontal: "center" };
-          });
-        });
-      });
-      if (n) wd.autoFilter = { from: { row: 1, column: 1 }, to: { row: d - 1, column: 10 } };
-      const dt = wd.getRow(d);
-      wd.mergeCells(d, 1, d, 3);
-      dt.getCell(1).value = `TỔNG CỘNG (${n} dòng):`; dt.getCell(4).value = tQty; dt.getCell(6).value = tRev; dt.getCell(8).value = tAmt;
-      for (let c = 1; c <= 10; c++) { const cell = dt.getCell(c); cell.border = border; cell.font = { bold: true }; if (c >= 5 && c <= 8) cell.numFmt = numFmt; }
-      dt.getCell(1).alignment = { horizontal: "right" }; dt.getCell(4).alignment = { horizontal: "center" };
+      if (nSale) totLine(`TỔNG CỘNG (${nSale} đơn bán hàng):`, sRev, sDisc, sGrand, true);
+      if (nInt) totLine(`Xuất nội bộ (${nInt} đơn) — chỉ có doanh thu:`, iRev, "", "", false);
+      sum.autoFilter = { from: { row: 4, column: 1 }, to: { row: lastData, column: NC } };
 
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
@@ -15804,7 +15965,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       a.download = fileName;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      showToast(`✔ Đã xuất ${rows.length} đơn hàng → ${fileName}`, false);
+      showToast(`✔ Đã xuất ${rows.length} đơn hàng (mỗi đơn 1 sheet) → ${fileName}`, false);
     } catch (err) {
       showToast("Lỗi xuất Excel danh mục đơn hàng: " + (err?.message || err), true);
     } finally {
