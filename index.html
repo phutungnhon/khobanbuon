@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - v330</title>
+  <title>KHO PHỤ TÙNG SỈ NHƠN - v331</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -18927,7 +18927,25 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     showToast("Đã gắn ghi chú Khách trả lại cho phiếu nhập!", false);
   }
 
+  // v331: bọc hàm lưu phiếu nhập — luôn có thông báo (thành công / lỗi), có màn hình chờ khi đang lưu, không bấm lưu 2 lần
+  let _impSaving = false;
   async function saveImportVoucher() {
+    if (_impSaving) return;
+    _impSaving = true;
+    try {
+      await saveImportVoucherCore();
+    } catch (err) {
+      console.error("saveImportVoucher:", err);
+      const b = document.getElementById("btnSaveImportVoucher");
+      if (b) b.disabled = false;
+      showToast("Lỗi khi lưu phiếu nhập: " + (err?.message || err) + " — kiểm tra lại danh sách phiếu trước khi lưu lại để tránh trùng.", true);
+    } finally {
+      _impSaving = false;
+      showUpdatingOverlay(false);
+    }
+  }
+
+  async function saveImportVoucherCore() {
     if (!sb) return;
     const validItems = importCart.filter(x => !x.is_draft && x.part_code);
     if (validItems.length === 0) return showToast("Phiếu nhập chưa có phụ tùng nào!", true);
@@ -19006,6 +19024,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
     const btn = document.getElementById("btnSaveImportVoucher");
     if (btn) btn.disabled = true;
+    showUpdatingOverlay(true, "⏳ Đang lưu phiếu nhập...");
 
     if (editingOldImportCode) {
       const { error: cancelErr } = await cancelVoucherTx({
@@ -19088,6 +19107,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         : "";
       return showToast(vnErr(error, "Lỗi lưu phiếu nhập"), true);
     }
+    let _postErr = null;
+    try {
     if (_bumped) {
       const ci = document.getElementById("impCode");
       if (ci) ci.value = voucherCode;
@@ -19127,8 +19148,16 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (retSelReset) retSelReset.value = "";
     patchVoucherStockCache("IMPORT", txDateIso, itemsPayload);
     persistLastImportVoucherDate(document.getElementById("impDate")?.value);
-    showToast(`Đã lưu Phiếu Nhập ${cleanCode(voucherCode)} (${itemsPayload.length} mã)!`, false);
-    resetImportVoucherForm();
+    } catch (e) { _postErr = e; console.error("saveImportVoucher (bước phụ):", e); }
+    showUpdatingOverlay(false);
+    uiNotify(`Đã lưu Phiếu Nhập ${cleanCode(voucherCode)} (${itemsPayload.length} mã) thành công!` + (_postErr ? ` (Lưu ý: bước phụ báo lỗi: ${_postErr.message || _postErr})` : ""), false);
+    try {
+      resetImportVoucherForm();
+    } catch (e) {
+      console.error("resetImportVoucherForm:", e);
+      importCart = [createEmptyImportRow()];
+      try { renderImportCart(); } catch (_) {}
+    }
   }
 
 
