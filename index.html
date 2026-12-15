@@ -8003,6 +8003,22 @@
         showUpdatingOverlay(false);
         return showToast(vnErr(cancelErr, "Lỗi hoàn kho phiếu cũ khi sửa"), true);
       }
+      // Hoàn kho phiếu cũ thành công -> cộng/trừ ngược vào bộ nhớ tạm tồn để không lệch cho lần mở sau
+      try {
+        const _oldT = String((originalEditingVoucherObj && originalEditingVoucherObj.tx_type) || "").toUpperCase();
+        const _oldSign = _oldT.startsWith("EXPORT_") ? 1 : ((_oldT === "RETURN_CUSTOMER" || _oldT === "IMPORT") ? -1 : 0);
+        const _oldItems = (originalEditingVoucherObj && Array.isArray(originalEditingVoucherObj.items)) ? originalEditingVoucherObj.items : [];
+        if (_oldSign) {
+          _oldItems.forEach(it => {
+            const k = String((it && it.part_code) || "").trim().toUpperCase();
+            const q = Math.abs(Number((it && it.qty) || 0));
+            if (k && q && partsCacheMap.has(k)) {
+              const cObj = partsCacheMap.get(k);
+              cObj.qty_on_hand = Number(cObj.qty_on_hand || 0) + _oldSign * q;
+            }
+          });
+        }
+      } catch (_) {}
       await archiveAndDeleteVoucher(editingOldVoucherCode, _editReason ? ("EDIT: " + _editReason) : "EDIT");
       if (_wasSameBaseEdit) voucherCode = _prevEditDbCode; // giữ đúng mã khóa DB của phiếu đang sửa
       editingOldVoucherCode = null;
@@ -12897,6 +12913,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const found = findPartnerByInputName(document.getElementById("vPartnerSelect")?.value) || findPartnerByInputName(pName);
 
     openPrintModal({
+      _stockBeforeFromCart: true,
       voucher_code: document.getElementById("vCode").value.trim() || "0000001",
       tx_type: document.getElementById("vType").value,
       payment_status: document.getElementById("vPaymentStatus").value,
@@ -12970,12 +12987,24 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       (invRes?.data || []).forEach(r => invMap.set(r.part_code, r));
       trueStockMap = stockRes;
 
+      // Cột tồn trên phiếu soạn = tồn TRƯỚC khi trừ phiếu này.
+      // Phiếu đã lưu: sổ cái đã trừ phiếu -> cộng ngược tổng SL của mã đó trong phiếu (phiếu hủy: không cộng; trả hàng: trừ).
+      const _pkTx = String(v.tx_type || "").toUpperCase();
+      const _pkSign = (v.status === "CANCELLED") ? 0 : (_pkTx.startsWith("EXPORT_") ? 1 : (_pkTx === "RETURN_CUSTOMER" ? -1 : 0));
+      const _pkQtyByCode = new Map();
+      rawItems.forEach(it => {
+        const k = String(it.part_code || "").trim().toUpperCase();
+        if (k) _pkQtyByCode.set(k, (_pkQtyByCode.get(k) || 0) + Math.abs(Number(it.qty || 0)));
+      });
       rawItems.forEach(it => {
         const inv = invMap.get(it.part_code);
         const key = String(it.part_code || "").trim().toUpperCase();
         if (inv) it.bin_location = inv.bin_location || it.bin_location || "";
-        if (trueStockMap) {
-          it.tk_qty = Math.round(Number(trueStockMap.get(key) || 0));
+        if (v._stockBeforeFromCart && it.qty_on_hand !== undefined && it.qty_on_hand !== null && !isNaN(Number(it.qty_on_hand))) {
+          // In từ màn hình lập/sửa phiếu: dùng đúng cột Tồn đang hiển thị (đã là tồn trước khi trừ phiếu)
+          it.tk_qty = Math.round(Number(it.qty_on_hand));
+        } else if (trueStockMap) {
+          it.tk_qty = Math.round(Number(trueStockMap.get(key) || 0)) + _pkSign * (_pkQtyByCode.get(key) || 0);
         } else if (inv) {
           it.tk_qty = Number(inv.qty_on_hand ?? it.qty_on_hand ?? 0);
         } else {
@@ -16290,16 +16319,36 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }
 
     const _isReturnEdit = String(v.tx_type || "").toUpperCase() === "RETURN_CUSTOMER";
+    // Lấy tồn MỚI NHẤT từ DB (tính đến hết ngày của phiếu, đã gồm chính phiếu này) rồi cộng ngược SL phiếu
+    let _freshStockMap = null;
+    if (sb && items.length > 0) {
+      try {
+        invalidateVoucherStockCache();
+        _freshStockMap = await getVoucherStockMap(isoDate, items.map(it => it.part_code));
+      } catch (_) { _freshStockMap = null; }
+    }
+    if (!_freshStockMap && !isCancelled) {
+      try { showToast("Không tải được tồn kho mới nhất, cột Tồn có thể chưa chính xác!", true); } catch (_) {}
+    }
     cart = items.map(it => {
       const _k = String(it.part_code || "").trim().toUpperCase();
       const _pm = _histPartMap.get(_k) || partsCacheMap.get(_k);
       const _absQ = Math.abs(Number(it.qty ?? 0));
-      const _baseStock = _pm ? Number(_pm.qty_on_hand || 0) : Number(it.qty_on_hand || 0);
+      let _onHandForEdit;
+      if (_freshStockMap) {
+        const _fresh = Math.round(Number(_freshStockMap.get(_k) || 0));
+        _onHandForEdit = _fresh + (isCancelled ? 0 : (_isReturnEdit ? -_absQ : _absQ));
+      } else if (_pm) {
+        _onHandForEdit = Number(_pm.qty_on_hand || 0) + (isCancelled ? 0 : (_isReturnEdit ? -_absQ : _absQ));
+      } else {
+        // it.qty_on_hand lưu kèm phiếu là tồn TRƯỚC khi trừ -> không cộng thêm SL nữa (tránh cộng đôi)
+        _onHandForEdit = Number(it.qty_on_hand || 0);
+      }
       return {
       part_code: it.part_code || "",
       part_name: it.part_name || "",
       bin_location: it.bin_location || "",
-      qty_on_hand: _baseStock + (isCancelled ? 0 : (_isReturnEdit ? -_absQ : _absQ)),
+      qty_on_hand: _onHandForEdit,
       avg_cost: Number(it.avg_cost || 0),
       retail_price: Number(it.retail_price || it.unit_price || 0),
       wholesale_price: Number(it.wholesale_price || it.unit_price || 0),
