@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 345</title>
+  <title>KHO PT SỈ NHƠN - Ver 351</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -199,6 +199,9 @@
       margin-top: 2px;
     }
     .row-draft td { background: #f8fafc; }
+    .row-qflag td { background: #fee2e2 !important; border-bottom-color: #f87171 !important; }
+    .row-qflag:hover td { background: #fecaca !important; }
+    .row-qflag .q-nm, .row-qflag .q-cd { color: #991b1b; font-weight: 600; }
     .btn-plus-sm {
       width: 30px;
       height: 30px;
@@ -325,6 +328,13 @@
       ) !important;
       border-top: 2px dashed #000 !important;
       border-bottom: 2px dashed #000 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    #printSheet tr.p-row-qflag td {
+      background-color: #fecaca !important;
+      color: #991b1b !important;
+      font-weight: bold !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
@@ -1826,6 +1836,8 @@
   }
   body.dark-mode tr:hover td { background: #1e293b !important; }
   body.dark-mode .row-draft td { background: #0f172a !important; }
+  body.dark-mode .row-qflag td { background: rgba(220, 38, 38, 0.22) !important; border-bottom-color: rgba(248, 113, 113, 0.5) !important; }
+  body.dark-mode .row-qflag .q-nm, body.dark-mode .row-qflag .q-cd { color: #fca5a5; }
   body.dark-mode .row-manual td { background: rgba(245, 158, 11, 0.14) !important; border-bottom-color: rgba(245, 158, 11, 0.35) !important; }
   body.dark-mode .row-backorder td { background: rgba(234, 88, 12, 0.18) !important; border-bottom-color: rgba(234, 88, 12, 0.4) !important; }
   body.dark-mode .code { color: #60a5fa !important; }
@@ -2159,6 +2171,9 @@
     <button class="sb-item" id="tabBtnQuote" onclick="switchTab('quote')">
       <span class="sb-left"><span class="sb-icon">📝</span><span class="sb-text">Báo giá</span></span>
     </button>
+    <button class="sb-item" id="tabBtnHoaDon" onclick="switchTab('hoadon')">
+      <span class="sb-left"><span class="sb-icon">🧾</span><span class="sb-text">Hóa đơn</span></span>
+    </button>
     <button class="sb-item" id="tabBtnPayment" onclick="switchTab('payment')">
       <span class="sb-left"><span class="sb-icon">💳</span><span class="sb-text">Thanh toán</span></span>
     </button>
@@ -2197,7 +2212,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 345</span>
+        <span>KHO PT SỈ NHƠN - Ver 351</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -2661,6 +2676,26 @@
   </div>
 
   <!-- ==================== TAB TẠO PHIẾU NHẬP (8 CỘT CHUẨN & DÁN TỪ EXCEL) ==================== -->
+  <div class="tab-pane" id="pane-hoadon"><div class="card">
+<div class="card-title"><span>Bảng kê hóa đơn phụ tùng</span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
+<div style="flex:0 0 155px"><label>Từ ngày</label><div style="position:relative;display:flex;align-items:center"><input type="text" id="hdFromDisplay" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" style="padding-right:30px;font-variant-numeric:tabular-nums" oninput="onDdMmYyyyInput('hdFrom','hdFromDisplay',this.value,null)" onblur="syncDdMmYyyyFromIso('hdFrom','hdFromDisplay')"><input type="date" id="hdFrom" onchange="onIsoDatePicked('hdFrom','hdFromDisplay',this.value,null)" style="position:absolute;right:0;width:34px;height:100%;opacity:0;cursor:pointer;z-index:2" title="Chọn ngày từ lịch"><span style="position:absolute;right:9px;pointer-events:none;font-size:11px;color:#64748b">▾</span></div></div>
+<div style="flex:0 0 155px"><label>Đến ngày</label><div style="position:relative;display:flex;align-items:center"><input type="text" id="hdToDisplay" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" style="padding-right:30px;font-variant-numeric:tabular-nums" oninput="onDdMmYyyyInput('hdTo','hdToDisplay',this.value,null)" onblur="syncDdMmYyyyFromIso('hdTo','hdToDisplay')"><input type="date" id="hdTo" onchange="onIsoDatePicked('hdTo','hdToDisplay',this.value,null)" style="position:absolute;right:0;width:34px;height:100%;opacity:0;cursor:pointer;z-index:2" title="Chọn ngày từ lịch"><span style="position:absolute;right:9px;pointer-events:none;font-size:11px;color:#64748b">▾</span></div></div>
+<div style="flex:1 1 260px"><label>Cửa hàng</label><input id="hdStore" type="text" list="hdStoreList" placeholder="Gõ MSKH hoặc tên cửa hàng..." autocomplete="off" onfocus="hdFillStores()"></div>
+<datalist id="hdStoreList"></datalist>
+<button class="btn btn-primary" onclick="hdLoad()">Truy xuất</button>
+<button class="btn btn-outline" onclick="hdExport()">Xuất Excel</button>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+<div style="flex:1 1 220px"><label>Tên cửa hàng</label><input id="hdName" ></div>
+<div style="flex:2 1 260px"><label>Địa chỉ</label><input id="hdAddr" ></div>
+<div style="flex:0 1 170px"><label>Mã số thuế</label><input id="hdTax" onchange="hdSaveInfo()"></div>
+<div style="flex:1 1 200px"><label>Email</label><input id="hdEmail" onchange="hdSaveInfo()"></div>
+</div>
+<div style="text-align:right;margin-bottom:6px">Tổng: <strong id="hdTotal" style="color:#dc2626;font-size:16px">0</strong></div>
+<div class="table-wrap" style="max-height:60vh;overflow:auto"><table style="min-width:760px"><thead style="position:sticky;top:0;background:#fff;z-index:2"><tr><th>STT</th><th>MÃ PHỤ TÙNG</th><th>TÊN PHỤ TÙNG</th><th class="num">SL</th><th class="num">GIÁ BÁN</th><th class="num">THÀNH TIỀN</th><th class="num">VAT</th></tr></thead><tbody id="hdBody"></tbody></table></div>
+</div></div>
+
   <div class="tab-pane" id="pane-import_voucher">
     <div class="card" style="padding-top:0;">
       <div style="position:sticky; top:0; z-index:45; background:#fff; padding-top:14px; padding-bottom:10px; border-bottom:1.5px solid var(--border); margin-bottom:10px; box-shadow:0 3px 8px rgba(16,42,67,0.06);">
@@ -3661,7 +3696,8 @@
             <span style="position:absolute; right:9px; pointer-events:none; font-size:11px; color:#64748b;">▾</span>
           </div></div>
         <div style="width:150px;"><label>Số đơn hàng</label><input type="text" id="ordCodeSearch" oninput="renderOrdersTable()" /></div>
-        <div style="flex:1; min-width:170px;"><label>Tên khách hàng</label><input type="text" id="ordCustSearch" oninput="renderOrdersTable()" /></div>
+        <div id="ordCustWrap" style="flex:1; min-width:170px; position:relative;"><label>Tên khách hàng</label><input type="text" id="ordCustSearch" autocomplete="off" placeholder="Bấm hoặc gõ MSKH / tên cửa hàng..." onfocus="showOrdCustSuggest()" onclick="showOrdCustSuggest()" oninput="renderOrdersTable(); showOrdCustSuggest()" />
+          <div class="partner-dropdown-list" id="ordCustSuggestList"></div></div>
         <div style="width:200px;"><label>Tình trạng</label>
           <select id="ordStatusFilter" onchange="renderOrdersTable()">
             <option value="ALL">Tất cả</option>
@@ -5174,7 +5210,7 @@
   const A1_TAB_TITLES = {
     home: "Trang chủ", voucher: "Lập Phiếu Xuất", orders: "Danh mục đơn hàng", import_voucher: "Nhập Kho", soanhang: "Soạn Hàng", payment: "Thanh toán",
     nxt: "Báo cáo NXT", partners: "Khách sỉ & Công nợ", inventory: "Tồn Kho", stockcard: "Thẻ kho",
-    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", edited_vouchers: "Phiếu đã sửa", quote: "Báo giá", phanquyen: "Phân quyền", kiemke: "Kiểm kê"
+    history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", edited_vouchers: "Phiếu đã sửa", quote: "Báo giá", phanquyen: "Phân quyền", kiemke: "Kiểm kê", hoadon: "Hóa đơn"
   };
   let a1OpenTabs = ["home", "voucher"];
   let a1ActiveTab = "voucher";
@@ -5220,11 +5256,11 @@
 
   const A1_GROUPS = {
     home:{title:"Cổng thông tin", items:["tabBtnHome"]},
-    nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnQuote","tabBtnPayment"]},
+    nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnQuote","tabBtnHoaDon","tabBtnPayment"]},
     dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnKiemKe","tabBtnStockCard","tabBtnPartners","tabBtnPhanQuyen"]},
     bc:{title:"Báo cáo", items:["tabBtnNxt","tabBtnHistory","tabBtnDailySummary","tabBtnEditedVouchers"]}
   };
-  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",edited_vouchers:"bc"};
+  const A1_TAB_GROUP = {home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",hoadon:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",edited_vouchers:"bc"};
   function selectMainMenu(g) {
     const grp = A1_GROUPS[g];
     if (!grp) return;
@@ -5252,7 +5288,7 @@
   const TAB_SLUGS = {
     home: "trang-chu", voucher: "xuat-kho", orders: "don-hang", import_voucher: "nhap-kho",
     soanhang: "soan-hang", quote: "bao-gia", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
-    inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop", edited_vouchers: "phieu-da-sua", phanquyen: "phan-quyen", kiemke: "kiem-ke"
+    inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop", edited_vouchers: "phieu-da-sua", phanquyen: "phan-quyen", kiemke: "kiem-ke", hoadon: "hoa-don"
   };
   function tabFromHash() {
     const h = location.hash.replace(/^#\/?/, "");
@@ -5296,7 +5332,8 @@
       daily_summary: "tabBtnDailySummary",
       edited_vouchers: "tabBtnEditedVouchers",
       phanquyen: "tabBtnPhanQuyen",
-      kiemke: "tabBtnKiemKe"
+      kiemke: "tabBtnKiemKe",
+      hoadon: "tabBtnHoaDon"
     };
     const mapBreadcrumb = {
       home: "Trang chủ Kho Sỉ",
@@ -5314,7 +5351,8 @@
       daily_summary: "Báo cáo Tổng hợp Phiếu",
       edited_vouchers: "Danh sách Phiếu Nhập / Xuất đã chỉnh sửa (Admin)",
       phanquyen: "Phân quyền nhân viên",
-      kiemke: "Kiểm kê (đổ lại dữ liệu tồn kho & giá)"
+      kiemke: "Kiểm kê (đổ lại dữ liệu tồn kho & giá)",
+      hoadon: "Bảng kê hóa đơn phụ tùng"
     };
     if (mapBtn[name] && document.getElementById(mapBtn[name])) {
       document.getElementById(mapBtn[name]).classList.add("active");
@@ -5363,6 +5401,7 @@
     if (name === "phanquyen") pqInit();
     if (name === "kiemke") kkInit();
     if (name === "edited_vouchers") initEditedVouchersTab();
+    if (name === "hoadon") hdFillStores();
     if (name === "import_voucher") {
       if (!importCart.some(r => !r.is_draft && r.part_code)) {
         _forceShowImpDraft = true;
@@ -5442,7 +5481,7 @@
   let authFirstMode = false;
   const PQ_TABS = [
     ["voucher", "Lập phiếu xuất"], ["orders", "Danh mục đơn hàng"], ["import_voucher", "Nhập kho"],
-    ["soanhang", "Soạn hàng"], ["quote", "Báo giá"], ["payment", "Thanh toán"],
+    ["soanhang", "Soạn hàng"], ["quote", "Báo giá"], ["payment", "Thanh toán"], ["hoadon", "Hóa đơn"],
     ["nxt", "Báo cáo NXT & Excel"], ["partners", "Khách sỉ & Công nợ"], ["inventory", "Tồn kho"],
     ["stockcard", "Thẻ kho"], ["history", "Lịch sử phiếu"], ["daily_summary", "Tổng hợp phiếu"]
   ];
@@ -5461,6 +5500,7 @@
     orders: { xoa: ["cancelOrderFromCatalog"] },
     import_voucher: { them: ["saveImportVoucher"] },
     soanhang: { in: ["soanExportExcel", "soanPrint"] },
+    hoadon: { in: ["hdExport"] },
     quote: { them: ["quoteSave"], sua: ["quoteEditFromList"], xoa: ["quoteDelete"], in: ["quoteExportExcel", "quotePrintCurrent", "quotePrintFromList"] },
     payment: { them: ["addPaymentEntry", "importFromPaymentPasteBox", "deductPaymentFromStoreDebt"], sua: ["saveStoreDiscountFromModal"], xoa: ["deletePaymentRow", "deleteSelectedPaymentRows"], in: ["exportPaymentTableToExcel"] },
     nxt: { sua: ["saveBinInfo"], in: ["exportNxtToExcel", "exportNxtDailyToExcel", "exportMonthlyWorkbook"] },
@@ -5603,7 +5643,7 @@
     }
     const btnOf = { voucher: "tabBtnVoucher", orders: "tabBtnOrders", import_voucher: "tabBtnImportVoucher", soanhang: "tabBtnSoanHang",
       quote: "tabBtnQuote", payment: "tabBtnPayment", nxt: "tabBtnNxt", partners: "tabBtnPartners", inventory: "tabBtnInventory",
-      stockcard: "tabBtnStockCard", history: "tabBtnHistory", daily_summary: "tabBtnDailySummary", phanquyen: "tabBtnPhanQuyen", kiemke: "tabBtnKiemKe" };
+      stockcard: "tabBtnStockCard", history: "tabBtnHistory", daily_summary: "tabBtnDailySummary", phanquyen: "tabBtnPhanQuyen", kiemke: "tabBtnKiemKe", hoadon: "tabBtnHoaDon" };
     Object.entries(btnOf).forEach(([tab, id]) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -5644,7 +5684,7 @@
     if (role === "admin") { set(all, [1, 1, 1, 1, 1]); PQ_SPECIALS.forEach(([k]) => specials[k] = 1); }
     else if (role === "kho") { set(all, [1, 0, 0, 0, 0]); set(["voucher", "import_voucher", "soanhang", "inventory", "stockcard"], [1, 1, 1, 0, 1]); set(["quote", "payment"], [0, 0, 0, 0, 0]); specials.chot_ton = 1; }
     else if (role === "bh") { set(all, [0, 0, 0, 0, 0]); set(["voucher", "quote", "orders"], [1, 1, 1, 0, 1]); set(["inventory", "partners", "stockcard"], [1, 0, 0, 0, 0]); specials.sua_gia_tay = 1; }
-    else if (role === "kt") { set(all, [1, 0, 0, 0, 1]); set(["payment", "partners", "nxt", "daily_summary", "history"], [1, 1, 1, 0, 1]); specials.sua_phieu_da_luu = 1; }
+    else if (role === "kt") { set(all, [1, 0, 0, 0, 1]); set(["hoadon", "payment", "partners", "nxt", "daily_summary", "history"], [1, 1, 1, 0, 1]); specials.sua_phieu_da_luu = 1; }
     else set(all, [1, 0, 0, 0, 0]);
     return { perms, specials };
   }
@@ -8796,14 +8836,16 @@
   function quoteRenderRows() {
     const tb = qEl("qRowsBody");
     const ck = qCk();
-    const filled = qState.rows.map((r, i) => `<tr>
+    const filled = qState.rows.map((r, i) => `<tr id="qRow_${i}" class="${r.flag ? "row-qflag" : ""}">
         <td style="text-align:center; color:var(--muted);">${i + 1}</td>
-        <td style="font-family:Consolas,monospace; font-weight:600;">${escapeHtml(r.part_code)}<div style="margin-top:2px; font-family:inherit;">${qStockHtml(r.part_code)}</div></td>
-        <td>${r.custom
+        <td class="q-cd" style="font-family:Consolas,monospace; font-weight:600;">${escapeHtml(r.part_code)}<div style="margin-top:2px; font-family:inherit;">${qStockHtml(r.part_code)}</div></td>
+        <td><div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><div class="q-nm" style="flex:1; min-width:0;">${r.custom
           ? `<input type="text" id="qName_${i}" value="${escapeHtml(r.part_name)}" placeholder="Nhập tên phụ tùng..." style="width:100%; padding:5px 7px;"
               oninput="quoteRowInput(${i}, 'name', this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); const n=document.getElementById('qRetail_${i}'); if(n){ n.focus(); n.select(); } }" />
              <span class="badge badge-manual" style="margin-top:3px; display:inline-block;">ngoài bảng giá</span>`
-          : escapeHtml(r.part_name)}</td>
+          : escapeHtml(r.part_name)}</div>
+          <input type="checkbox" ${r.flag ? "checked" : ""} onchange="quoteToggleFlag(${i}, this.checked)" title="Đánh dấu dòng này (báo đỏ)"
+            style="width:17px; height:17px; cursor:pointer; accent-color:#dc2626; margin:0; flex:0 0 auto;" /></div></td>
         <td style="text-align:right;"><input type="text" inputmode="numeric" id="qQty_${i}" value="${Number(r.qty) || 0}" style="width:64px; text-align:right;"
           oninput="quoteRowInput(${i}, 'qty', this.value)" onkeydown="quoteQtyKey(event)" onfocus="this.select()" /></td>
         <td style="text-align:right;">${r.custom
@@ -8835,6 +8877,13 @@
     tb.innerHTML = filled.concat(drafts).join("");
     quoteLoadStock(qState.rows.map(r => r.part_code));
     quoteRenderTotals();
+  }
+  function quoteToggleFlag(i, checked) {
+    const r = qState.rows[i];
+    if (!r) return;
+    r.flag = !!checked;
+    const tr = document.getElementById("qRow_" + i);
+    if (tr) tr.classList.toggle("row-qflag", !!checked);
   }
   function quoteQtyKey(e) {
     if (e.key === "Enter") { e.preventDefault(); quoteFocusDraft(0); }
@@ -8920,6 +8969,7 @@
       discount_pct: r.manual_price ? 0 : ck,
       manual_price: !!r.manual_price,
       custom: !!r.custom,
+      flag: !!r.flag,
       unit_price: Math.round(Number(r.unit_price) || 0),
       line_total: qLine(r)
     }));
@@ -8994,9 +9044,11 @@
           if (col >= 5) c.numFmt = numFmt;
           if (col === 1 || col === 4) c.alignment = { horizontal: "center" };
           if (it.manual_price) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
+          if (it.flag) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFECACA" } };
         });
         row.getCell(2).font = { name: "Consolas", bold: true };
         row.getCell(8).font = { bold: true };
+        if (it.flag) row.eachCell({ includeEmpty: true }, c => { c.font = { ...(c.font || {}), bold: true, color: { argb: "FF991B1B" } }; });
         r++;
       });
 
@@ -9249,7 +9301,7 @@
     if (qState.rows.length && !await uiConfirm("Báo giá đang soạn có phụ tùng chưa lưu sẽ bị thay thế. Tiếp tục?")) return false;
     const st = { id: asCopy ? null : q.id, code: asCopy ? "" : q.quote_code, date: asCopy ? qToday() : (q.quote_date || qToday()), rows: [], drafts: [qNewDraft()] };
     getVoucherItemsSafe({ items: q.items }).forEach(it => {
-      st.rows.push({ part_code: it.part_code, part_name: it.part_name || "", qty: Number(it.qty) || 1, retail_price: Number(it.retail_price) || 0, unit_price: Number(it.unit_price) || 0, manual_price: !!it.manual_price, custom: !!it.custom });
+      st.rows.push({ part_code: it.part_code, part_name: it.part_name || "", qty: Number(it.qty) || 1, retail_price: Number(it.retail_price) || 0, unit_price: Number(it.unit_price) || 0, manual_price: !!it.manual_price, custom: !!it.custom, flag: !!it.flag });
     });
     qState = st;
     qEl("qCode").value = st.code;
@@ -9429,7 +9481,7 @@
       const retail = Math.round(Number(it.retail_price) || 0) || sell;
       const rev = qty * retail, debt = qty * sell;
       totQty += qty; totRev += rev; totDebt += debt;
-      return `<tr class="${it.manual_price ? "p-row-manual" : ""}">
+      return `<tr class="${[it.manual_price ? "p-row-manual" : "", it.flag ? "p-row-qflag" : ""].filter(Boolean).join(" ")}">
         <td class="ctr p-full-val">${i + 1}</td>
         <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(it.part_code)}</td>
         <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}</td>
@@ -9510,6 +9562,139 @@
   });
 
   // ==================== 3. BÁO CÁO NHẬP - XUẤT - TỒN (NXT) ====================
+  // ==================== HÓA ĐƠN: bảng kê phụ tùng ====================
+  let hdRows = [], hdPartner = null;
+  const hdEl = id => document.getElementById(id);
+  const hdDayKey = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0"); };
+  const hdIsoToDmy = v => { const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v || ""); };
+  const hdLabel = p => (p.mskh ? p.mskh + " - " : "") + (p.name || "");
+  function hdFillStores() {
+    hdEl("hdStoreList").innerHTML = partnersList.map(p => `<option value="${escapeHtml(hdLabel(p))}"></option>`).join("");
+    if (!hdEl("hdTo").value) { const t = toInputDate(new Date()); setPairDateIso("hdTo", "hdToDisplay", t); setPairDateIso("hdFrom", "hdFromDisplay", t.slice(0, 8) + "01"); }
+  }
+  async function hdLoad() {
+    hdFillStores();
+    const txt = hdEl("hdStore").value.trim().toLowerCase();
+    const p = partnersList.find(x => [hdLabel(x), x.mskh, x.name].some(v => String(v || "").toLowerCase() === txt));
+    const from = hdEl("hdFrom").value, to = hdEl("hdTo").value;
+    if (!txt || !p) return showToast("Chọn cửa hàng trong danh sách.", true);
+    if (!from || !to || from > to) return showToast("Kiểm tra lại từ ngày / đến ngày.", true);
+    showUpdatingOverlay(true);
+    try {
+      let list = [];
+      for (let i = 0; ; i += 1000) {
+        const { data, error } = await sb.from("stock_vouchers").select("voucher_code, tx_type, status, partner_mskh, partner_name, items, created_at")
+          .gte("created_at", new Date(from + "T00:00:00").toISOString()).lte("created_at", new Date(to + "T23:59:59.999").toISOString())
+          .neq("status", "CANCELLED").order("voucher_code").range(i, i + 999);
+        if (error) throw error;
+        list = list.concat(data || []);
+        if (!data || data.length < 1000) break;
+      }
+      const lines = [];
+      list.filter(v => /^(EXPORT_|RETURN_CUSTOMER)/.test(v.tx_type)).forEach(v => {
+        const same = v.partner_mskh ? String(v.partner_mskh) === String(p.mskh) : String(v.partner_name || "").trim().toLowerCase() === String(p.name || "").trim().toLowerCase();
+        if (!same) return;
+        const sign = v.tx_type === "RETURN_CUSTOMER" ? -1 : 1;
+        getVoucherItemsSafe(v).forEach(it => {
+          const code = String(it.part_code || "").trim().toUpperCase(), qty = Number(it.qty) || 0;
+          if (!code || !qty) return;
+          const price = Math.round(Number(it.unit_price) || 0);
+          lines.push({ code, name: it.part_name || "", qty: sign * qty, price, vat: 0, date: v.created_at, vcode: v.voucher_code || "" });
+        });
+      });
+      hdRows = lines.filter(r => r.qty !== 0).sort((a, b) => hdDayKey(a.date).localeCompare(hdDayKey(b.date)) || a.code.localeCompare(b.code) || String(a.vcode).localeCompare(String(b.vcode)));
+      const codes = [...new Set(hdRows.map(r => r.code))], vat = new Map();
+      for (let i = 0; i < codes.length; i += 200) {
+        const { data, error } = await sb.from("parts_master").select("part_code, vat").in("part_code", codes.slice(i, i + 200));
+        if (error) throw error;
+        (data || []).forEach(x => vat.set(String(x.part_code).toUpperCase(), Number(x.vat) || 0));
+      }
+      hdRows.forEach(r => r.vat = vat.get(r.code) || 0);
+      hdPartner = p;
+      hdEl("hdName").value = p.name || "";
+      hdEl("hdAddr").value = [p.address, p.province].filter(Boolean).join(", ");
+      let info = {};
+      try { info = JSON.parse(localStorage.getItem("hd_info_" + p.id)) || {}; } catch (_) {}
+      const res = await sb.from("partners").select("tax_code, email").eq("id", p.id).maybeSingle();
+      hdEl("hdTax").value = res.data?.tax_code || info.tax_code || "";
+      hdEl("hdEmail").value = res.data?.email || info.email || "";
+      hdRender();
+      if (!hdRows.length) showToast("Không có phụ tùng nào trong khoảng ngày này.", true);
+    } catch (e) { showToast("Lỗi truy xuất: " + (e.message || e), true); }
+    finally { showUpdatingOverlay(false); }
+  }
+  async function hdSaveInfo() {
+    if (!hdPartner) return;
+    const info = { tax_code: hdEl("hdTax").value.trim(), email: hdEl("hdEmail").value.trim() };
+    try { localStorage.setItem("hd_info_" + hdPartner.id, JSON.stringify(info)); } catch (_) {}
+    const { data, error } = await sb.from("partners").update(info).eq("id", hdPartner.id).select("id");
+    if (error || !data?.length) showToast("MST/Email mới chỉ lưu trên máy này (chưa lưu được lên Supabase).", true);
+  }
+  function hdRender() {
+    hdEl("hdBody").innerHTML = hdRows.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.code)}</td><td>${escapeHtml(r.name)}</td><td class="num">${fmtNum(r.qty)}</td>
+      <td class="num"><input type="number" min="0" value="${r.price}" oninput="hdPrice(${i}, this.value)" style="width:110px;text-align:right;background:#fef9c3"></td>
+      <td class="num" id="hdAmt${i}">${fmtNum(r.qty * r.price)}</td><td class="num">${r.vat ? Math.round(r.vat * 100) + "%" : ""}</td></tr>`).join("");
+    hdSum();
+  }
+  function hdSum() { hdEl("hdTotal").textContent = fmtNum(hdRows.reduce((t, r) => t + r.qty * r.price, 0)); }
+  function hdPrice(i, v) { hdRows[i].price = Math.max(0, Number(v) || 0); hdEl("hdAmt" + i).textContent = fmtNum(hdRows[i].qty * hdRows[i].price); hdSum(); }
+  async function hdExport() {
+    if (!hdRows.length) return showToast("Bấm Truy xuất để có dữ liệu trước.", true);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Bảng kê", { views: [{ state: "frozen", ySplit: 6 }], pageSetup: { paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "6:6" } });
+    ws.getCell("A1").value = "BẢNG KÊ HÓA ĐƠN PHỤ TÙNG";
+    ws.getCell("A1").font = { bold: true, size: 14 };
+    for (let c = 1; c <= 8; c++) ws.getRow(1).getCell(c).alignment = { horizontal: "centerContinuous" };
+    ws.getCell("A2").value = "Tên cửa hàng:"; ws.getCell("C2").value = hdEl("hdName").value.trim();
+    ws.getCell("A3").value = "Địa chỉ:";
+    ws.getCell("A4").value = "Mã số thuế:"; ws.getCell("C4").value = hdEl("hdTax").value.trim();
+    ws.getCell("E4").value = "Email:"; ws.getCell("E4").alignment = { horizontal: "right" };
+    ws.getCell("F4").value = hdEl("hdEmail").value.trim();
+    const head = ["STT", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "SL", "GIÁ BÁN", "THÀNH TIỀN", "VAT", "NGÀY"];
+    ws.getRow(6).values = head;
+    const codeCount = new Map();
+    hdRows.forEach(r => codeCount.set(r.code, (codeCount.get(r.code) || 0) + 1));
+    const dmy = iso => { const d = new Date(iso); return isNaN(d) ? null : new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };
+    const dmyText = iso => { const d = new Date(iso); return isNaN(d) ? "" : String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); };
+    hdRows.forEach((r, i) => {
+      const n = 7 + i;
+      ws.getRow(n).values = [i + 1, r.code, r.name, r.qty, r.price, { formula: `D${n}*E${n}`, result: r.qty * r.price }, r.vat || null, dmy(r.date)];
+    });
+    const last = 6 + hdRows.length, total = hdRows.reduce((t, r) => t + r.qty * r.price, 0);
+    ws.getCell("A5").value = `Từ ngày: ${hdIsoToDmy(hdEl("hdFrom").value)} đến ngày: ${hdIsoToDmy(hdEl("hdTo").value)}`;
+    ws.getCell("E5").value = "Tổng:";
+    ws.getCell("F5").value = { formula: `SUBTOTAL(9,F7:F${last})`, result: total };
+    ws.getCell("E5").font = { bold: true };
+    ws.getCell("F5").font = { bold: true, color: { argb: "FFFF0000" } };
+    ws.getCell("F5").numFmt = "#,##0";
+    const thin = { style: "thin" };
+    for (let n = 6; n <= last; n++) for (let c = 1; c <= 8; c++) {
+      const cell = ws.getRow(n).getCell(c);
+      cell.border = { top: thin, left: thin, bottom: thin, right: thin };
+      if (n === 6) { cell.font = { bold: true }; cell.alignment = { horizontal: "center" }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9E1F2" } }; }
+      else if (c === 8) { cell.numFmt = "dd/mm/yyyy"; cell.alignment = { horizontal: "center" }; }
+      else if (c >= 4) { cell.numFmt = c === 7 ? "0%" : "#,##0"; }
+      else if (c === 2 && codeCount.get(hdRows[n - 7].code) > 1) {
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFC7CE" } };
+        cell.font = { bold: true, color: { argb: "FF9C0006" } };
+      }
+    }
+    ws.autoFilter = `A6:H${last}`;
+    const len = v => String(v).length;
+    ws.columns.forEach((col, k) => {
+      const vals = hdRows.map((r, i) => [i + 1, r.code, r.name, fmtNum(r.qty), fmtNum(r.price), fmtNum(r.qty * r.price), "10%", dmyText(r.date)][k]);
+      if (k === 5) vals.push(fmtNum(total));
+      col.width = Math.min(60, vals.reduce((m, v) => Math.max(m, len(v)), len(head[k])) + 4);
+    });
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buf]));
+    const safeName = (hdEl("hdName").value || hdPartner.name || hdPartner.mskh || "CH").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() || "CH";
+    a.download = `${safeName}_${hdIsoToDmy(hdEl("hdFrom").value).replace(/\//g, "-")}_${hdIsoToDmy(hdEl("hdTo").value).replace(/\//g, "-")}.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
   function getVoucherItemsSafe(v) {
     let it = v && v.items;
     if (typeof it === "string") {
@@ -11074,6 +11259,46 @@
     filterPartnerSuggest(true);
   }
 
+  function hideOrdCustSuggest() {
+    const el = document.getElementById("ordCustSuggestList");
+    if (el) el.style.display = "none";
+  }
+  function showOrdCustSuggest() {
+    const inp = document.getElementById("ordCustSearch");
+    const listEl = document.getElementById("ordCustSuggestList");
+    if (!inp || !listEl) return;
+    const kw = (inp.value || "").trim().toLowerCase();
+    const cntOf = p => partnerOrderCounts.get(String(p.name || "").trim().toLowerCase()) || 0;
+    const sorted = [...partnersList].sort((a, b) => cntOf(b) - cntOf(a) || (a.name || "").localeCompare(b.name || "", "vi"));
+    const matches = kw
+      ? sorted.filter(p => `${p.mskh || ""} ${p.name || ""} ${p.phone || ""}`.toLowerCase().includes(kw))
+      : sorted.slice(0, 30);
+    window._ordCustMatches = matches.slice(0, 25);
+    if (!matches.length) {
+      listEl.innerHTML = `<div style="padding:8px 10px; color:var(--muted); font-size:12px;">Không tìm thấy cửa hàng khớp "${escapeHtml(inp.value)}"</div>`;
+      listEl.style.display = "block";
+      return;
+    }
+    listEl.innerHTML = window._ordCustMatches.map((p, i) => {
+      const cnt = cntOf(p);
+      const cntText = cnt > 0 ? `<span style="font-size:11px; color:var(--muted); font-weight:500;">${cnt} đơn</span>` : "";
+      const mskhTag = p.mskh ? `<span style="font-family:Consolas,monospace; font-weight:700; color:var(--primary); margin-right:6px;">[${escapeHtml(p.mskh)}]</span>` : "";
+      return `<div class="partner-dropdown-item" onmousedown="pickOrdCustSuggest(${i})"><span>${mskhTag}${escapeHtml(p.name)}</span>${cntText}</div>`;
+    }).join("");
+    listEl.style.display = "block";
+  }
+  function pickOrdCustSuggest(i) {
+    const p = (window._ordCustMatches || [])[i];
+    if (!p) return;
+    document.getElementById("ordCustSearch").value = p.name || "";
+    hideOrdCustSuggest();
+    renderOrdersTable();
+  }
+  document.addEventListener("click", (e) => {
+    const w = document.getElementById("ordCustWrap");
+    if (w && !w.contains(e.target)) hideOrdCustSuggest();
+  });
+
   function hidePartnerSuggest() {
     const el = document.getElementById("partnerSuggestList");
     if (el) el.style.display = "none";
@@ -11141,7 +11366,7 @@
 
   // Chọn cửa hàng bằng bàn phím: ↑ ↓ di chuyển, Enter chọn, Esc đóng (Phiếu xuất, Báo giá, Thanh toán)
   document.addEventListener("keydown", (e) => {
-    const listId = { vPartnerSelect: "partnerSuggestList", qPartnerSelect: "qPartnerSuggest", payStoreName: "payStoreSuggestList" }[e.target && e.target.id];
+    const listId = { vPartnerSelect: "partnerSuggestList", qPartnerSelect: "qPartnerSuggest", payStoreName: "payStoreSuggestList", ordCustSearch: "ordCustSuggestList" }[e.target && e.target.id];
     if (!listId || e.isComposing || !["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(e.key)) return;
     const list = document.getElementById(listId);
     if (!list) return;
