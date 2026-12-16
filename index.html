@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PHỤ TÙNG SỈ NHƠN - Ver 343</title>
+  <title>KHO PT SỈ NHƠN - Ver 345</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2065,7 +2065,7 @@
 #pane-voucher .cust-meta-box{background:transparent !important;border:0.5px solid var(--border) !important;border-radius:4px !important;box-shadow:none !important}
 #vHeadRow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
 #vHeadRow>#partnerSearchWrap,#vHeadRow>#vHeadGrid{display:contents !important}
-#partnerSearchWrap>div:nth-child(1){flex:1 1 380px;min-width:0}
+#partnerSearchWrap>div:nth-child(1){flex:1 1 380px;min-width:220px !important}
 #partnerSearchWrap>div:nth-child(2){flex:0 0 78px;width:78px !important}
 #partnerSearchWrap>button{flex:0 0 auto}
 #vHeadGrid>div{min-width:0}
@@ -2073,8 +2073,9 @@
 #vHeadGrid>div:nth-child(1){flex:0 0 250px}
 #vHeadGrid>div:nth-child(2){flex:0 0 165px}
 #vHeadGrid>div:nth-child(3){flex:0 0 130px}
-#vHeadGrid>div:nth-child(4){display:none}
-#vHeadGrid>div:nth-child(5){flex:0 0 100px}
+#vHeadGrid>#vNoteWrap{flex:0 1 210px}
+#vHeadGrid>div:nth-child(5){display:none}
+#vHeadGrid>div:nth-child(6){flex:0 0 100px}
 </style>
 </head>
 <body>
@@ -2196,7 +2197,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PHỤ TÙNG SỈ NHƠN - Ver 343</span>
+        <span>KHO PT SỈ NHƠN - Ver 345</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -2504,7 +2505,6 @@
             <input type="hidden" id="vPartnerMskh" />
             <input type="hidden" id="vPartner" />
             <input type="hidden" id="vPhone" />
-            <input type="hidden" id="vNote" />
           </div>
           <div style="width:122px; flex:0 0 auto;">
             <label style="white-space:nowrap;">CK KH (%)</label>
@@ -2540,6 +2540,10 @@
           <div>
             <label>Số Phiếu</label>
             <input type="text" id="vCode" style="font-weight:500;" oninput="onVCodeManualInput(this)" onblur="onVCodeManualBlur(this)" />
+          </div>
+          <div id="vNoteWrap">
+            <label>Ghi chú</label>
+            <input type="text" id="vNote" placeholder="Ghi chú phiếu..." autocomplete="off" oninput="this.title=this.value" />
           </div>
           <div>
             <label>Thanh toán</label>
