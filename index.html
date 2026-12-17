@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 356</title>
+  <title>KHO PT SỈ NHƠN - Ver 359</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2212,7 +2212,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 356</span>
+        <span>KHO PT SỈ NHƠN - Ver 359</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -3681,8 +3681,8 @@
         <span>Danh mục đơn hàng (đơn xuất đã lưu)</span>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <div class="flat-stats">
-            <span id="ordTotalRevBadge">Doanh thu: 0 đ</span>
-            <span id="ordTotalDebtBadge" class="is-debt">Công nợ: 0 đ</span>
+            <span id="ordTotalRevBadge" title="Tổng doanh thu các đơn đang hiển thị + công nợ xuất nội bộ">Phụ Tùng Xuất: 0 đ</span>
+            <span id="ordTotalDebtBadge" class="is-debt" title="Chỉ tính đơn bán cho khách, không tính đơn nội bộ">Công nợ: 0 đ</span>
             <span id="ordersPendingBadge">Đã lưu: 0</span>
             <span id="ordersDoneBadge">Đã chuyển hàng: 0</span>
           </div>
@@ -4428,6 +4428,11 @@
           <label style="display:inline-flex; align-items:center; gap:3px; margin:0; cursor:pointer; color:var(--text);"><input type="checkbox" id="pColSell" checked style="width:auto;" onchange="onPrintColToggleChange()" /> Giá bán</label>
           <label style="display:inline-flex; align-items:center; gap:3px; margin:0; cursor:pointer; color:var(--text);"><input type="checkbox" id="pColNote" checked style="width:auto;" onchange="onPrintColToggleChange()" /> Ghi chú</label>
           <label style="display:inline-flex; align-items:center; gap:3px; margin:0; cursor:pointer; color:#b91c1c; font-weight:700;" title="Tắt chiết khấu & công nợ trên phiếu in để chỉ lấy mỗi Doanh thu"><input type="checkbox" id="pColDiscount" checked style="width:auto;" onchange="onPrintColToggleChange()" /> Chiết khấu</label>
+          <span id="pRetWrap" style="display:none; position:relative; align-items:center; gap:4px;">
+            <label style="display:inline-flex; align-items:center; gap:3px; margin:0; cursor:pointer; color:#0f9d58; font-weight:700;" title="In kèm hàng khách đã trả lại (phiếu NHTL) và trừ vào phiếu này"><input type="checkbox" id="pColReturn" checked style="width:auto;" onchange="onPrintColToggleChange()" /> Kèm hàng trả lại</label>
+            <button type="button" class="btn btn-outline btn-sm" id="pRetPickBtn" onclick="togglePrintReturnPanel(event)" style="padding:1px 8px;">▾</button>
+            <div id="pRetPanel" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:350px; background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 20px rgba(16,42,67,.18); z-index:90; overflow:hidden; text-align:left; font-weight:400; color:var(--text);"></div>
+          </span>
         </div>
       </div>
     </div>
@@ -13683,10 +13688,154 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     openPrintModal(currentPrintVoucher, mode);
   }
 
+
+  // ==================== HÀNG TRẢ LẠI (NHTL) IN KÈM TRÊN PHIẾU CÔNG NỢ ====================
+  async function getPrintReturnRows(partnerKey) {
+    if (!sb) return [];
+    const now = Date.now();
+    const c = window._nhtlCache;
+    if (!c || now - c.ts > 60000) {
+      const since = new Date(now - 31 * 86400000).toISOString();
+      const { data, error } = await sb.from("stock_vouchers").select("*")
+        .eq("tx_type", "RETURN_CUSTOMER").gte("created_at", since)
+        .order("created_at", { ascending: false }).limit(500);
+      window._nhtlCache = { ts: now, rows: error ? [] : (data || []) };
+    }
+    return window._nhtlCache.rows.filter(r =>
+      String(r.status || "").toUpperCase() !== "CANCELLED" &&
+      getStoreCalcKey(r.partner_name, r.partner_mskh) === partnerKey);
+  }
+
+  async function buildPrintReturnCtx(v, partnerName, partnerMskh) {
+    const wrap = document.getElementById("pRetWrap");
+    const none = () => { if (wrap) wrap.style.display = "none"; return { selected: [], qty: 0, rev: 0, debt: 0 }; };
+    const tx = String(v.tx_type || "").toUpperCase();
+    if (currentPrintMode !== "DEBT" || v._quote || !tx.startsWith("EXPORT_") || tx === "EXPORT_SERVICE") return none();
+    const key = getStoreCalcKey(partnerName, partnerMskh);
+    if (!key) return none();
+    let rows = [];
+    try { rows = await getPrintReturnRows(key); } catch (_) { rows = []; }
+    const cands = rows.map(r => {
+      const items = getVoucherItemsSafe(r).filter(it => it && it.part_code).sort((a, b) => {
+        const d = getItemPriorityRank(a) - getItemPriorityRank(b);
+        return d !== 0 ? d : compareExcelCode(a.part_code, b.part_code);
+      });
+      let qty = 0, rev = 0, debt = 0;
+      items.forEach(it => {
+        const q = Math.abs(Number(it.qty || 0));
+        const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
+        const sp = Math.round(Number(it.unit_price || 0));
+        qty += q; rev += q * rp;
+        debt += it.line_total !== undefined ? Number(it.line_total) : sp * q;
+      });
+      return { code: String(r.voucher_code || r.id), v: r, items, qty, rev, debt: Math.round(debt / 1000) * 1000, date: fmtDateOnly(r.created_at) };
+    });
+    window._printRetCands = cands;
+    if (!cands.length) return none();
+
+    const vKey = String(v.id || v.voucher_code || "cart") + "|" + key;
+    const st = window._printRetState;
+    if (!st || st.vKey !== vKey) {
+      const vDate = fmtDateOnly(v.created_at || new Date().toISOString());
+      window._printRetState = { vKey, sel: new Set(cands.filter(c => c.date === vDate).map(c => c.code)) };
+    }
+    const sel = window._printRetState.sel;
+    const on = document.getElementById("pColReturn")?.checked !== false;
+    const selected = on ? cands.filter(c => sel.has(c.code)) : [];
+
+    if (wrap) {
+      wrap.style.display = "inline-flex";
+      const btn = document.getElementById("pRetPickBtn");
+      if (btn) btn.textContent = `▾ ${cands.filter(c => sel.has(c.code)).length}/${cands.length} phiếu`;
+      const panel = document.getElementById("pRetPanel");
+      if (panel) {
+        panel.innerHTML = `<div style="padding:6px 10px; color:var(--muted); font-size:11.5px; border-bottom:1px solid #eef2f6;">Phiếu trả hàng của ${escapeHtml(partnerName || "")} (30 ngày gần nhất)</div>` +
+          cands.map((c, i) => `<label style="display:flex; justify-content:space-between; gap:8px; align-items:center; margin:0; padding:7px 10px; cursor:pointer; border-bottom:1px solid #f1f5f9; font-size:12.5px; ${sel.has(c.code) ? "background:#ecfdf5;" : ""}"><span><input type="checkbox" style="width:auto; margin:0 4px 0 0;" ${sel.has(c.code) ? "checked" : ""} onchange="togglePrintReturnSel(${i}, this.checked)" /> <b>NHTL ${escapeHtml(cleanCode(c.v.voucher_code))}</b> · ${c.date} · ${c.items.length} mã</span><span style="font-weight:600;">${fmtNum(c.debt)}</span></label>`).join("");
+        panel.style.display = window._printRetPanelOpen ? "block" : "none";
+      }
+    }
+    return {
+      selected,
+      qty: selected.reduce((a, c) => a + c.qty, 0),
+      rev: selected.reduce((a, c) => a + c.rev, 0),
+      debt: selected.reduce((a, c) => a + c.debt, 0)
+    };
+  }
+
+  function togglePrintReturnPanel(ev) {
+    if (ev) ev.stopPropagation();
+    const panel = document.getElementById("pRetPanel");
+    if (!panel) return;
+    window._printRetPanelOpen = panel.style.display !== "block";
+    panel.style.display = window._printRetPanelOpen ? "block" : "none";
+  }
+  function togglePrintReturnSel(i, checked) {
+    const c = (window._printRetCands || [])[i];
+    const st = window._printRetState;
+    if (!c || !st) return;
+    if (checked) st.sel.add(c.code); else st.sel.delete(c.code);
+    const cb = document.getElementById("pColReturn");
+    if (cb && checked) cb.checked = true;
+    if (currentPrintVoucher) openPrintModal(currentPrintVoucher, currentPrintMode);
+  }
+  document.addEventListener("click", (e) => {
+    const w = document.getElementById("pRetWrap");
+    const panel = document.getElementById("pRetPanel");
+    if (w && panel && panel.style.display === "block" && !w.contains(e.target)) {
+      panel.style.display = "none"; window._printRetPanelOpen = false;
+    }
+  });
+
+  function renderPrintReturnHtml(ctx, f) {
+    if (!ctx || !ctx.selected.length) return "";
+    const red = "color:#b91c1c;";
+    const colN = 4 + (f.retail ? 1 : 0) + (f.rev ? 1 : 0) + (f.sell ? 1 : 0) + (f.debt ? 1 : 0);
+    const neg = n => (n ? "-" : "") + fmtNum(Math.abs(n));
+    let idx = 0, body = "";
+    ctx.selected.forEach(c => {
+      body += `<tr><td colspan="${colN}" style="font-weight:bold; ${red} text-align:left; background:#fef2f2;">HÀNG TRẢ LẠI — NHTL ${escapeHtml(cleanCode(c.v.voucher_code))} · ${c.date}</td></tr>`;
+      c.items.forEach(it => {
+        idx++;
+        const q = Math.abs(Number(it.qty || 0));
+        const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
+        const sp = Math.round(Number(it.unit_price || 0));
+        const lt = it.line_total !== undefined ? Number(it.line_total) : sp * q;
+        body += `<tr>
+          <td class="ctr p-full-val">${idx}</td>
+          <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:normal;">${escapeHtml(it.part_code)}</td>
+          <td class="p-one-line">${escapeHtml(it.part_name || "")}</td>
+          <td class="ctr p-full-val">${fmtNum(q)}</td>
+          ${f.retail ? `<td class="num p-full-val">${fmtNum(rp)}</td>` : ""}
+          ${f.rev ? `<td class="num p-full-val" style="${red} font-weight:bold;">${neg(q * rp)}</td>` : ""}
+          ${f.sell ? `<td class="num p-full-val">${fmtNum(sp)}</td>` : ""}
+          ${f.debt ? `<td class="num p-full-val" style="${red} font-weight:bold;">${neg(lt)}</td>` : ""}
+        </tr>`;
+      });
+    });
+    const widths = [`<col style="width:32px;">`, `<col style="width:128px;">`, `<col>`, `<col style="width:40px;">`]
+      .concat(f.retail ? [`<col style="width:92px;">`] : [], f.rev ? [`<col style="width:92px;">`] : [], f.sell ? [`<col style="width:92px;">`] : [], f.debt ? [`<col style="width:92px;">`] : []).join("");
+    return `
+      <table class="p-table" style="width:100%; table-layout:fixed; margin-top:8px;">
+        <colgroup>${widths}</colgroup>
+        <tbody>
+          ${body}
+          <tr class="p-total-row">
+            <td colspan="3" style="text-align:right; font-weight:bold; ${red}">TỔNG TRẢ LẠI:</td>
+            <td class="ctr" style="font-weight:bold; ${red}">${fmtNum(ctx.qty)}</td>
+            ${f.retail ? `<td></td>` : ""}
+            ${f.rev ? `<td class="num p-full-val" style="font-weight:bold; ${red}">${neg(ctx.rev)} đ</td>` : ""}
+            ${f.sell ? `<td></td>` : ""}
+            ${f.debt ? `<td class="num p-full-val" style="font-weight:bold; ${red}">${neg(ctx.debt)} đ</td>` : ""}
+          </tr>
+        </tbody>
+      </table>`;
+  }
+
   async function openPrintModal(v, mode = "DEBT") {
     currentPrintVoucher = v;
     currentPrintMode = mode || "DEBT";
     currentPrintQuote = v._quote || null;
+    { const _rw0 = document.getElementById("pRetWrap"); if (_rw0) _rw0.style.display = "none"; }
     const swDebt = document.getElementById("btnSwitchPrintDebt");
     if (swDebt) swDebt.textContent = v._quote ? "🖨 In báo giá" : "🖨 In công nợ";
     ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = ""; });
@@ -13928,6 +14077,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const calcPartDebt = Math.max(0, partRev - partDisc);
     const calcManualDebt = Math.max(0, manualRev - manualDisc);
     const grandTotal = Math.max(0, totalRev - totalDisc);
+    const retCtx = await buildPrintReturnCtx(v, displayPartnerName, displayPartnerMskh);
 
     document.getElementById("printSheet").innerHTML = `
       <div class="p-header" style="align-items:center;">
@@ -13953,7 +14103,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           return v.discount_pct !== undefined ? Number(v.discount_pct) : (itemCk !== undefined ? Number(itemCk) : Number(foundPartner?.default_discount_pct || 0));
         })();
         return `
-      <div class="p-title">${showDiscountMode ? (v.tx_type === "RETURN_CUSTOMER" ? "PHIẾU NHẬP HÀNG TRẢ LẠI" : "PHIẾU XUẤT KHO") : "BẢNG KÊ DOANH THU PHIẾU XUẤT KHO"}</div>
+      <div class="p-title">${showDiscountMode ? (v.tx_type === "RETURN_CUSTOMER" ? "PHIẾU NHẬP HÀNG TRẢ LẠI" : "PHIẾU XUẤT KHO") : (v.tx_type === "RETURN_CUSTOMER" ? "BẢNG KÊ HÀNG TRẢ LẠI" : "BẢNG KÊ DOANH THU PHIẾU XUẤT KHO")}</div>
 
       <div style="display:grid; grid-template-columns: 1.05fr 1.25fr; gap: 10px; margin: 6px 0 8px;">
         <div style="border:1px solid #333; padding:5px 8px; font-size:13.5px; line-height:1.45; overflow:hidden;">
@@ -14036,7 +14186,23 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         </tbody>
       </table>
 
-      <div class="p-words"><strong>Bằng chữ:</strong> ${numberToVietnameseWords(sumAmountShown)} đồng.</div>
+      ${(() => {
+        const retHtml = renderPrintReturnHtml(retCtx, { retail: showRetailCol, rev: effRevCol, sell: effSellCol, debt: showDebtCol });
+        if (!retHtml) return "";
+        const retAmt = showDiscountMode ? retCtx.debt : retCtx.rev;
+        const net = sumAmountShown - retAmt;
+        return retHtml + `
+      <div style="margin:8px 0 4px auto; width:300px; max-width:100%; font-size:13.5px;">
+        <div style="display:flex; justify-content:space-between; padding:2px 0;"><span>${showDiscountMode ? "Công nợ phiếu xuất:" : "Doanh thu phiếu xuất:"}</span><b>${fmtNum(sumAmountShown)}</b></div>
+        <div style="display:flex; justify-content:space-between; padding:2px 0; color:#b91c1c;"><span>Trừ hàng trả lại:</span><b>-${fmtNum(retAmt)}</b></div>
+        <div style="display:flex; justify-content:space-between; padding:4px 0 0; border-top:1.5px solid #333; font-weight:bold; font-size:15px;"><span>CÒN PHẢI THU:</span><span>${net < 0 ? "-" : ""}${fmtNum(Math.abs(net))} đ</span></div>
+      </div>`;
+      })()}
+      <div class="p-words"><strong>Bằng chữ:</strong> ${(() => {
+        const retAmt = retCtx.selected.length ? (showDiscountMode ? retCtx.debt : retCtx.rev) : 0;
+        const net = sumAmountShown - retAmt;
+        return (net < 0 ? "Âm " : "") + numberToVietnameseWords(Math.abs(net));
+      })()} đồng.</div>
       ${showNoteRow ? `<div style="font-size:12.5px; margin:2px 0 6px;"><strong>Ghi chú:</strong> ${escapeHtml(v.note)}</div>` : ""}`;
       })()}
       <div style="font-style:italic; font-size:13px; line-height:1.35; text-align:center; margin:4px auto 8px;">
@@ -14154,7 +14320,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }
   }
 
-  function closePrintModal() { currentPrintQuote = null; document.getElementById("printModal").style.display = "none"; }
+  function closePrintModal() { currentPrintQuote = null; document.getElementById("printModal").style.display = "none"; const _rw = document.getElementById("pRetWrap"); if (_rw) _rw.style.display = "none"; }
 
   function changePaperSize() {
     const orient = document.getElementById("paperOrientation")?.value || "a4portrait";
@@ -16491,7 +16657,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const rb = document.getElementById("ordTotalRevBadge"), nb = document.getElementById("ordTotalDebtBadge");
       if (pb) pb.textContent = "Đã lưu: 0";
       if (db) db.textContent = "Đã chuyển hàng: 0";
-      if (rb) rb.textContent = "Doanh thu: 0 đ";
+      if (rb) rb.textContent = "Phụ Tùng Xuất: 0 đ";
       if (nb) nb.textContent = "Công nợ: 0 đ";
       body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">Chọn khoảng ngày / bộ lọc rồi bấm <strong>Truy xuất</strong> để tải danh mục đơn hàng.</td></tr>`;
       return;
@@ -16514,8 +16680,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     window._ordersViewRows = rows;   // v298: dùng cho nút Xuất Excel
     // v300: tổng theo TẤT CẢ đơn đang hiển thị, kể cả đơn Đã lưu (chưa chuyển hàng) -> tạm tính
     const rb = document.getElementById("ordTotalRevBadge"), nb = document.getElementById("ordTotalDebtBadge");
-    if (rb) rb.textContent = `Doanh thu: ${fmtNum(rows.reduce((t, v) => t + computeVoucherRevenue(v), 0))} đ`;
-    if (nb) nb.textContent = `Công nợ: ${fmtNum(rows.reduce((t, v) => t + ordGrand(v), 0))} đ`;
+    if (rb) rb.textContent = `Phụ Tùng Xuất: ${fmtNum(rows.reduce((t, v) => t + computeVoucherRevenue(v) + (isInternalExportType(String(v.tx_type || "")) ? ordGrand(v) : 0), 0))} đ`;
+    if (nb) nb.textContent = `Công nợ: ${fmtNum(rows.filter(v => !isInternalExportType(String(v.tx_type || ""))).reduce((t, v) => t + ordGrand(v), 0))} đ`;
     if (!rows.length) {
       body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">Không có đơn hàng nào phù hợp bộ lọc.</td></tr>`;
       return;
