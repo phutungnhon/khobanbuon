@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 352</title>
+  <title>KHO PT SỈ NHƠN - Ver 353</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2212,7 +2212,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 352</span>
+        <span>KHO PT SỈ NHƠN - Ver 353</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -3704,6 +3704,7 @@
             <option value="ALL">Tất cả</option>
             <option value="SAVED" selected>Đã lưu (chưa chuyển hàng)</option>
             <option value="DONE">Đã chuyển hàng</option>
+            <option value="DELETED">Đã xóa (7 ngày)</option>
           </select>
         </div>
         <button type="button" class="btn btn-outline" onclick="exportOrdersCatalogExcel()" title="Tải Excel các đơn đang hiển thị sau khi Truy xuất (theo đúng bộ lọc Số đơn / Khách / Tình trạng)">Xuất Excel</button>
@@ -7849,6 +7850,7 @@
   async function clearCartItemsOnly() {
     const removedItems = cart.filter(x => !x.is_draft && x.part_code);
     const wasEditingCode = editingOldVoucherCode;
+    window._restoreRow = null;
     const origObj = originalEditingVoucherObj;
     const txType = (origObj?.tx_type || document.getElementById("vType")?.value || "").trim();
 
@@ -7918,6 +7920,7 @@
   }
 
   function resetVoucherForm() {
+    window._restoreRow = null;
     editingOldVoucherCode = null;
     originalEditingVoucherObj = null; updateTransferBtn();
     try { quoteDetachFromVoucher(true); } catch (_) {}
@@ -8028,6 +8031,12 @@
       if (!_cur || !_cur[0]) return showToast("Đơn này đã bị xóa/hủy ở nơi khác. Bấm Tạo phiếu mới.", true);
       if (originalEditingVoucherObj) originalEditingVoucherObj.payment_status = _cur[0].payment_status;
       _keepPicked = !!_cur[0].da_soan;
+    }
+    const _restore = window._restoreRow;
+    if (_restore) {
+      const { data: _still, error: _sErr } = await deletedRowQuery(sb.from("stock_vouchers_cancelled").select("voucher_code"), _restore).limit(1);
+      if (_sErr) return showToast("Lỗi kiểm tra đơn đã xóa: " + _sErr.message, true);
+      if (!_still || !_still.length) return showToast("Đơn này đã được khôi phục hoặc đã quá 7 ngày. Bấm Tạo phiếu mới.", true);
     }
     const _wasTransferredEdit = !!editingOldVoucherCode && !isSavedPending(originalEditingVoucherObj);
     const _makeSaved = txType.startsWith("EXPORT_") && !_wasTransferredEdit && !_transferNow;
@@ -8423,6 +8432,12 @@
       const _qCode = window._quoteConvertCode;
       if (_qCode && txType.startsWith("EXPORT_")) quoteMarkConverted(_qCode, voucherCode);
     } catch (_) {}
+    if (_restore) {
+      const { data: _del, error: _dErr } = await deletedRowQuery(sb.from("stock_vouchers_cancelled").delete(), _restore).select("voucher_code");
+      if (_dErr || !_del || !_del.length) showToast("Đã lưu đơn, nhưng chưa gỡ được khỏi mục Đã xóa. Đừng khôi phục đơn này lần nữa.", true);
+      window._restoreRow = null;
+      ordersDeleted = null;
+    }
     // Sửa đơn = xóa rồi ghi lại, nên phải gắn lại dấu Đã soạn hàng
     if (_keepPicked) {
       const { error: _pe } = await sb.from("stock_vouchers").update({ da_soan: true }).eq("voucher_code", voucherCode);
@@ -15353,7 +15368,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (list.length) {
         const nowIso = new Date().toISOString();
         const arch = list.map(v => Object.assign({}, v, { archive_reason: reason || "CANCEL", archived_at: nowIso }));
-        const { error } = await sb.from("stock_vouchers_cancelled").insert(arch);
+        let { error } = await sb.from("stock_vouchers_cancelled").insert(arch);
+        if (error && /da_soan/.test(error.message || "")) ({ error } = await sb.from("stock_vouchers_cancelled").insert(arch.map(({ da_soan, ...r }) => r)));
         if (error) console.warn("Không lưu được bản lưu trữ phiếu:", error.message);
       }
     } catch (e) { console.warn("archiveAndDeleteVoucher:", e); }
@@ -15902,6 +15918,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
   async function loadOrdersCatalog() {
     if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    if (isDeletedView()) return loadDeletedOrders();
     const body = document.getElementById("ordersBody");
     const fromVal = document.getElementById("ordFromDate")?.value || "";
     const toVal = document.getElementById("ordToDate")?.value || "";
@@ -16007,9 +16024,72 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       showToast("Lỗi đánh dấu soạn hàng: " + (e.message || e), true);
     }
   }
+  // ===== Đơn đã xóa: chỉ tải khi chọn "Đã xóa (7 ngày)" rồi bấm Truy xuất =====
+  const DELETED_KEEP_DAYS = 7;
+  let ordersDeleted = null;
+  const isDeletedView = () => document.getElementById("ordStatusFilter")?.value === "DELETED";
+  async function loadDeletedOrders() {
+    const body = document.getElementById("ordersBody");
+    if (body) body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tải...</td></tr>`;
+    const cutoff = new Date(Date.now() - DELETED_KEEP_DAYS * 86400000).toISOString();
+    // dọn bản lưu đơn xuất đã xóa quá hạn (giữ nguyên lịch sử sửa đơn và phiếu nhập)
+    const { error: pErr } = await sb.from("stock_vouchers_cancelled").delete()
+      .eq("archive_reason", "CANCEL").like("tx_type", "EXPORT_%").lt("archived_at", cutoff);
+    if (pErr) console.warn("Không dọn được đơn đã xóa quá hạn:", pErr.message);
+    const { data, error } = await sb.from("stock_vouchers_cancelled").select("*")
+      .eq("archive_reason", "CANCEL").like("tx_type", "EXPORT_%").gte("archived_at", cutoff)
+      .order("archived_at", { ascending: false }).limit(500);
+    if (error) {
+      if (body) body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--warn); padding:22px;">Lỗi tải đơn đã xóa: ${escapeHtml(error.message)}</td></tr>`;
+      return;
+    }
+    ordersDeleted = data || [];
+    window._ordersQueried = false;   // chọn lại trạng thái khác thì Truy xuất lại
+    renderDeletedOrders();
+  }
+  function renderDeletedOrders() {
+    const body = document.getElementById("ordersBody");
+    window._ordersViewRows = [];
+    _ordersSelected.clear();
+    const msg = t => { body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">${t}</td></tr>`; updateOrdersSelectionUi(); };
+    if (!ordersDeleted) return msg("Bấm <strong>Truy xuất</strong> để xem đơn đã xóa trong 7 ngày.");
+    const codeKw = (document.getElementById("ordCodeSearch")?.value || "").trim().toLowerCase();
+    const custKw = (document.getElementById("ordCustSearch")?.value || "").trim().toLowerCase();
+    const rows = ordersDeleted.map((v, idx) => ({ v, idx })).filter(({ v }) =>
+      (!codeKw || String(v.voucher_code || "").toLowerCase().includes(codeKw)) &&
+      (!custKw || `${v.partner_name || ""} ${v.partner_phone || ""}`.toLowerCase().includes(custKw)));
+    if (!rows.length) return msg("Không có đơn đã xóa trong 7 ngày phù hợp bộ lọc.");
+    body.innerHTML = rows.map(({ v, idx }, i) => `<tr>
+        <td></td>
+        <td style="text-align:center;">${i + 1}</td>
+        <td>Xóa: ${fmtDate(v.archived_at)}</td>
+        <td class="code">${escapeHtml(cleanCode(v.voucher_code))}</td>
+        <td>${escapeHtml(v.partner_name || "Khách lẻ")}</td>
+        <td>${escapeHtml(v.note || "")}</td>
+        <td class="num">${fmtNum(computeVoucherRevenue(v))} đ</td>
+        <td class="num" style="font-weight:700;">${fmtNum(ordGrand(v))} đ</td>
+        <td>Đã xóa</td>
+        <td></td>
+        <td style="text-align:center;"><button class="btn btn-primary btn-sm" onclick="restoreDeletedOrder(${idx})">Khôi phục</button></td>
+      </tr>`).join("");
+    updateOrdersSelectionUi();
+  }
+  async function restoreDeletedOrder(idx) {
+    const row = ordersDeleted && ordersDeleted[idx];
+    if (!row) return;
+    const code = cleanCode(row.voucher_code);
+    const unsaved = !editingOldVoucherCode && _cartHasData();
+    if (!await uiConfirm(`Nạp lại đơn ${code} vào Lập Phiếu Xuất?\n\nKiểm tra xong bấm Lưu đơn hàng thì tồn kho mới được trừ.${unsaved ? "\nPhiếu đang nhập chưa lưu sẽ bị thay thế." : ""}`, "Khôi phục đơn hàng")) return;
+    await editVoucherFromHistory(encodeURIComponent(JSON.stringify({ ...row, status: "CANCELLED" })));
+    window._restoreRow = row;
+  }
+  function deletedRowQuery(q, row) {
+    return q.eq("voucher_code", row.voucher_code).eq("archive_reason", "CANCEL").eq("archived_at", row.archived_at);
+  }
   function renderOrdersTable() {
     const body = document.getElementById("ordersBody");
     if (!body) return;
+    if (isDeletedView()) return renderDeletedOrders();
     paintSortArrows("ord", _ordSort.key, _ordSort.dir === "asc" ? 1 : -1);
     ["date", "code"].forEach(k => {
       const el = document.getElementById("ordSortArrow_" + k);
@@ -16824,6 +16904,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   let editingOldImportCode = null;
 
   async function editVoucherFromHistory(encoded) {
+    window._restoreRow = null;
     const v = await ensureVoucherItemsLoaded(JSON.parse(decodeURIComponent(encoded)));
     const isCancelled = v.status === "CANCELLED";
     const items = Array.isArray(v.items) ? v.items : [];
