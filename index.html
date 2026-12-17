@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 351</title>
+  <title>KHO PT SỈ NHƠN - Ver 352</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2212,7 +2212,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 351</span>
+        <span>KHO PT SỈ NHƠN - Ver 352</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -2634,6 +2634,7 @@
             <button class="btn btn-outline" onclick="confirmClearCartItemsOnly()" title="Xóa toàn bộ mã hàng bên dưới để nhập lại phiếu mới">Tạo lại</button>
           </div>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span id="vStatusBtn" role="status" style="font-weight:700; font-size:13px; padding:7px 14px; border-radius:8px; border:2px solid #94a3b8; background:#f1f5f9; color:#334155; margin-right:8px; white-space:nowrap;">● Đơn mới · chưa lưu</span>
             <span style="font-size:12px; color:var(--muted); font-weight:600;">Sắp xếp A–Z:</span>
             <select id="cartSortMode" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="applyCartSort(this.value)">
               <option value="" selected>— Chưa sắp xếp —</option>
@@ -3720,9 +3721,10 @@
             <th data-sort="ord:revenue" class="num">Tổng doanh thu</th>
             <th data-sort="ord:total" class="num">Tổng tiền</th>
             <th data-sort="ord:status">Tình trạng</th>
+            <th data-sort="ord:picked" style="text-align:center; white-space:nowrap;">Soạn hàng</th>
             <th style="text-align:center;">Thao tác</th>
           </tr></thead>
-          <tbody id="ordersBody"><tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">Bấm Truy xuất để xem danh mục đơn hàng.</td></tr></tbody>
+          <tbody id="ordersBody"><tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">Bấm Truy xuất để xem danh mục đơn hàng.</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -5300,6 +5302,7 @@
   });
 
   function switchTab(name) {
+    if (name === "voucher") setTimeout(refreshVoucherStatus, 0);
     if (name === "edited_vouchers" && !isAdminUser()) { showToast("Chỉ tài khoản admin mới được xem phiếu đã chỉnh sửa.", true); return; }
     if (currentUser && !can(name, "xem")) { showToast("Bạn không có quyền vào mục này.", true); return; }
     if (document.getElementById("pane-" + name)) {
@@ -7818,7 +7821,7 @@
     clearCartItemsOnly();
   }
   async function confirmResetVoucherForm() {
-    if (!await uiConfirm(_cartHasData() ? "Phiếu xuất đang có mã hàng chưa lưu.\nTạo phiếu mới sẽ XÓA toàn bộ dữ liệu đang nhập. Tiếp tục?" : "Tạo phiếu xuất mới?")) return;
+    if (!await uiConfirm(!editingOldVoucherCode && _cartHasData() ? "Phiếu xuất đang có mã hàng chưa lưu.\nTạo phiếu mới sẽ XÓA toàn bộ dữ liệu đang nhập. Tiếp tục?" : editingOldVoucherCode ? "Tạo phiếu mới? Thay đổi chưa bấm Lưu sẽ mất." : "Tạo phiếu xuất mới?")) return;
     resetVoucherForm();
   }
   async function confirmClearImportCartItemsOnly() {
@@ -7916,6 +7919,7 @@
 
   function resetVoucherForm() {
     editingOldVoucherCode = null;
+    originalEditingVoucherObj = null; updateTransferBtn();
     try { quoteDetachFromVoucher(true); } catch (_) {}
     const prevExpDate = localStorage.getItem("last_export_voucher_date") || document.getElementById("vDate")?.value || toInputDate(new Date());
     setVoucherDateIso(prevExpDate);
@@ -7937,7 +7941,35 @@
   }
 
   // Nút "Lưu & Chuyển hàng": chỉ hiện khi đang sửa 1 đơn xuất ở trạng thái "Đã lưu" (chưa chuyển hàng)
+  function renderVoucherStatus() {
+    const el = document.getElementById("vStatusBtn");
+    if (!el) return;
+    const v = editingOldVoucherCode ? originalEditingVoucherObj : null;
+    const [text, bg, fg, bd] = !v ? ["● Đơn mới · chưa lưu", "#f1f5f9", "#334155", "#94a3b8"]
+      : (String(v.tx_type || "").startsWith("EXPORT_") && !isSavedPending(v)) ? ["✔ Đã chuyển hàng", "#f0fdf4", "#166534", "#16a34a"]
+      : v.da_soan ? ["★ Đã soạn hàng", "#fefce8", "#854d0e", "#ca8a04"]
+      : ["● Đã lưu", "#fff7ed", "#9a3412", "#ea580c"];
+    el.textContent = text;
+    Object.assign(el.style, { background: bg, color: fg, borderColor: bd });
+    const save = document.getElementById("btnSaveOnly");
+    if (save && !save.disabled) save.textContent = v ? "Lưu thay đổi" : (save.dataset.newLabel || save.textContent);
+  }
+  // Đọc lại trạng thái từ Supabase (đơn có thể đã được chuyển / đánh sao ở tab hoặc máy khác)
+  async function refreshVoucherStatus() {
+    const code = editingOldVoucherCode;
+    if (!sb || !code || !originalEditingVoucherObj) return renderVoucherStatus();
+    const { data } = await sb.from("stock_vouchers").select("*").eq("voucher_code", code).neq("status", "CANCELLED").limit(1);
+    const row = (data || [])[0];
+    if (row && editingOldVoucherCode === code && originalEditingVoucherObj) {
+      originalEditingVoucherObj.payment_status = row.payment_status;
+      originalEditingVoucherObj.da_soan = row.da_soan;
+      updateTransferBtn();
+    }
+  }
   function updateTransferBtn() {
+    const _s = document.getElementById("btnSaveOnly");
+    if (_s && !_s.dataset.newLabel) _s.dataset.newLabel = _s.textContent.trim();
+    renderVoucherStatus();
     const b = document.getElementById("btnSaveTransfer");
     if (!b) return;
     const show = !!editingOldVoucherCode && !!originalEditingVoucherObj
@@ -7989,6 +8021,14 @@
     if (!voucherCode) return showToast("Vui lòng nhập Số phiếu!", true);
 
     // v256: đơn xuất mới / đơn đang ở trạng thái Đã lưu -> lưu ở trạng thái SV_* (chưa tính công nợ). Sửa đơn ĐÃ chuyển hàng -> giữ nguyên trạng thái.
+    let _keepPicked = false;
+    if (editingOldVoucherCode) {
+      const { data: _cur, error: _curErr } = await sb.from("stock_vouchers").select("*").eq("voucher_code", editingOldVoucherCode).neq("status", "CANCELLED").limit(1);
+      if (_curErr) return showToast("Lỗi kiểm tra trạng thái đơn: " + _curErr.message, true);
+      if (!_cur || !_cur[0]) return showToast("Đơn này đã bị xóa/hủy ở nơi khác. Bấm Tạo phiếu mới.", true);
+      if (originalEditingVoucherObj) originalEditingVoucherObj.payment_status = _cur[0].payment_status;
+      _keepPicked = !!_cur[0].da_soan;
+    }
     const _wasTransferredEdit = !!editingOldVoucherCode && !isSavedPending(originalEditingVoucherObj);
     const _makeSaved = txType.startsWith("EXPORT_") && !_wasTransferredEdit && !_transferNow;
     const _finalPay = _makeSaved ? payToSaved(paymentStatus) : paymentStatus;
@@ -8383,7 +8423,21 @@
       const _qCode = window._quoteConvertCode;
       if (_qCode && txType.startsWith("EXPORT_")) quoteMarkConverted(_qCode, voucherCode);
     } catch (_) {}
-    resetVoucherForm();
+    // Sửa đơn = xóa rồi ghi lại, nên phải gắn lại dấu Đã soạn hàng
+    if (_keepPicked) {
+      const { error: _pe } = await sb.from("stock_vouchers").update({ da_soan: true }).eq("voucher_code", voucherCode);
+      if (_pe) showToast("Không giữ được dấu Đã soạn hàng: " + _pe.message, true);
+    }
+    if (_transferNow) resetVoucherForm();
+    else {
+      // Giữ phiếu trên màn hình, chuyển sang chế độ sửa đơn vừa lưu
+      try { quoteDetachFromVoucher(true); } catch (_) {}
+      editingOldVoucherCode = voucherCode;
+      originalEditingVoucherObj = JSON.parse(JSON.stringify({ ...savedVoucherObj, da_soan: _keepPicked }));
+      const _ce = document.getElementById("vCode");
+      if (_ce) { _ce.value = cleanCode(voucherCode); _ce.dataset.manual = "1"; }
+      updateTransferBtn();
+    }
     // v259: Lưu & Chuyển hàng thành công -> đóng luôn tab Lập Phiếu Xuất, quay về Danh mục đơn hàng
     if (_transferNow) {
       a1OpenTabs = a1OpenTabs.filter(n => n !== "voucher");
@@ -15851,7 +15905,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const body = document.getElementById("ordersBody");
     const fromVal = document.getElementById("ordFromDate")?.value || "";
     const toVal = document.getElementById("ordToDate")?.value || "";
-    if (body) body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tải...</td></tr>`;
+    if (body) body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tải...</td></tr>`;
     try {
       let all = [];
       for (let off = 0; off < 10000; off += 1000) {
@@ -15873,7 +15927,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         if (!data || data.length < 1000) break;
       }
       // v299: tải dòng hàng để tính Tổng tiền đúng như ô Tổng ở phiếu xuất (kể cả mã hết tồn / âm kho)
-      if (body) body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tính tổng tiền ${all.length} đơn...</td></tr>`;
+      if (body) body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tính tổng tiền ${all.length} đơn...</td></tr>`;
       try {
         await ensureOrdersItemsLoaded(all);
         all.forEach(v => {
@@ -15885,11 +15939,12 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           v._lite = true;
         });
       } catch (_) { /* lỗi tải dòng hàng -> dùng tạm total_amount trong DB */ }
+      await loadPickedMarks(all);
       ordersList = all;
       window._ordersQueried = true;
       renderOrdersTable();
     } catch (e) {
-      if (body) body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--warn); padding:22px;">Lỗi tải danh mục đơn hàng: ${escapeHtml(e.message || String(e))}</td></tr>`;
+      if (body) body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--warn); padding:22px;">Lỗi tải danh mục đơn hàng: ${escapeHtml(e.message || String(e))}</td></tr>`;
     }
   }
   // v269: sắp xếp danh mục đơn hàng theo Ngày lưu / Số đơn hàng (bấm tiêu đề cột, bấm lại để đảo chiều)
@@ -15909,6 +15964,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         if (_ordSort.key === "note") return String(v.note || "").trim();
         if (_ordSort.key === "revenue") return Number(computeVoucherRevenue(v) || 0);
         if (_ordSort.key === "total") return Number(ordGrand(v) || 0);
+        if (_ordSort.key === "picked") return v.da_soan ? 1 : 0;
         return isSavedPending(v) ? "Đã lưu" : "Đã chuyển hàng";
       };
       return cmpSortValues(val(a), val(b), _ordSort.dir === "asc" ? 1 : -1) || (tb - ta);
@@ -15921,6 +15977,35 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (r === 0) r = ca.localeCompare(cb, "vi", { numeric: true, sensitivity: "base" });
     }
     return _ordSort.dir === "asc" ? r : -r;
+  }
+  // Đánh dấu "Đã soạn hàng" (cột stock_vouchers.da_soan)
+  async function loadPickedMarks(list) {
+    const codes = list.map(v => v.voucher_code).filter(Boolean);
+    const picked = new Set();
+    for (let i = 0; i < codes.length; i += 200) {
+      const { data, error } = await sb.from("stock_vouchers").select("voucher_code")
+        .in("voucher_code", codes.slice(i, i + 200)).eq("da_soan", true);
+      if (error) { showToast("Chưa tải được dấu Soạn hàng: " + error.message, true); return; }
+      (data || []).forEach(r => picked.add(r.voucher_code));
+    }
+    list.forEach(v => { v.da_soan = picked.has(v.voucher_code); });
+  }
+  async function toggleOrderPicked(code, btn) {
+    const v = ordersList.find(x => String(x.voucher_code) === code);
+    if (!sb || !v) return;
+    const next = !v.da_soan;
+    btn.disabled = true;
+    try {
+      const { data, error } = await sb.from("stock_vouchers").update({ da_soan: next })
+        .eq("voucher_code", v.voucher_code).select("voucher_code");
+      if (error) throw error;
+      if (!data || !data.length) throw new Error("không có dòng nào được cập nhật (kiểm tra quyền)");
+      v.da_soan = next;
+      renderOrdersTable();
+    } catch (e) {
+      btn.disabled = false;
+      showToast("Lỗi đánh dấu soạn hàng: " + (e.message || e), true);
+    }
   }
   function renderOrdersTable() {
     const body = document.getElementById("ordersBody");
@@ -15941,7 +16026,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (db) db.textContent = "Đã chuyển hàng: 0";
       if (rb) rb.textContent = "Doanh thu: 0 đ";
       if (nb) nb.textContent = "Công nợ: 0 đ";
-      body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">Chọn khoảng ngày / bộ lọc rồi bấm <strong>Truy xuất</strong> để tải danh mục đơn hàng.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">Chọn khoảng ngày / bộ lọc rồi bấm <strong>Truy xuất</strong> để tải danh mục đơn hàng.</td></tr>`;
       return;
     }
     const filteredBySearch = ordersList.filter(v => {
@@ -15965,7 +16050,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (rb) rb.textContent = `Doanh thu: ${fmtNum(rows.reduce((t, v) => t + computeVoucherRevenue(v), 0))} đ`;
     if (nb) nb.textContent = `Công nợ: ${fmtNum(rows.reduce((t, v) => t + ordGrand(v), 0))} đ`;
     if (!rows.length) {
-      body.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:22px;">Không có đơn hàng nào phù hợp bộ lọc.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">Không có đơn hàng nào phù hợp bộ lọc.</td></tr>`;
       return;
     }
     body.innerHTML = rows.map((v, i) => {
@@ -15999,6 +16084,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         <td class="num">${fmtNum(computeVoucherRevenue(v))} đ</td>
         <td class="num" style="font-weight:700;">${fmtNum(ordGrand(v))} đ</td>
         <td>${stBadge}</td>
+        <td style="text-align:center;"><button type="button" onclick="toggleOrderPicked('${code}', this)" aria-pressed="${!!v.da_soan}" title="${v.da_soan ? "Đã soạn hàng (bấm để bỏ dấu)" : "Bấm để đánh dấu đã soạn hàng"}" style="border:0; background:none; cursor:pointer; font-size:22px; line-height:1; padding:0 6px; color:${v.da_soan ? "#f59e0b" : "#94a3b8"};">${v.da_soan ? "★" : "☆"}</button></td>
         <td style="text-align:center; white-space:nowrap;">${actions}</td>
       </tr>`;
     }).join("");
