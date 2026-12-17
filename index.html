@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 355</title>
+  <title>KHO PT SỈ NHƠN - Ver 356</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2212,7 +2212,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 355</span>
+        <span>KHO PT SỈ NHƠN - Ver 356</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -3201,6 +3201,15 @@
           <button class="btn btn-success btn-sm" onclick="exportPartnersDebtSummaryExcel()" title="Xuất Excel bảng tổng hợp công nợ đang hiển thị">⬇ Xuất Excel</button>
           <button class="btn btn-outline btn-sm" style="border-color:#0f766e; color:#0f766e;" onclick="printPartnersReconciliation()" title="In biên bản đối chiếu công nợ cuối tháng">📑 Đối chiếu cuối tháng</button>
           <button class="btn btn-outline btn-sm" onclick="printPartnersDebtSheet()" title="In phiếu công nợ cho cửa hàng đang lọc">🖨️ In phiếu công nợ</button>
+          <span style="position:relative; display:inline-block;">
+            <button class="btn btn-success btn-sm" onclick="toggleAllDebtExcelMenu(event)" title="Xuất Excel công nợ chi tiết cho tất cả cửa hàng đang hiển thị trong bảng (không cần mở xem trước)">⬇ Xuất Excel công nợ chi tiết ▾</button>
+            <div id="allDebtExcelMenu" style="display:none; position:absolute; top:calc(100% + 4px); right:0; width:330px; background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 20px rgba(16,42,67,.18); z-index:80; overflow:hidden; text-align:left;">
+              <div id="allDebtExcelInfo" style="padding:7px 12px; font-size:11.5px; color:var(--muted); border-bottom:1px solid #eef2f6;"></div>
+              <div class="partner-dropdown-item" style="display:block; background:#ecfdf5;" onmousedown="exportAllDebtSheetsExcel('single-file')"><div style="font-weight:700;">1 file, mỗi khách 1 sheet</div><div style="font-size:11px; color:var(--muted); font-weight:400;">Thêm sheet Tổng hợp ở đầu file (mặc định)</div></div>
+              <div class="partner-dropdown-item" style="display:block;" onmousedown="exportAllDebtSheetsExcel('multi-file')"><div style="font-weight:600;">Mỗi khách 1 file riêng</div><div style="font-size:11px; color:var(--muted); font-weight:400;">Gói trong 1 file .zip, giải nén để gửi từng khách</div></div>
+              <label style="display:flex; gap:6px; align-items:center; margin:0; padding:8px 12px; font-size:12.5px; cursor:pointer; border-top:1px solid #eef2f6;"><input type="checkbox" id="allDebtOnlyActive" checked style="width:auto; margin:0;" /> Chỉ khách có phát sinh trong kỳ hoặc còn nợ cuối kỳ</label>
+            </div>
+          </span>
           <button class="btn btn-primary btn-sm" onclick="runPartnersQuery()">🔍 Truy xuất</button>
         </div>
       </div>
@@ -12119,11 +12128,11 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
-  async function exportDebtSheetExcel(mode = "single-file") {
+  async function exportDebtSheetExcel(mode = "single-file", itemsOverride = null) {
     const menu = document.getElementById("debtExcelMenu");
     if (menu) menu.style.display = "none";
     if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
-    const all = window._debtExportItems || [];
+    const all = itemsOverride || window._debtExportItems || [];
     const meta = window._debtExportMeta || {};
     if (!all.length) return showToast("Chưa có dữ liệu để xuất Excel!", true);
     const range = `${String(meta.fromVn || "").replace(/\//g, "")}-${String(meta.toVn || "").replace(/\//g, "")}`;
@@ -12164,6 +12173,79 @@
     } catch (err) {
       showToast("Lỗi xuất Excel công nợ: " + (err?.message || err), true);
     }
+  }
+
+
+  // ==================== XUẤT EXCEL CÔNG NỢ CHI TIẾT CHO TẤT CẢ CỬA HÀNG ĐANG TRUY XUẤT (không qua xem trước) ====================
+  function toggleAllDebtExcelMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const m = document.getElementById("allDebtExcelMenu");
+    if (!m) return;
+    if (m.style.display === "block") { m.style.display = "none"; return; }
+    const n = (window._partnersViewRows || []).length;
+    const info = document.getElementById("allDebtExcelInfo");
+    if (info) info.textContent = window._partnersTabQueried
+      ? `Áp dụng cho ${n} cửa hàng đang hiển thị trong bảng`
+      : "Chưa Truy xuất — sẽ tự truy xuất theo kỳ đang chọn";
+    m.style.display = "block";
+  }
+  document.addEventListener("click", (e) => {
+    const m = document.getElementById("allDebtExcelMenu");
+    if (m && m.style.display === "block" && !m.parentElement.contains(e.target)) m.style.display = "none";
+  });
+
+  function debtBuildExportItems(partners) {
+    const debtMap = window._partnerDebtSummaryMap || new Map();
+    return partners.map(p => {
+      const d = debtMap.get(getStoreCalcKey(p.name, p.mskh)) || { opening: 0, cn: 0, tt: 0, remain: 0, vouchers: [], payments: [] };
+      const lines = [];
+      (d.vouchers || []).forEach(v => {
+        const b = classifyVoucherBuckets(v);
+        lines.push({
+          ts: new Date(v.created_at).getTime(),
+          ngay: fmtDateOnly(v.created_at),
+          soHD: cleanCode(v.voucher_code),
+          pLoai: String(v.tx_type || "").toUpperCase() === "RETURN_CUSTOMER" ? "NHTL" : "XUẤT",
+          noiDung: v.note || (TYPE_LABELS[v.tx_type] || v.tx_type),
+          cn: b.cn, ck: 0, tm: 0, khac: 0
+        });
+      });
+      (d.payments || []).forEach(r => {
+        lines.push({
+          ts: new Date(r.tx_date).getTime(),
+          ngay: fmtDateOnly(r.tx_date),
+          soHD: r.invoice_code || "TT",
+          pLoai: "TT",
+          noiDung: r.description || r.category || "Thanh toán",
+          cn: 0, ck: Number(r.bank_amt || 0), tm: Number(r.cash_amt || 0), khac: Number(r.other_amt || 0)
+        });
+      });
+      lines.sort((a, b) => a.ts - b.ts);
+      return { p, d: { opening: d.opening || 0, cn: d.cn || 0, tt: d.tt || 0, remain: d.remain || 0 }, lines };
+    });
+  }
+
+  async function exportAllDebtSheetsExcel(mode = "single-file") {
+    const m = document.getElementById("allDebtExcelMenu");
+    if (m) m.style.display = "none";
+    const onlyActive = !!document.getElementById("allDebtOnlyActive")?.checked;
+    if (!window._partnersTabQueried) await runPartnersQuery();
+    const rows = window._partnersViewRows || [];
+    if (!rows.length) return showToast("Không có cửa hàng nào để xuất Excel!", true);
+    showToast(`Đang tạo Excel công nợ cho ${rows.length} cửa hàng...`, false);
+    await new Promise(r => setTimeout(r, 30));
+    let items = debtBuildExportItems(rows);
+    if (onlyActive) items = items.filter(it => it.lines.length > 0 || Math.abs(it.d.remain) > 0);
+    if (!items.length) return showToast("Không có cửa hàng nào có phát sinh trong kỳ hoặc còn nợ cuối kỳ.", true);
+    const fromVn = (document.getElementById("ptFromDate")?.value || "").split("-").reverse().join("/");
+    const toVn = (document.getElementById("ptToDate")?.value || "").split("-").reverse().join("/");
+    window._debtExportMeta = {
+      fromVn, toVn,
+      shopName: localStorage.getItem("shop_name") || "KHO PHỤ TÙNG YAMAHA NHƠN",
+      shopAddr: localStorage.getItem("shop_addr") || "554 Trần Hưng Đạo - Quy Nhơn - Gia Lai",
+      shopPhone: localStorage.getItem("shop_phone") || "ĐT: 02563 522 522 - Zalo: 0934 628 769"
+    };
+    await exportDebtSheetExcel(mode, items);
   }
 
   async function printPartnersReconciliation() {
