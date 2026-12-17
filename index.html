@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 354</title>
+  <title>KHO PT SỈ NHƠN - Ver 355</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2212,7 +2212,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 354</span>
+        <span>KHO PT SỈ NHƠN - Ver 355</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -3234,7 +3234,10 @@
           <input type="date" id="ptToDate" onchange="onIsoDatePicked('ptToDate', 'ptToDateDisplay', this.value, null)"
             style="position:absolute; right:30px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
         </div>
-        <input type="text" id="partnerSearch" style="flex:1; min-width:180px;" placeholder="Tìm MSKH, tên cửa hàng, SĐT, địa chỉ..." oninput="renderPartnersTable()" />
+        <div id="ptSearchWrap" style="position:relative; flex:1; min-width:180px;">
+          <input type="text" id="partnerSearch" autocomplete="off" style="width:100%;" placeholder="Tìm MSKH, tên cửa hàng, SĐT, địa chỉ..." onfocus="showPtSearchSuggest()" onclick="showPtSearchSuggest()" oninput="renderPartnersTable(); showPtSearchSuggest()" />
+          <div class="partner-dropdown-list" id="ptSearchSuggest"></div>
+        </div>
         <select id="partnerTypeFilter" style="width:165px;" onchange="renderPartnersTable()">
           <option value="WHOLESALE" selected>Chỉ Khách sỉ</option>
           <option value="ALL_NO_BRANCH">Tất cả (trừ CH - CN)</option>
@@ -4389,6 +4392,14 @@
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 In ngay</button>
           <button class="btn btn-success btn-sm" id="btnCaptureSheet" onclick="capturePrintSheet()">📷 Chụp phiếu</button>
+          <span id="debtExcelWrap" style="display:none; position:relative;">
+            <button class="btn btn-sm" id="btnDebtExcel" style="background:#0f9d58; color:#fff; border:1px solid #0b7a45;" onclick="onDebtExcelClick(event)">📗 Xuất Excel <span id="debtExcelCaret">▾</span></button>
+            <div id="debtExcelMenu" style="display:none; position:absolute; top:calc(100% + 4px); right:0; width:310px; background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 20px rgba(16,42,67,.18); z-index:80; overflow:hidden; text-align:left;">
+              <div class="partner-dropdown-item" style="display:block; background:#ecfdf5;" onmousedown="exportDebtSheetExcel('single-file')"><div style="font-weight:700;">1 file, mỗi khách 1 sheet</div><div style="font-size:11px; color:var(--muted); font-weight:400;" id="debtExcelOpt1Sub">Thêm sheet Tổng hợp ở đầu file (mặc định)</div></div>
+              <div class="partner-dropdown-item" style="display:block;" onmousedown="exportDebtSheetExcel('multi-file')"><div style="font-weight:600;">Mỗi khách 1 file riêng</div><div style="font-size:11px; color:var(--muted); font-weight:400;">Gói trong 1 file .zip, giải nén để gửi từng khách</div></div>
+              <div class="partner-dropdown-item" style="display:block;" onmousedown="exportDebtSheetExcel('current')"><div style="font-weight:600;" id="debtExcelOpt3Label">Chỉ khách đang xem</div></div>
+            </div>
+          </span>
           <button class="btn btn-sm" style="background:#dc2626; color:#fff; border:1px solid #b91c1c;" onclick="closePrintModal()">✕ Đóng</button>
         </div>
       </div>
@@ -11368,6 +11379,54 @@
     if (w && !w.contains(e.target)) hideOrdCustSuggest();
   });
 
+
+  // ===== Gợi ý tên cửa hàng ở ô tìm trang Danh bạ khách sỉ & Công nợ (giống ô khách bên Lập phiếu xuất) =====
+  function hidePtSearchSuggest() {
+    const el = document.getElementById("ptSearchSuggest");
+    if (el) el.style.display = "none";
+  }
+  function showPtSearchSuggest() {
+    const inp = document.getElementById("partnerSearch");
+    const listEl = document.getElementById("ptSearchSuggest");
+    if (!inp || !listEl) return;
+    const kw = (inp.value || "").trim().toLowerCase();
+    const typeFilter = (document.getElementById("partnerTypeFilter")?.value || "").trim().toUpperCase();
+    const cntOf = p => partnerOrderCounts.get(String(p.name || "").trim().toLowerCase()) || 0;
+    const base = partnersList.filter(p => {
+      const t = String(p.partner_type || "WHOLESALE").trim().toUpperCase();
+      if (t === "BRANCH") return false;
+      return typeFilter === "ALL_NO_BRANCH" ? true : t === (typeFilter || "WHOLESALE");
+    });
+    const sorted = [...base].sort((a, b) => cntOf(b) - cntOf(a) || (a.name || "").localeCompare(b.name || "", "vi"));
+    const matches = kw
+      ? sorted.filter(p => `${p.mskh || ""} ${p.name || ""} ${p.phone || ""}`.toLowerCase().includes(kw))
+      : sorted.slice(0, 30);
+    window._ptSearchMatches = matches.slice(0, 25);
+    if (!matches.length) {
+      listEl.innerHTML = `<div style="padding:8px 10px; color:var(--muted); font-size:12px;">Không tìm thấy cửa hàng khớp "${escapeHtml(inp.value)}"</div>`;
+      listEl.style.display = "block";
+      return;
+    }
+    listEl.innerHTML = window._ptSearchMatches.map((p, i) => {
+      const cnt = cntOf(p);
+      const cntText = cnt > 0 ? `<span style="font-size:11px; color:var(--muted); font-weight:500;">${cnt} đơn</span>` : "";
+      const mskhTag = p.mskh ? `<span style="font-family:Consolas,monospace; font-weight:700; color:var(--primary); margin-right:6px;">[${escapeHtml(p.mskh)}]</span>` : "";
+      return `<div class="partner-dropdown-item" onmousedown="pickPtSearchSuggest(${i})"><span>${mskhTag}${escapeHtml(p.name)}</span>${cntText}</div>`;
+    }).join("");
+    listEl.style.display = "block";
+  }
+  function pickPtSearchSuggest(i) {
+    const p = (window._ptSearchMatches || [])[i];
+    if (!p) return;
+    document.getElementById("partnerSearch").value = p.name || "";
+    hidePtSearchSuggest();
+    renderPartnersTable();
+  }
+  document.addEventListener("click", (e) => {
+    const w = document.getElementById("ptSearchWrap");
+    if (w && !w.contains(e.target)) hidePtSearchSuggest();
+  });
+
   function hidePartnerSuggest() {
     const el = document.getElementById("partnerSuggestList");
     if (el) el.style.display = "none";
@@ -11435,7 +11494,7 @@
 
   // Chọn cửa hàng bằng bàn phím: ↑ ↓ di chuyển, Enter chọn, Esc đóng (Phiếu xuất, Báo giá, Thanh toán)
   document.addEventListener("keydown", (e) => {
-    const listId = { vPartnerSelect: "partnerSuggestList", qPartnerSelect: "qPartnerSuggest", payStoreName: "payStoreSuggestList", ordCustSearch: "ordCustSuggestList" }[e.target && e.target.id];
+    const listId = { vPartnerSelect: "partnerSuggestList", qPartnerSelect: "qPartnerSuggest", payStoreName: "payStoreSuggestList", ordCustSearch: "ordCustSuggestList", partnerSearch: "ptSearchSuggest" }[e.target && e.target.id];
     if (!listId || e.isComposing || !["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(e.key)) return;
     const list = document.getElementById(listId);
     if (!list) return;
@@ -11775,6 +11834,8 @@
     const shopAddr = localStorage.getItem("shop_addr") || "554 Trần Hưng Đạo - Quy Nhơn - Gia Lai";
     const shopPhone = localStorage.getItem("shop_phone") || "ĐT: 02563 522 522 - Zalo: 0934 628 769";
 
+    window._debtExportMeta = { fromVn, toVn, shopName, shopAddr, shopPhone };
+    window._debtExportItems = [];
     const pagesHtml = targetPartners.map((p, pIdx) => {
       const d = debtMap.get(getStoreCalcKey(p.name, p.mskh)) || { opening: 0, cn: 0, tt: 0, remain: 0, vouchers: [], payments: [] };
       const lines = [];
@@ -11800,6 +11861,7 @@
         });
       });
       lines.sort((a, b) => a.ts - b.ts);
+      window._debtExportItems.push({ p, d: { opening: d.opening || 0, cn: d.cn || 0, tt: d.tt || 0, remain: d.remain || 0 }, lines });
 
       const trHtml = lines.length === 0
         ? `<tr><td colspan="8" class="ctr" style="padding:18px; font-style:italic;">Không có phát sinh trong kỳ</td></tr>`
@@ -11860,7 +11922,8 @@
     document.getElementById("printSheet").innerHTML = pagesHtml;
     ["btnSwitchPrintDebt", "btnSwitchPrintPick"].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = "none"; });
     const titleEl = document.getElementById("printModalTitle");
-    if (titleEl) titleEl.textContent = "Xem trước & In Bảng Chi Tiết Công Nợ";
+    if (titleEl) titleEl.textContent = "Xem trước & In Bảng Chi Tiết Công Nợ" + (targetPartners.length > 1 ? ` · ${targetPartners.length} cửa hàng, ${targetPartners.length} trang` : "");
+    setupDebtExcelUi();
     const sel = document.getElementById("paperOrientation");
     if (sel) sel.value = "a4landscape";
     changePaperSize();
@@ -11871,6 +11934,236 @@
     if (modalBox) modalBox.scrollTop = 0;
     const pArea = document.getElementById("printArea");
     if (pArea) pArea.scrollTop = 0;
+  }
+
+
+  // ==================== XUẤT EXCEL BẢNG CHI TIẾT CÔNG NỢ (từ cửa sổ xem trước & in) ====================
+  function setupDebtExcelUi() {
+    const items = window._debtExportItems || [];
+    const wrap = document.getElementById("debtExcelWrap");
+    if (!wrap) return;
+    wrap.style.display = "inline-block";
+    const multi = items.length > 1;
+    const caret = document.getElementById("debtExcelCaret");
+    if (caret) caret.style.display = multi ? "" : "none";
+    const sub = document.getElementById("debtExcelOpt1Sub");
+    if (sub) sub.textContent = `Thêm sheet Tổng hợp ${items.length} khách ở đầu file (mặc định)`;
+    const menu = document.getElementById("debtExcelMenu");
+    if (menu) menu.style.display = "none";
+  }
+  function hideDebtExcelUi() {
+    const wrap = document.getElementById("debtExcelWrap");
+    if (wrap) wrap.style.display = "none";
+    const menu = document.getElementById("debtExcelMenu");
+    if (menu) menu.style.display = "none";
+    window._debtExportItems = null;
+  }
+  (function () {
+    const pm = document.getElementById("printModal");
+    if (pm && window.MutationObserver) {
+      new MutationObserver(() => { if (pm.style.display !== "flex") hideDebtExcelUi(); })
+        .observe(pm, { attributes: true, attributeFilter: ["style"] });
+    }
+    document.addEventListener("click", (e) => {
+      const w = document.getElementById("debtExcelWrap");
+      const m = document.getElementById("debtExcelMenu");
+      if (w && m && !w.contains(e.target)) m.style.display = "none";
+    });
+  })();
+
+  function onDebtExcelClick(ev) {
+    if (ev) ev.stopPropagation();
+    const items = window._debtExportItems || [];
+    if (!items.length) return showToast("Chưa có dữ liệu để xuất Excel!", true);
+    if (items.length === 1) return exportDebtSheetExcel("single-file");
+    const m = document.getElementById("debtExcelMenu");
+    if (!m) return;
+    const cur = getCurrentDebtPageIndex();
+    const l3 = document.getElementById("debtExcelOpt3Label");
+    if (l3) l3.textContent = `Chỉ khách đang xem (trang ${cur + 1}/${items.length})`;
+    m.style.display = m.style.display === "block" ? "none" : "block";
+  }
+
+  // Trang (khách) đang nằm trên cùng trong khung xem trước
+  function getCurrentDebtPageIndex() {
+    const area = document.getElementById("printArea");
+    const sheet = document.getElementById("printSheet");
+    if (!area || !sheet) return 0;
+    const kids = Array.from(sheet.children);
+    const top = area.getBoundingClientRect().top;
+    let idx = 0;
+    for (let i = 0; i < kids.length; i++) {
+      if (kids[i].getBoundingClientRect().bottom > top + 40) { idx = i; break; }
+      idx = i;
+    }
+    return Math.min(idx, Math.max(0, (window._debtExportItems || []).length - 1));
+  }
+
+  function debtSafeSheetName(it, used) {
+    let base = `${it.p.mskh || ""} ${it.p.name || ""}`.trim().replace(/[\\\/\?\*\[\]:]/g, " ").replace(/\s+/g, " ") || "Khach";
+    base = base.slice(0, 28);
+    let name = base, n = 2;
+    while (used.has(name.toLowerCase())) { name = base.slice(0, 26) + " " + n++; }
+    used.add(name.toLowerCase());
+    return name;
+  }
+
+  function debtAddCustomerSheet(wb, it, sheetName, meta) {
+    const thin = { style: "thin", color: { argb: "FF475569" } };
+    const border = { top: thin, left: thin, bottom: thin, right: thin };
+    const ws = wb.addWorksheet(sheetName, { pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    ws.columns = [6, 12, 14, 9, 38, 16, 16, 18].map(w => ({ width: w }));
+    const p = it.p, d = it.d;
+
+    ws.getCell("A1").value = meta.shopName; ws.getCell("A1").font = { bold: true, size: 13 };
+    ws.getCell("A2").value = meta.shopAddr;
+    ws.getCell("A3").value = meta.shopPhone;
+    ws.mergeCells("F1:H1"); ws.getCell("F1").value = `Kỳ báo cáo: ${meta.fromVn} → ${meta.toVn}`; ws.getCell("F1").alignment = { horizontal: "right" };
+    ws.mergeCells("F2:H2"); ws.getCell("F2").value = `MSKH: ${p.mskh || "—"}`; ws.getCell("F2").alignment = { horizontal: "right" }; ws.getCell("F2").font = { bold: true };
+
+    ws.mergeCells("A5:H5"); ws.getCell("A5").value = "BẢNG CHI TIẾT CÔNG NỢ";
+    ws.getCell("A5").font = { bold: true, size: 14 }; ws.getCell("A5").alignment = { horizontal: "center" };
+
+    ws.getCell("A6").value = `CỬA HÀNG: ${p.name || ""}`; ws.getCell("A6").font = { bold: true };
+    ws.getCell("A7").value = `SĐT: ${p.phone || "—"}${p.province ? " — " + p.province : ""}`; ws.getCell("A7").font = { bold: true };
+    [["NỢ CŨ ĐẦU KỲ", d.opening], ["PHÁT SINH TRONG KỲ", d.cn], ["ĐÃ THANH TOÁN", d.tt], ["CÒN NỢ LẠI", d.remain]].forEach((r, i) => {
+      const row = 6 + i;
+      ws.mergeCells(`F${row}:G${row}`);
+      const lc = ws.getCell(`F${row}`); lc.value = r[0]; lc.font = { bold: true }; lc.alignment = { horizontal: "right" };
+      const vc = ws.getCell(`H${row}`); vc.value = Number(r[1] || 0); vc.numFmt = "#,##0"; vc.font = { bold: true };
+      if (i === 3) { lc.font = { bold: true, color: { argb: "FFB91C1C" } }; vc.font = { bold: true, color: { argb: "FFB91C1C" } }; }
+    });
+
+    const hRowIdx = 11;
+    const hRow = ws.getRow(hRowIdx);
+    hRow.values = ["STT", "Ngày", "Số phiếu", "Loại", "Nội dung", "Công nợ", "Chuyển khoản", "Tiền mặt / Khác"];
+    hRow.height = 24;
+    hRow.eachCell(c => {
+      c.font = { bold: true }; c.border = border;
+      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9E1F2" } };
+    });
+    ws.views = [{ state: "frozen", ySplit: hRowIdx }];
+
+    const lines = it.lines || [];
+    if (!lines.length) {
+      ws.mergeCells(`A${hRowIdx + 1}:H${hRowIdx + 1}`);
+      const c = ws.getCell(`A${hRowIdx + 1}`); c.value = "Không có phát sinh trong kỳ"; c.alignment = { horizontal: "center" }; c.font = { italic: true };
+      for (let col = 1; col <= 8; col++) ws.getCell(hRowIdx + 1, col).border = border;
+      return;
+    }
+    lines.forEach((ln, i) => {
+      const r = ws.getRow(hRowIdx + 1 + i);
+      const cash = Number(ln.tm || 0) + Number(ln.khac || 0);
+      r.values = [i + 1, ln.ngay, String(ln.soHD || ""), ln.pLoai, ln.noiDung || "",
+        ln.cn ? Number(ln.cn) : null, ln.ck ? Number(ln.ck) : null, cash ? cash : null];
+      for (let col = 1; col <= 8; col++) {
+        const c = r.getCell(col);
+        c.border = border;
+        if (col === 1 || col === 2 || col === 4) c.alignment = { horizontal: "center" };
+        if (col >= 6) { c.numFmt = "#,##0"; if (col === 6) c.font = { bold: true }; }
+      }
+    });
+    const first = hRowIdx + 1, last = hRowIdx + lines.length, tot = last + 1;
+    const tr = ws.getRow(tot);
+    tr.getCell(5).value = "CỘNG"; tr.getCell(5).alignment = { horizontal: "right" };
+    ["F", "G", "H"].forEach((L, k) => { const c = tr.getCell(6 + k); c.value = { formula: `SUM(${L}${first}:${L}${last})` }; c.numFmt = "#,##0"; });
+    for (let col = 1; col <= 8; col++) {
+      const c = tr.getCell(col);
+      c.font = { bold: true }; c.border = border;
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF9C3" } };
+    }
+  }
+
+  function debtAddSummarySheet(wb, items, meta) {
+    const thin = { style: "thin", color: { argb: "FF475569" } };
+    const border = { top: thin, left: thin, bottom: thin, right: thin };
+    const ws = wb.addWorksheet("Tổng hợp", { views: [{ state: "frozen", ySplit: 3 }], pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+    ws.mergeCells("A1:G1");
+    ws.getCell("A1").value = `TỔNG HỢP CÔNG NỢ ${items.length} CỬA HÀNG (${meta.fromVn} - ${meta.toVn})`;
+    ws.getCell("A1").font = { bold: true, size: 14 };
+    const hRow = ws.getRow(3);
+    hRow.values = ["STT", "MSKH", "Cửa hàng", "Nợ đầu kỳ", "Phát sinh", "Đã thanh toán", "Còn nợ"];
+    hRow.height = 24;
+    hRow.eachCell(c => {
+      c.font = { bold: true }; c.border = border;
+      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9E1F2" } };
+    });
+    items.forEach((it, i) => {
+      const r = ws.getRow(4 + i);
+      r.values = [i + 1, it.p.mskh || "", it.p.name || "", it.d.opening, it.d.cn, it.d.tt, it.d.remain];
+      for (let col = 1; col <= 7; col++) {
+        const c = r.getCell(col); c.border = border;
+        if (col >= 4) c.numFmt = "#,##0";
+      }
+      r.getCell(7).font = { bold: true };
+    });
+    const last = 3 + items.length, tot = last + 1;
+    const tr = ws.getRow(tot);
+    tr.getCell(3).value = "TỔNG CỘNG";
+    ["D", "E", "F", "G"].forEach((L, k) => { const c = tr.getCell(4 + k); c.value = { formula: `SUM(${L}4:${L}${last})` }; c.numFmt = "#,##0"; });
+    for (let col = 1; col <= 7; col++) {
+      const c = tr.getCell(col);
+      c.font = { bold: true }; c.border = border;
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF9C3" } };
+    }
+    ws.columns = [6, 12, 30, 16, 16, 16, 16].map(w => ({ width: w }));
+  }
+
+  function debtDownloadBlob(blob, fileName) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  async function exportDebtSheetExcel(mode = "single-file") {
+    const menu = document.getElementById("debtExcelMenu");
+    if (menu) menu.style.display = "none";
+    if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
+    const all = window._debtExportItems || [];
+    const meta = window._debtExportMeta || {};
+    if (!all.length) return showToast("Chưa có dữ liệu để xuất Excel!", true);
+    const range = `${String(meta.fromVn || "").replace(/\//g, "")}-${String(meta.toVn || "").replace(/\//g, "")}`;
+    const xlsxMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const safe = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    try {
+      if (mode === "multi-file" && all.length > 1) {
+        if (typeof JSZip === "undefined") return showToast("Chưa tải được thư viện nén zip, hãy thử lại.", true);
+        const zip = new JSZip();
+        const usedFiles = new Set();
+        for (const it of all) {
+          const wb = new ExcelJS.Workbook();
+          debtAddCustomerSheet(wb, it, debtSafeSheetName(it, new Set()), meta);
+          const buf = await wb.xlsx.writeBuffer();
+          let fn = `Cong_no_${safe(it.p.mskh)}_${safe(it.p.name)}_${range}`, n = 2, base = fn;
+          while (usedFiles.has(fn)) fn = `${base}_${n++}`;
+          usedFiles.add(fn);
+          zip.file(fn + ".xlsx", buf);
+        }
+        const blob = await zip.generateAsync({ type: "blob" });
+        const zipName = `Cong_no_${all.length}_cua_hang_${range}.zip`;
+        debtDownloadBlob(blob, zipName);
+        return showToast(`✔ Đã xuất ${all.length} file Excel (gói .zip) → ${zipName}`, false);
+      }
+
+      const items = mode === "current" ? [all[getCurrentDebtPageIndex()]] : all;
+      const wb = new ExcelJS.Workbook();
+      const used = new Set(["tổng hợp"]);
+      if (items.length > 1) debtAddSummarySheet(wb, items, meta);
+      items.forEach(it => debtAddCustomerSheet(wb, it, debtSafeSheetName(it, used), meta));
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: xlsxMime });
+      const fileName = items.length === 1
+        ? `Cong_no_${safe(items[0].p.mskh)}_${safe(items[0].p.name)}_${range}.xlsx`
+        : `Cong_no_${items.length}_cua_hang_${range}.xlsx`;
+      debtDownloadBlob(blob, fileName);
+      showToast(`✔ Đã xuất Excel công nợ (${items.length} cửa hàng) → ${fileName}`, false);
+    } catch (err) {
+      showToast("Lỗi xuất Excel công nợ: " + (err?.message || err), true);
+    }
   }
 
   async function printPartnersReconciliation() {
