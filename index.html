@@ -5862,7 +5862,7 @@
 
   async function pqDelete() {
     const d = pqDraft;
-    const ok = await uiConfirm(`Xóa hẳn nhân viên "${d.full_name || d.username}"?\nNếu chỉ tạm nghỉ, nên bỏ tích "Cho phép đăng nhập" thay vì xóa.`, "Xóa nhân viên");
+    const ok = await uiConfirm(`Xóa hẳn nhân viên "${d.full_name || d.username}"?\nNếu chỉ tạm nghỉ, nên bỏ tích "Cho phép đăng nhập" thay vì xóa.`, "Xóa nhân viên", false);
     if (!ok) return;
     const { error } = await sb.rpc("admin_delete_user", { p_user: d.user_id });
     if (error) return showToast(vnErr(error, "Lỗi xóa"), true);
@@ -7789,7 +7789,7 @@
 
 
   // v248: hộp thoại xác nhận (thay cho await uiConfirm() của trình duyệt), căn giữa màn hình, đồng bộ giao diện web
-  function uiConfirm(message, title = "Cảnh báo", defaultYes = false) {
+  function uiConfirm(message, title = "Cảnh báo", defaultYes = true) {
     return new Promise(resolve => {
       const msg = String(message ?? "").replace(/^\s*⚠\s*/, "");
       const wrap = document.createElement("div");
@@ -7828,7 +7828,7 @@
       wrap.querySelector(".ui-cf-btn.no").onclick = () => finish(false);
       wrap.querySelector(".ui-cf-btn.yes").onclick = () => finish(true);
       document.body.appendChild(wrap);
-      wrap.querySelector(defaultYes ? ".ui-cf-btn.yes" : ".ui-cf-btn.no").focus(); // mặc định "Không", trừ khi gọi với defaultYes
+      wrap.querySelector(defaultYes ? ".ui-cf-btn.yes" : ".ui-cf-btn.no").focus(); // mặc định "Có", trừ popup nguy hiểm gọi với defaultYes = false
     });
   }
 
@@ -8011,7 +8011,7 @@
         : "Tạo phiếu xuất mới?";
     // Mặc định "Có" (Enter = xác nhận) khi không mất dữ liệu.
     const defaultYes = !hasUnsaved && !editingOldVoucherCode;
-    if (!await uiConfirm(msg, "Cảnh báo", defaultYes)) return;
+    if (!await uiConfirm(msg, "Cảnh báo", true)) return;
     resetVoucherForm();
   }
   async function confirmClearImportCartItemsOnly() {
@@ -8022,7 +8022,7 @@
   async function confirmResetImportVoucherForm() {
     const hasData = _importCartHasData();
     const msg = hasData ? "Phiếu nhập đang có mã hàng chưa lưu.\nTạo phiếu nhập mới sẽ XÓA toàn bộ dữ liệu đang nhập. Tiếp tục?" : "Tạo phiếu nhập mới?";
-    if (!await uiConfirm(msg, "Cảnh báo", !hasData)) return;
+    if (!await uiConfirm(msg, "Cảnh báo", true)) return;
     resetImportVoucherForm();
   }
   async function confirmResetPaymentTab() {
@@ -8259,7 +8259,7 @@
         const okNeg = await uiConfirm(
           `⚠ Có ${overstockList.length} mã không đủ tồn kho:\n\n` +
           previewLines.join("\n") +
-          `\n\nBạn vẫn muốn tiếp tục lưu phiếu và ghi nhận tồn âm không?`
+          `\n\nBạn vẫn muốn tiếp tục lưu phiếu và ghi nhận tồn âm không?`, "Cảnh báo", false
         );
         if (!okNeg) return;
       }
@@ -8275,7 +8275,7 @@
           const tsOld = originalEditingVoucherObj ? parseSafeTs(originalEditingVoucherObj.created_at) : NaN;
           const tsNew = parseSafeTs(getSelectedVoucherIso());
           if ((!isNaN(tsOld) && tsOld <= chotTs) || (!isNaN(tsNew) && tsNew <= chotTs)) {
-            const okChot = await uiConfirm(`Đơn này trước ngày chốt tồn ${fmtDmyFromTs(chotTs)}, tồn kho hiện tại sẽ không đổi.\n\n(Công nợ và báo cáo NXT trước ngày chốt vẫn cập nhật theo đơn mới.) Bạn vẫn muốn lưu?`);
+            const okChot = await uiConfirm(`Đơn này trước ngày chốt tồn ${fmtDmyFromTs(chotTs)}, tồn kho hiện tại sẽ không đổi.\n\n(Công nợ và báo cáo NXT trước ngày chốt vẫn cập nhật theo đơn mới.) Bạn vẫn muốn lưu?`, "Cảnh báo", false);
             if (!okChot) return;
           }
         }
@@ -9599,7 +9599,7 @@
   async function quoteDelete(code) {
     const q = quoteFind(code);
     if (!q) return;
-    if (!await uiConfirm(`Xóa báo giá ${code}${q.partner_name ? " (" + q.partner_name + ")" : ""}?\n\nXóa là mất hẳn, không khôi phục được.`)) return;
+    if (!await uiConfirm(`Xóa báo giá ${code}${q.partner_name ? " (" + q.partner_name + ")" : ""}?\n\nXóa là mất hẳn, không khôi phục được.`, "Cảnh báo", false)) return;
     const { error } = await sb.from("quotes").delete().eq("id", q.id);
     if (error) return showToast(quoteErrText(error), true);
     qList = qList.filter(x => x.id !== q.id);
@@ -9769,7 +9769,7 @@
             <th style="width:32px;">STT</th>
             <th style="width:128px;">MÃ PHỤ TÙNG</th>
             <th>TÊN PHỤ TÙNG</th>
-            <th style="width:40px;">SL</th>
+            <th style="width:64px;">SL</th>
             ${showRetail ? `<th style="width:92px;">GIÁ BÁN LẺ</th>` : ""}
             ${showRev ? `<th style="width:92px;">DOANH THU</th>` : ""}
             ${showSell ? `<th style="width:92px;">GIÁ BÁN</th>` : ""}
@@ -10798,7 +10798,7 @@
     if (dateIso > todayIso) return showToast("Không chốt kỳ vào ngày tương lai!", true);
     const cur = window._periodLockedUntil;
     if (cur && dateIso <= cur) return showToast(`Kỳ đã chốt đến ${cur.split("-").reverse().join("/")}. Muốn chốt lại ngày cũ hơn hãy Mở khóa trước.`, true);
-    if (!await uiConfirm(`Chốt kỳ đến hết ngày ${dateIso.split("-").reverse().join("/")}?\n\n• Lưu bản chốt tồn kho cuối ngày này\n• KHÓA lập / sửa / hủy phiếu có ngày từ ${dateIso.split("-").reverse().join("/")} trở về trước`)) return;
+    if (!await uiConfirm(`Chốt kỳ đến hết ngày ${dateIso.split("-").reverse().join("/")}?\n\n• Lưu bản chốt tồn kho cuối ngày này\n• KHÓA lập / sửa / hủy phiếu có ngày từ ${dateIso.split("-").reverse().join("/")} trở về trước`, "Cảnh báo", false)) return;
     const btn = document.getElementById("btnPeriodClose");
     if (btn) btn.disabled = true;
     showUpdatingOverlay(true, "⏳ Đang tính tồn cuối kỳ và lưu bản chốt...");
@@ -10857,7 +10857,7 @@
     const dateIso = document.getElementById("lockDate")?.value || "";
     if (dateIso && dateIso >= cur) return showToast("Ngày mở khóa phải sớm hơn ngày đang khóa (" + cur.split("-").reverse().join("/") + ").", true);
     const label = dateIso ? `mở khóa, chỉ còn khóa đến ${dateIso.split("-").reverse().join("/")}` : "MỞ KHÓA TOÀN BỘ";
-    if (!await uiConfirm(`Xác nhận ${label}?\nCác bản chốt tồn mới hơn mốc này sẽ bị xóa (có thể chốt lại sau).`)) return;
+    if (!await uiConfirm(`Xác nhận ${label}?\nCác bản chốt tồn mới hơn mốc này sẽ bị xóa (có thể chốt lại sau).`, "Cảnh báo", false)) return;
     try {
       const { error } = await sb.from("period_lock").upsert({ id: 1, locked_until: dateIso || null }, { onConflict: "id" });
       if (error) throw new Error(error.message);
@@ -13267,7 +13267,7 @@
       `• Mọi số dư nợ cũ đầu kỳ trước ngày ${anchorVn} sẽ được xóa sạch về 0 đ.
 ` +
       `• Sau khi xóa, bạn có thể bấm 'Nhập lại tồn đầu' để dán/nạp file tồn đầu mới.`,
-      "Xóa hết tồn đầu kỳ báo cáo"
+      "Xóa hết tồn đầu kỳ báo cáo", false
     );
     if (!ok) return;
 
@@ -13589,7 +13589,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   }
 
   async function deletePartner(id, name) {
-    if (!await uiConfirm(`Xóa đối tác "${name}" khỏi danh bạ?`)) return;
+    if (!await uiConfirm(`Xóa đối tác "${name}" khỏi danh bạ?`, "Cảnh báo", false)) return;
     const { error } = await sb.from("partners").delete().eq("id", id);
     if (error) return showToast(vnErr(error, "Lỗi xóa"), true);
     showToast("Đã xóa đối tác!", false);
@@ -13790,7 +13790,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
   async function markVoucherPaid(voucherCode, newStatus) {
     const label = PAY_LABELS[newStatus] || newStatus;
-    if (!await uiConfirm(`Xác nhận đã thanh toán phiếu ${voucherCode} bằng hình thức ${label}?`)) return;
+    if (!await uiConfirm(`Xác nhận đã thanh toán phiếu ${voucherCode} bằng hình thức ${label}?`, "Cảnh báo", false)) return;
     const { error } = await sb
       .from("stock_vouchers")
       .update({ payment_status: newStatus })
@@ -13991,7 +13991,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         </tr>`;
       });
     });
-    const widths = [`<col style="width:32px;">`, `<col style="width:128px;">`, `<col>`, `<col style="width:40px;">`]
+    const widths = [`<col style="width:32px;">`, `<col style="width:128px;">`, `<col>`, `<col style="width:64px;">`]
       .concat(f.retail ? [`<col style="width:92px;">`] : [], f.rev ? [`<col style="width:92px;">`] : [], f.sell ? [`<col style="width:92px;">`] : [], f.debt ? [`<col style="width:92px;">`] : []).join("");
     return `
       <table class="p-table" style="width:100%; table-layout:fixed; margin-top:8px;">
@@ -14169,7 +14169,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
               <th style="width:36px;">STT</th>
               <th style="width:128px;">MÃ PHỤ TÙNG</th>
               <th>TÊN PHỤ TÙNG</th>
-              <th style="width:46px;">SL</th>
+              <th style="width:74px;">SL</th>
               <th style="width:54px;">TK</th>
               <th style="width:170px;">VỊ TRÍ</th>
             </tr>
@@ -14345,7 +14345,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             <th style="width:32px;">STT</th>
             <th style="width:128px;">MÃ PHỤ TÙNG</th>
             <th>TÊN PHỤ TÙNG</th>
-            <th style="width:40px;">SL</th>
+            <th style="width:64px;">SL</th>
             ${showRetailCol ? `<th style="width:92px;">GIÁ BÁN LẺ</th>` : ""}
             ${effRevCol ? `<th style="width:92px;">DOANH THU</th>` : ""}
             ${effSellCol ? `<th style="width:92px;">GIÁ BÁN</th>` : ""}
@@ -14543,7 +14543,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   let invFilteredRows = [];
 
   async function confirmOpenResetStockPopup() {
-    if (!await uiConfirm("⚠ Bạn có chắc chắn muốn CẬP NHẬT LẠI TỒN KHO?\n\nThao tác này sẽ chốt lại tồn kho theo file Excel và ghi đè các mốc chốt tồn cũ.")) return;
+    if (!await uiConfirm("⚠ Bạn có chắc chắn muốn CẬP NHẬT LẠI TỒN KHO?\n\nThao tác này sẽ chốt lại tồn kho theo file Excel và ghi đè các mốc chốt tồn cũ.", "Cảnh báo", false)) return;
     openResetStockFromExcelPopup();
   }
 
@@ -15227,7 +15227,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (!dateIso) return showToast("Vui lòng chọn ngày (dd/mm/yyyy) cần cập nhật tồn kho!", true);
 
     const dispDate = dateIso.split("-").reverse().join("/");
-    if (!await uiConfirm(`Tính và cập nhật lại tồn kho thực tế đến cuối ngày ${dispDate} (kết hợp Sổ cái & Phiếu nhập/xuất)?`)) {
+    if (!await uiConfirm(`Tính và cập nhật lại tồn kho thực tế đến cuối ngày ${dispDate} (kết hợp Sổ cái & Phiếu nhập/xuất)?`, "Cảnh báo", false)) {
       return;
     }
 
@@ -15378,7 +15378,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const kwFilter = (document.getElementById("invSearchInput")?.value || "").trim().toUpperCase();
     const scopeLabel = kwFilter ? `cho từ khóa/mã "${kwFilter}"` : "cho các mã có phát sinh";
 
-    if (!await uiConfirm(`Cập nhật lại tồn kho theo phát sinh của riêng 1 ngày ${dispDate} ${scopeLabel} từ sổ cái (stock_ledger)?`)) {
+    if (!await uiConfirm(`Cập nhật lại tồn kho theo phát sinh của riêng 1 ngày ${dispDate} ${scopeLabel} từ sổ cái (stock_ledger)?`, "Cảnh báo", false)) {
       return;
     }
 
@@ -15529,7 +15529,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
 
       showUpdatingOverlay(false);
-      if (!await uiConfirm(`Nạp ${fmtNum(items.length)} mã Tồn đầu kho vào ngày ${dispDate} (ghi sổ cái OPENING_STOCK & cập nhật tồn kho)?`)) {
+      if (!await uiConfirm(`Nạp ${fmtNum(items.length)} mã Tồn đầu kho vào ngày ${dispDate} (ghi sổ cái OPENING_STOCK & cập nhật tồn kho)?`, "Cảnh báo", false)) {
         return;
       }
 
@@ -15702,7 +15702,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
 
       showUpdatingOverlay(false);
-      if (!await uiConfirm(`Cộng dồn & cập nhật tồn đầu ngày ${dispDate} cho ${fmtNum(items.length)} mã từ file Excel (3 cột)?`)) {
+      if (!await uiConfirm(`Cộng dồn & cập nhật tồn đầu ngày ${dispDate} cho ${fmtNum(items.length)} mã từ file Excel (3 cột)?`, "Cảnh báo", false)) {
         return;
       }
 
@@ -17244,7 +17244,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         `• Đơn sẽ KHÔNG còn được tính vào công nợ khách hàng.\n` +
         `• Tồn kho không đổi.\n\n` +
         `⚠ Lưu ý: nếu đơn này đã được thu tiền hoặc trừ vào công nợ ở tab khác thì công nợ của khách sẽ thay đổi. Hãy kiểm tra lại sau khi chuyển.`,
-        "Xác nhận chuyển về Đã lưu"
+        "Xác nhận chuyển về Đã lưu", false
       );
       if (!ok) return;
       const next = payToSaved(payBase(v.payment_status));
@@ -18889,7 +18889,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       <h2>PHIẾU SOẠN HÀNG</h2>
       <div class="sp-sub">Phiếu nhập Yamaha ${range} • ${fmtNum(soanMeta.vouchers)} phiếu • Sắp theo ${soanSortText()}${escapeHtml(storeTxt + boxTxt)} • In lúc ${nowTxt}</div>
       <table>
-        <colgroup><col style="width:20%"><col style="width:36%"><col style="width:7%"><col style="width:15%"><col style="width:22%"></colgroup>
+        <colgroup><col style="width:20%"><col style="width:32%"><col style="width:11%"><col style="width:15%"><col style="width:22%"></colgroup>
         <thead><tr><th>Mã</th><th>Tên phụ tùng</th><th>SL</th><th>Thùng</th><th>Cửa hàng</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
@@ -22789,7 +22789,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (typeof idx !== "number" || idx < 0 || idx >= paymentRecordsList.length) return;
     const row = paymentRecordsList[idx];
     const labelInv = row.invoice_code ? ` (${row.invoice_code})` : "";
-    if (!await uiConfirm(`Xóa dòng thanh toán của ${row.store_name || "Khách lẻ"}${labelInv}?`)) return;
+    if (!await uiConfirm(`Xóa dòng thanh toán của ${row.store_name || "Khách lẻ"}${labelInv}?`, "Cảnh báo", false)) return;
 
     addClearedPaymentKeys([row]);
 
@@ -22844,7 +22844,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (selectedRows.length === 0) {
       return showToast("Vui lòng tích chọn ít nhất 1 dòng thanh toán để xóa!", true);
     }
-    if (!await uiConfirm(`Xóa tất cả ${selectedRows.length} dòng thanh toán đã chọn?`)) return;
+    if (!await uiConfirm(`Xóa tất cả ${selectedRows.length} dòng thanh toán đã chọn?`, "Cảnh báo", false)) return;
 
     addClearedPaymentKeys(selectedRows);
 
@@ -23890,7 +23890,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     if (effIso > _plTodayIso()) return showToast("Ngày áp dụng giá mới không được lớn hơn ngày hôm nay!", true);
     const dispEff = effIso.split("-").reverse().join("/");
     const total = updRows.length + newRows.length;
-    if (!await uiConfirm(`⚠ Bạn có chắc chắn muốn CẬP NHẬT BẢNG GIÁ?\n\nGiá mới áp dụng từ ngày ${dispEff}. Các ngày trước đó vẫn tính tồn kho / NXT theo giá cũ.\nSẽ cập nhật ${fmtNum(updRows.length)} mã (${fmtNum(changes.length)} mã đổi giá) và thêm ${fmtNum(newRows.length)} mã mới.`)) return;
+    if (!await uiConfirm(`⚠ Bạn có chắc chắn muốn CẬP NHẬT BẢNG GIÁ?\n\nGiá mới áp dụng từ ngày ${dispEff}. Các ngày trước đó vẫn tính tồn kho / NXT theo giá cũ.\nSẽ cập nhật ${fmtNum(updRows.length)} mã (${fmtNum(changes.length)} mã đổi giá) và thêm ${fmtNum(newRows.length)} mã mới.`, "Cảnh báo", false)) return;
     const btn = document.getElementById("btnApplyPriceList");
     btn.disabled = true;
     try {
