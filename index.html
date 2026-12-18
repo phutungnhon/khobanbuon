@@ -8002,7 +8002,15 @@
     clearCartItemsOnly();
   }
   async function confirmResetVoucherForm() {
-    if (!await uiConfirm(!editingOldVoucherCode && _cartHasData() ? "Phiếu xuất đang có mã hàng chưa lưu.\nTạo phiếu mới sẽ XÓA toàn bộ dữ liệu đang nhập. Tiếp tục?" : editingOldVoucherCode ? "Tạo phiếu mới? Thay đổi chưa bấm Lưu sẽ mất." : "Tạo phiếu xuất mới?")) return;
+    const hasUnsaved = !editingOldVoucherCode && _cartHasData();
+    const msg = hasUnsaved
+      ? "Phiếu xuất đang có mã hàng chưa lưu.\nTạo phiếu mới sẽ XÓA toàn bộ dữ liệu đang nhập. Tiếp tục?"
+      : editingOldVoucherCode
+        ? "Tạo phiếu mới? Thay đổi chưa bấm Lưu sẽ mất."
+        : "Tạo phiếu xuất mới?";
+    // Mặc định "Có" (Enter = xác nhận) khi không mất dữ liệu.
+    const defaultYes = !hasUnsaved && !editingOldVoucherCode;
+    if (!await uiConfirm(msg, "Cảnh báo", defaultYes)) return;
     resetVoucherForm();
   }
   async function confirmClearImportCartItemsOnly() {
@@ -8011,7 +8019,9 @@
     clearImportCartItemsOnly();
   }
   async function confirmResetImportVoucherForm() {
-    if (!await uiConfirm(_importCartHasData() ? "Phiếu nhập đang có mã hàng chưa lưu.\nTạo phiếu nhập mới sẽ XÓA toàn bộ dữ liệu đang nhập. Tiếp tục?" : "Tạo phiếu nhập mới?")) return;
+    const hasData = _importCartHasData();
+    const msg = hasData ? "Phiếu nhập đang có mã hàng chưa lưu.\nTạo phiếu nhập mới sẽ XÓA toàn bộ dữ liệu đang nhập. Tiếp tục?" : "Tạo phiếu nhập mới?";
+    if (!await uiConfirm(msg, "Cảnh báo", !hasData)) return;
     resetImportVoucherForm();
   }
   async function confirmResetPaymentTab() {
