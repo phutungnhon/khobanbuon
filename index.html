@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 359</title>
+  <title>KHO PT SỈ NHƠN - Ver 360</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2212,7 +2212,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 359</span>
+        <span>KHO PT SỈ NHƠN - Ver 360</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -3985,7 +3985,7 @@
   <!-- v286: KIỂM KÊ — gom các thao tác đổ lại dữ liệu tồn kho & giá -->
   <div class="tab-pane" id="pane-kiemke">
     <div class="card">
-      <div class="card-title"><span>📋 KIỂM KÊ — ĐỔ LẠI DỮ LIỆU TỒN KHO &amp; GIÁ</span></div>
+      <div class="card-title"><span>📋 KIỂM KÊ — ĐỔ LẠI DỮ LIỆU TỒN KHO &amp; GIÁ</span><button class="btn btn-primary btn-sm" id="btnOpenAddPart" onclick="openAddPartPopup()">＋ Thêm mã mới</button></div>
       <div style="font-size:13px; color:var(--muted); margin-bottom:14px;">Các thao tác dưới đây ghi đè dữ liệu hàng loạt. Làm lần lượt từ trên xuống. Chỉ người được cấp quyền Kiểm kê mới thấy tab này.</div>
       <div style="display:flex; flex-direction:column; gap:12px;">
         <div id="nxtLockPanel" style="border:1px solid #cbd5e1; background:#f8fafc; border-radius:12px; padding:14px 16px;">
@@ -4658,6 +4658,27 @@
   </div>
 </div>
 
+
+<!-- Ver 360: Thêm mã phụ tùng mới -->
+<div class="modal-backdrop no-print" id="addPartModal">
+  <div class="modal" style="max-width: 460px;">
+    <div class="modal-header">
+      <h3>＋ Thêm mã phụ tùng mới</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeAddPartPopup()">✕</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">Dùng cho mã chưa có trong bảng giá. Nhập xong bấm Thêm là dùng được ngay ở phiếu nhập / xuất / báo giá.</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div><label>Mã phụ tùng</label><input type="text" id="apCode" placeholder="Vd: 5D7-F3710-00" autocapitalize="characters" autocomplete="off" style="width:100%; text-transform:uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('apName').focus();}" /></div>
+      <div><label>Tên phụ tùng</label><input type="text" id="apName" placeholder="Tên phụ tùng" autocomplete="off" style="width:100%;" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('apRetail').focus();}" /></div>
+      <div><label>Giá bán lẻ</label><input type="text" id="apRetail" inputmode="numeric" placeholder="0" autocomplete="off" style="width:100%; text-align:right;" oninput="apFmtMoney(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('apDealer').focus();}" /></div>
+      <div><label>Giá đại lý</label><input type="text" id="apDealer" inputmode="numeric" placeholder="0" autocomplete="off" style="width:100%; text-align:right;" oninput="apFmtMoney(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyAddPart();}" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAddPartPopup()">Đóng</button>
+      <button class="btn btn-primary" id="btnApplyAddPart" onclick="applyAddPart()">✓ Thêm mã</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal Cảnh báo trùng số phiếu / hóa đơn nhập -->
 <div class="modal-backdrop no-print" id="dupHistoryModal" style="z-index: 10050;">
@@ -24046,6 +24067,63 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
       showToast("Lỗi đọc bảng giá: " + err.message, true);
     } finally {
       showUpdatingOverlay(false);
+    }
+  }
+
+  // ===== Ver 360: Thêm mã phụ tùng mới (chưa có trong bảng giá) =====
+  function apFmtMoney(el) {
+    const d = String(el.value || "").replace(/[^0-9]/g, "");
+    el.value = d ? Number(d).toLocaleString("vi-VN") : "";
+  }
+  function apNum(id) {
+    return Math.round(Number(String(document.getElementById(id)?.value || "").replace(/[^0-9]/g, "")) || 0);
+  }
+  function openAddPartPopup() {
+    ["apCode", "apName", "apRetail", "apDealer"].forEach(id => { const e = document.getElementById(id); if (e) e.value = ""; });
+    const b = document.getElementById("btnApplyAddPart"); if (b) b.disabled = false;
+    document.getElementById("addPartModal").style.display = "flex";
+    setTimeout(() => document.getElementById("apCode")?.focus(), 50);
+  }
+  function closeAddPartPopup() {
+    document.getElementById("addPartModal").style.display = "none";
+  }
+  async function applyAddPart() {
+    if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    const code = String(document.getElementById("apCode").value || "").replace(/^'+/, "").trim().toUpperCase();
+    const name = String(document.getElementById("apName").value || "").trim();
+    const retail = apNum("apRetail");
+    const dealer = apNum("apDealer");
+    if (!code) return showToast("Vui lòng nhập mã phụ tùng!", true);
+    if (!name) return showToast("Vui lòng nhập tên phụ tùng!", true);
+    if (retail <= 0) return showToast("Vui lòng nhập giá bán lẻ!", true);
+    if (dealer <= 0) return showToast("Vui lòng nhập giá đại lý!", true);
+    const btn = document.getElementById("btnApplyAddPart");
+    btn.disabled = true;
+    try {
+      const { data: ex, error: exErr } = await sb.from("parts_master")
+        .select("part_code, part_name").eq("part_code", code).limit(1);
+      if (exErr) throw new Error(exErr.message);
+      if (ex && ex.length) {
+        btn.disabled = false;
+        return showToast(`Mã ${code} đã có trong bảng giá (${ex[0].part_name || ""}). Nếu cần đổi giá, dùng "Cập nhật bảng giá".`, true);
+      }
+      const { error } = await sb.from("parts_master").insert([{
+        part_code: code, part_name: name,
+        product_group: "", model_year: "", superseded_by: "", part_type: "",
+        vat: 0, retail_price: retail, wholesale_price: dealer
+      }]);
+      if (error) throw new Error(error.message);
+      partsCacheMap.clear();
+      try { partsIdxRefresh(); } catch (_) {}
+      if (window._invFullMetaCache) window._invFullMetaCache.clear();
+      if (window._nxtPmMetaCache) window._nxtPmMetaCache.clear();
+      window._nxtDailyCache = null;
+      closeAddPartPopup();
+      try { logAuditEvent("UPDATE_PRICE_LIST", `Thêm mã mới ${code} - ${name}: giá lẻ ${fmtNum(retail)}, giá đại lý ${fmtNum(dealer)}`); } catch (_) {}
+      showToast(`✔ Đã thêm mã ${code} - ${name}`, false);
+    } catch (err) {
+      btn.disabled = false;
+      showToast("Lỗi thêm mã mới: " + err.message, true);
     }
   }
 
