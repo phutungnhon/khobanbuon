@@ -11016,7 +11016,11 @@
   }
 
   function classifyVoucherBuckets(v, partTypeMap = null) {
-    const r1k = (x) => Math.round(Number(x || 0) / 1000) * 1000;
+    // Làm tròn đối xứng theo giá trị tuyệt đối (tránh Math.round(-93.5) = -93 làm lệch 1.000 ở phiếu NHTL)
+    const r1k = (x) => {
+      const n = Number(x || 0);
+      return (n < 0 ? -Math.round(-n / 1000) : Math.round(n / 1000)) * 1000 || 0;
+    };
     const items = Array.isArray(v?.items) ? v.items : [];
     const t = String(v?.tx_type || "").trim().toUpperCase();
     const isRet = t === "RETURN_CUSTOMER";
@@ -11084,18 +11088,26 @@
     }
 
     if (isRet) {
-      const ggPT = r1k(rawGgPT);
       const ggN = r1k(rawGgN);
       const ggHC = r1k(rawGgHC);
+      let ggPT = r1k(rawGgPT);
+      let dtHTLFinal = dtHTL;
+      // Ưu tiên số đã lưu trên phiếu NHTL (total_amount / discount_amount) để công nợ khớp 100% với màn hình phiếu
+      const storedTot = Math.abs(Number(v?.total_amount || 0));
+      const storedDisc = Math.abs(Number(v?.discount_amount || 0));
+      if (items.length > 0 && storedTot > 0) {
+        dtHTLFinal = -(storedTot + storedDisc);
+        ggPT = -storedDisc - ggN - ggHC;
+      }
       const disc = ggPT + ggN + ggHC;
       const discPct = -r1k(rawPctRet);
       const discPrice = -r1k(rawPriceRet);
-      const cn = dtHTL - disc;
+      const cn = dtHTLFinal - disc;
       const cnN = -(Math.round(rawRevRetN) + ggN);
       const cnHC = -(Math.round(rawRevRetHC) + ggHC);
       const cnPT = cn - cnN - cnHC;
       return {
-        dtPT: 0, dtN: 0, dtHC: 0, dtHTL, dt: dtHTL,
+        dtPT: 0, dtN: 0, dtHC: 0, dtHTL: dtHTLFinal, dt: dtHTLFinal,
         ggPT, ggN, ggHC, disc, discPct, discPrice,
         cnPT, cnN, cnHC, cn
       };
