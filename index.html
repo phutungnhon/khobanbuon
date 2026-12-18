@@ -7313,77 +7313,218 @@
     return Math.abs(item.qty) * Math.round(Number(item.unit_price || 0));
   }
 
+  // Xuất Excel phiếu: bố cục giống bản in "PHIẾU XUẤT KHO" (đầu phiếu + QR, khung khách hàng, bảng Phụ tùng / Nhớt-HC / Tổng, bảng hàng, bằng chữ, chữ ký)
   async function exportVoucherCartExcel() {
-    const items = cart.filter(x => !x.is_draft && x.part_code);
+    // Sắp xếp giống bản in: giá nhập tay (vàng) -> hàng đặt (cam) -> hàng thường; trong mỗi nhóm theo mã phụ tùng
+    const items = cart.filter(x => !x.is_draft && x.part_code).sort((a, b) => {
+      const rankDiff = getItemPriorityRank(a) - getItemPriorityRank(b);
+      if (rankDiff !== 0) return rankDiff;
+      return compareExcelCode(a.part_code, b.part_code);
+    });
     if (!items.length) return showToast("Phiếu chưa có phụ tùng để xuất Excel!", true);
     if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện Excel, hãy thử lại.", true);
 
     const val = id => String(document.getElementById(id)?.value || "").trim();
     const typeEl = document.getElementById("vType");
+    const typeVal = String(typeEl?.value || "");
     const typeText = typeEl?.options[typeEl.selectedIndex]?.text || "";
     const code = val("vCode");
     const dateIso = getSelectedVoucherIso();
     const dmy = fmtDateOnly(dateIso);
     const partner = val("vPartner") || val("vPartnerSelect") || "Khách lẻ";
+    const info = resolvePartnerDisplayInfo({ partner_name: partner });
+    const isInternal = isInternalExportType();
+    const payEl = document.getElementById("vPaymentStatus");
+    const payText = String(PAY_LABELS[payEl?.value] || payEl?.options?.[payEl.selectedIndex]?.text || "").trim() || "Công nợ";
+    const ckPct = Number(getHeaderDiscountPct() || 0);
+    const boxes = [...new Set(items.map(x => String(x.box_no || "").trim()).filter(Boolean))];
+    const title = typeVal === "RETURN_CUSTOMER" ? "PHIẾU NHẬP HÀNG TRẢ LẠI"
+      : (typeVal.startsWith("EXPORT_") ? "PHIẾU XUẤT KHO" : `PHIẾU ${typeText.toUpperCase()}`);
+    const shopName = localStorage.getItem("shop_name") || "KHO PHỤ TÙNG YAMAHA NHƠN";
+    const shopAddr = localStorage.getItem("shop_addr") || "554 Trần Hưng Đạo - Quy Nhơn - Gia Lai";
+    const shopPhone = localStorage.getItem("shop_phone") || "ĐT: 02563 522 522 - Zalo: 0934 628 769";
 
+    // ----- Tổng hợp giống khung Doanh thu / Giảm giá / Công nợ trên màn hình và bản in -----
+    let partRev = 0, partDebt = 0, manualRev = 0, manualDebt = 0, subtotal = 0;
+    items.forEach(it => {
+      const q = Math.abs(Number(it.qty || 0));
+      const rp = isInternal ? 0 : Math.round(Number(it.retail_price || 0));
+      const lineDebt = Number(calcLineTotal(it) || 0);
+      subtotal += lineDebt;
+      if (it.manual_price) { manualRev += q * rp; manualDebt += lineDebt; }
+      else { partRev += q * rp; partDebt += lineDebt; }
+    });
+    const r1k = (x) => Math.round(Number(x || 0) / 1000) * 1000;
+    const partDisc = isInternal ? 0 : r1k(Math.max(0, partRev - partDebt));
+    const manualDisc = isInternal ? 0 : r1k(Math.max(0, manualRev - manualDebt));
+    const totalRev = partRev + manualRev;
+    const totalDisc = isInternal ? 0 : r1k(partDisc + manualDisc);
+    const calcPartDebt = isInternal ? partDebt : Math.max(0, partRev - partDisc);
+    const calcManualDebt = isInternal ? manualDebt : Math.max(0, manualRev - manualDisc);
+    const grand = isInternal ? r1k(subtotal) : Math.max(0, calcPartDebt + calcManualDebt);
+
+    // ----- Workbook -----
+    const FONT = "Arial";
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet("Phieu", {
-      views: [{ state: "frozen", ySplit: 4 }],
-      pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "4:4" }
+      pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0,
+        margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.3, footer: 0.3 } },
+      views: [{ showGridLines: false }]
     });
-    ws.columns = [6, 18, 36, 14, 8, 13, 15, 13, 15].map(width => ({ width }));
-    const thin = { style: "thin", color: { argb: "FF9CA3AF" } };
-    const border = { top: thin, bottom: thin, left: thin, right: thin };
-    const banner = (r, text, font) => {
-      ws.mergeCells(`A${r}:I${r}`);
-      const c = ws.getCell(`A${r}`);
-      c.value = text;
-      c.font = font;
-      c.alignment = { horizontal: "center", vertical: "middle" };
+    ws.columns = [6, 20, 36, 8, 13, 15, 13, 16].map(width => ({ width }));
+    const thin = { style: "thin", color: { argb: "FF334155" } };
+    const allThin = { top: thin, bottom: thin, left: thin, right: thin };
+    const fillOf = (argb) => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
+    const NF = "#,##0";
+    const put = (addr, value, o = {}) => {
+      const c = ws.getCell(addr);
+      c.value = value;
+      c.font = { name: FONT, size: o.size || 11, bold: !!o.bold, italic: !!o.italic, color: { argb: o.color || "FF111827" }, underline: !!o.underline };
+      c.alignment = { horizontal: o.h || "left", vertical: o.v || "middle", wrapText: !!o.wrap };
+      if (o.fill) c.fill = fillOf(o.fill);
+      if (o.border) c.border = o.border;
+      if (o.nf) c.numFmt = o.nf;
+      return c;
     };
-    banner(1, `PHIẾU ${typeText.toUpperCase()}`, { size: 16, bold: true, color: { argb: "FFDC2626" } });
-    banner(2, `Số phiếu: ${code}   •   Ngày: ${dmy}`, { italic: true });
-    banner(3, `Cửa hàng / Khách hàng: ${partner}`, { bold: true });
+    const rich = (parts) => ({ richText: parts.map(([text, bold]) => ({ text, font: { name: FONT, size: 11, bold: !!bold } })) });
 
-    const head = ws.getRow(4);
-    head.values = ["STT", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "VỊ TRÍ", "SL", "GIÁ BÁN LẺ", "DOANH THU", "GIÁ BÁN", "CÔNG NỢ"];
-    head.eachCell(c => {
-      c.font = { bold: true, color: { argb: "FFFFFFFF" } };
-      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
-      c.alignment = { horizontal: "center", vertical: "middle" };
-      c.border = border;
+    // 1-3: đầu phiếu (trái: kho, phải: số phiếu / ngày / thanh toán, QR ở cột H)
+    ws.mergeCells("A1:E1"); put("A1", shopName, { bold: true, size: 14 });
+    ws.mergeCells("A2:E2"); put("A2", shopAddr);
+    ws.mergeCells("A3:E3"); put("A3", shopPhone);
+    ws.mergeCells("F1:G1"); put("F1", rich([["Số phiếu: ", true], [code, false]]), { h: "right" });
+    ws.mergeCells("F2:G2"); put("F2", rich([["Ngày lập: ", true], [dmy, false]]), { h: "right" });
+    ws.mergeCells("F3:G3"); put("F3", rich([["Thanh toán: ", true], [payText, false]]), { h: "right" });
+    [1, 2, 3].forEach(r => { ws.getRow(r).height = 26; });
+    if (typeVal !== "EXPORT_SERVICE") {
+      try {
+        const imgId = wb.addImage({ base64: VOUCHER_QR_BASE64, extension: "png" });
+        ws.addImage(imgId, { tl: { col: 7.08, row: 0.1 }, ext: { width: 92, height: 92 } });
+      } catch (e) { console.warn("Không chèn được QR:", e); }
+    }
+    ["A", "B", "C", "D", "E", "F", "G", "H"].forEach(col => { ws.getCell(`${col}4`).border = { top: thin }; });
+    ws.getRow(4).height = 6;
+
+    // 5: tiêu đề
+    ws.mergeCells("A5:H5"); put("A5", title, { bold: true, size: 14, h: "center" });
+    ws.getRow(5).height = 26;
+
+    // 6-10: khung khách hàng (A:C) + bảng Phụ tùng / Nhớt-HC / Tổng (D:H)
+    const infoLines = [
+      rich([["CH: ", true], [`${info.mskh ? "[" + info.mskh + "] " : ""}${info.name || partner}`, false]]),
+      rich([["Đ.T: ", true], [info.phone || "—", false]]),
+      rich([["TỈNH: ", true], [info.province || "—", false]]),
+      rich([["Đ.C: ", true], [info.address || "—", false]]),
+      rich([["Số Thùng: ", true], [boxes.length ? boxes.join(", ") + " Thùng" : "      Thùng", false], ["      Mức CK: ", true], [`${ckPct}%`, false]])
+    ];
+    infoLines.forEach((v, k) => {
+      const r = 6 + k;
+      ws.mergeCells(`A${r}:C${r}`);
+      put(`A${r}`, v, {});
+      ws.getRow(r).height = 22;
     });
+    for (let r = 6; r <= 10; r++) {
+      const t = r === 6 ? thin : undefined, b = r === 10 ? thin : undefined;
+      ws.getCell(`A${r}`).border = { left: thin, top: t, bottom: b };
+      ws.getCell(`B${r}`).border = { top: t, bottom: b };
+      ws.getCell(`C${r}`).border = { right: thin, top: t, bottom: b };
+    }
 
-    let sumQty = 0, sumRev = 0, sumDebt = 0;
+    const sumLabel = (r, text, fill) => { ws.mergeCells(`D${r}:E${r}`); put(`D${r}`, text, { bold: true, fill, border: allThin }); ws.getCell(`E${r}`).border = allThin; };
+    ws.mergeCells("D6:E6"); put("D6", "", { fill: "FFE2E8F0", border: allThin }); ws.getCell("E6").border = allThin;
+    put("F6", "PHỤ TÙNG", { bold: true, h: "center", fill: "FFDBEAFE", color: "FF1E3A8A", border: allThin });
+    put("G6", "NHỚT - HC", { bold: true, h: "center", fill: "FFFEF3C7", color: "FF78350F", border: allThin });
+    put("H6", "TỔNG", { bold: true, h: "center", fill: "FFCBD5E1", border: allThin });
+    sumLabel(7, "Doanh thu:", "FFF1F5F9");
+    put("F7", partRev, { bold: true, h: "right", fill: "FFEFF6FF", border: allThin, nf: NF });
+    put("G7", manualRev, { bold: true, h: "right", fill: "FFFFFBEB", border: allThin, nf: NF });
+    put("H7", totalRev, { bold: true, h: "right", fill: "FFE2E8F0", color: "FFB91C1C", border: allThin, nf: NF });
+    sumLabel(8, "Giảm giá:", "FFF1F5F9");
+    put("F8", partDisc, { bold: true, h: "right", fill: "FFEFF6FF", color: "FF1E3A8A", border: allThin, nf: NF });
+    put("G8", manualDisc, { bold: true, h: "right", fill: "FFFFFBEB", color: "FF92400E", border: allThin, nf: NF });
+    put("H8", totalDisc, { bold: true, h: "right", fill: "FFF8FAFC", border: allThin, nf: NF });
+    sumLabel(9, "Công nợ:", "FFE2E8F0");
+    put("F9", calcPartDebt, { bold: true, h: "right", fill: "FFDBEAFE", border: allThin, nf: NF });
+    put("G9", calcManualDebt, { bold: true, h: "right", fill: "FFFEF3C7", color: "FF78350F", border: allThin, nf: NF });
+    put("H9", grand, { bold: true, size: 13, h: "right", fill: "FFE2E8F0", color: "FFB91C1C", underline: true, border: allThin, nf: NF });
+    ws.getRow(6).height = 24;
+
+    // 12: tiêu đề bảng hàng
+    const headRow = 12;
+    ws.getRow(11).height = 8;
+    ["STT", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "SL", "GIÁ BÁN LẺ", "DOANH THU", "GIÁ BÁN", "CÔNG NỢ"].forEach((h, k) => {
+      const c = ws.getCell(headRow, k + 1);
+      c.value = h;
+      c.font = { name: FONT, size: 11, bold: true, color: { argb: "FF475569" } };
+      c.fill = fillOf("FFF1F5F9");
+      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      c.border = allThin;
+    });
+    ws.getRow(headRow).height = 32;
+
+    // dòng hàng
     const dupK = dupCodeKeys(items);
+    const first = headRow + 1;
+    let sumQtyAbs = 0, sumRevRows = 0;
     items.forEach((it, i) => {
-      const n = i + 5;
+      const r = first + i;
       const qty = Number(it.qty || 0);
       const retail = Math.round(Number(it.retail_price || 0));
       const price = Math.round(Number(it.unit_price || 0));
       const rev = Math.abs(qty) * retail;
       const debt = Number(calcLineTotal(it) || 0);
-      sumQty += qty; sumRev += rev; sumDebt += debt;
-      const row = ws.addRow([i + 1, it.part_code, it.part_name || "", it.bin_location || "", qty, retail, rev, price, debt]);
-      row.eachCell({ includeEmpty: true }, c => { c.border = border; });
-      row.getCell(2).font = { bold: false };
+      sumQtyAbs += Math.abs(qty); sumRevRows += rev;
+      const nameText = `${it.part_name || ""}${it.box_no ? ` (Thùng: ${it.box_no})` : ""}${it.is_backorder ? " (Hàng đặt)" : ""}`;
+      const rowFill = it.manual_price ? "FFFDE68A" : (it.is_backorder ? "FFFED7AA" : null);
+      [i + 1, it.part_code, nameText, qty, retail, rev, price, debt].forEach((v, k) => {
+        const c = ws.getCell(r, k + 1);
+        c.value = k === 1 ? String(v || "") : v;
+        c.font = { name: k === 1 ? "Consolas" : FONT, size: 11, bold: k === 7, color: { argb: "FF111827" } };
+        c.alignment = { horizontal: (k === 0 || k === 3) ? "center" : (k >= 4 ? "right" : "left"), vertical: "middle" };
+        c.border = allThin;
+        c.numFmt = k === 1 ? "@" : (k >= 3 ? NF : "General");
+        if (rowFill) c.fill = fillOf(rowFill);
+      });
       if (dupK.has(cartCodeKey(it.part_code))) {
-        row.getCell(2).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFCA5A5" } };
-        row.getCell(2).font = { bold: false, color: { argb: "FF7F1D1D" } };
+        const c = ws.getCell(r, 2);
+        c.fill = fillOf("FFFCA5A5");
+        c.font = { name: "Consolas", size: 11, color: { argb: "FF7F1D1D" } };
       }
+      ws.getRow(r).height = 20;
     });
 
-    const last = items.length + 4;
-    const total = ws.addRow(["", "", "TỔNG CỘNG", "",
-      { formula: `SUM(E5:E${last})`, result: sumQty }, "",
-      { formula: `SUM(G5:G${last})`, result: sumRev }, "",
-      { formula: `SUM(I5:I${last})`, result: sumDebt }]);
-    total.eachCell({ includeEmpty: true }, c => {
-      c.border = border;
-      c.font = { bold: true };
-      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF3C7" } };
-    });
-    [5, 6, 7, 8, 9].forEach(k => { ws.getColumn(k).numFmt = "#,##0"; });
+    // dòng tổng cộng
+    const last = first + items.length - 1;
+    const tr = last + 1;
+    ws.mergeCells(`A${tr}:C${tr}`);
+    put(`A${tr}`, "TỔNG CỘNG:", { bold: true, h: "right", border: allThin });
+    ws.getCell(`B${tr}`).border = allThin; ws.getCell(`C${tr}`).border = allThin;
+    put(`D${tr}`, { formula: `SUM(D${first}:D${last})`, result: sumQtyAbs }, { bold: true, h: "center", border: allThin, nf: NF });
+    put(`E${tr}`, "", { border: allThin });
+    put(`F${tr}`, { formula: `SUM(F${first}:F${last})`, result: sumRevRows }, { bold: true, h: "right", border: allThin, nf: '#,##0" đ"' });
+    put(`G${tr}`, "", { border: allThin });
+    put(`H${tr}`, grand, { bold: true, h: "right", border: allThin, nf: '#,##0" đ"' });
+    ws.getRow(tr).height = 24;
+
+    // bằng chữ, câu kiến nghị, chữ ký
+    let r = tr + 1;
+    ws.mergeCells(`A${r}:H${r}`);
+    put(`A${r}`, { richText: [
+      { text: "Bằng chữ: ", font: { name: FONT, size: 11, bold: true, italic: true } },
+      { text: numberToVietnameseWords(grand) + " đồng.", font: { name: FONT, size: 11, italic: true } }
+    ] }, { wrap: true });
+    ws.getRow(r).height = 22;
+    r += 1;
+    ws.mergeCells(`A${r}:H${r}`);
+    put(`A${r}`, "Mọi kiến nghị được chấp thuận trong vòng 03 ngày kể từ khi xuất hàng, ngoài thời hạn trên sẽ không được giải quyết.", { italic: true, h: "center", wrap: true, size: 10.5 });
+    ws.getRow(r).height = 32;
+    r += 2;
+    ws.mergeCells(`A${r}:C${r}`); put(`A${r}`, "Người lập phiếu", { bold: true, h: "center" });
+    ws.mergeCells(`E${r}:H${r}`); put(`E${r}`, "B.P KIỂM TRA", { bold: true, h: "center" });
+    r += 1;
+    ws.mergeCells(`A${r}:C${r}`); put(`A${r}`, "(Ký, ghi rõ họ tên)", { italic: true, h: "center", size: 10.5 });
+    ws.mergeCells(`E${r}:H${r}`); put(`E${r}`, "(Ký, ghi rõ họ tên)", { italic: true, h: "center", size: 10.5 });
+    ws.pageSetup.printArea = `A1:H${r + 3}`;
 
     const buf = await wb.xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
