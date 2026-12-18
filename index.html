@@ -5547,6 +5547,19 @@
   };
 
   function isAdminUser() { return !!currentUser && currentUser.role === "admin"; }
+  // Người lập phiếu = tên đăng nhập của người đang đăng nhập (chưa đăng nhập thì dùng "thukho" như cũ)
+  function getActorName() { return String((currentUser && currentUser.username) || "").trim() || "thukho"; }
+  function applyCreatorField() {
+    ["vUser", "impUser"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = getActorName();
+      if (currentUser) {
+        el.readOnly = !isAdminUser();   // nhân viên thường không sửa được; admin vẫn sửa được
+        el.title = el.readOnly ? "Người lập = tên đăng nhập" : "Người lập (admin có thể sửa)";
+      }
+    });
+  }
   function canSp(k) { return !!currentUser && (isAdminUser() || Number(currentUser.specials?.[k]) === 1); }
   function can(tab, act) {
     if (!currentUser) return false;
@@ -5657,6 +5670,7 @@
     if (!currentUser) return;
     const badge = document.getElementById("authUserBadge");
     if (badge) { badge.style.display = ""; badge.textContent = "👤 " + (currentUser.full_name || currentUser.username); }
+    applyCreatorField();
     const lo = document.getElementById("authLogoutBtn");
     if (lo) lo.style.display = "";
     const kkBtn = document.getElementById("btnGoKiemKe");
@@ -8093,6 +8107,7 @@
     const prevExpDate = localStorage.getItem("last_export_voucher_date") || document.getElementById("vDate")?.value || toInputDate(new Date());
     setVoucherDateIso(prevExpDate);
     cart = [createEmptyCartRow()];
+    try { applyCreatorField(); } catch (_) {}
     document.getElementById("vPartnerSelect").value = "";
     if (document.getElementById("vPartnerMskh")) document.getElementById("vPartnerMskh").value = "";
     document.getElementById("vPartner").value = "";
@@ -15523,7 +15538,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         unit_price: it.unit_price,
         ref_doc_code: docCode,
         note: `Tồn đầu kho ngày ${dispDate}`,
-        created_by: "thukho",
+        created_by: getActorName(),
         created_at: openingTs
       }));
 
@@ -15593,7 +15608,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         })),
         payment_status: "PAID_CASH",
         status: "ACTIVE",
-        created_by: "thukho",
+        created_by: getActorName(),
         created_at: openingTs
       });
 
@@ -15726,7 +15741,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             unit_price: 0,
             ref_doc_code: refCode,
             note: `Tự cộng tồn đầu ngày ${dispDate} (+${fmtNum(it.add_qty)} -> ${fmtNum(nextQty)})`,
-            created_by: "thukho",
+            created_by: getActorName(),
             created_at: openingTs
           });
         }
@@ -16540,7 +16555,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         unit_price: 0,
         ref_doc_code: "HUY-" + code,
         note: `Hủy phiếu ${code}: ${args.p_reason || "Hủy phiếu"} (cho phép tồn âm)`,
-        created_by: args.p_cancelled_by || "thukho",
+        created_by: args.p_cancelled_by || getActorName(),
         created_at: nowIso
       }));
       for (let i = 0; i < ledgerRows.length; i += 300) {
@@ -16564,7 +16579,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const { error: sErr } = await sb.from("stock_vouchers").update({
         status: "CANCELLED",
         cancel_reason: args.p_reason || "Hủy phiếu",
-        cancelled_by: args.p_cancelled_by || "thukho",
+        cancelled_by: args.p_cancelled_by || getActorName(),
         cancelled_at: nowIso
       }).eq("voucher_code", code);
       if (sErr) {
@@ -19065,6 +19080,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   }
 
   function resetImportVoucherForm() {
+    try { applyCreatorField(); } catch (_) {}
     editingOldImportCode = null;
     originalEditingImportObj = null;
     _forceShowImpDraft = true;
@@ -22979,7 +22995,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         unit_price: 0,
         ref_doc_code: docCode,
         note: `${noteText} (Tồn chốt: ${e.qty_on_hand}${e.bin_location ? ", Kệ: " + e.bin_location : ""})`,
-        created_by: "thukho",
+        created_by: getActorName(),
         created_at: tsIso
       }));
 
@@ -23101,7 +23117,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         unit_price: 0,
         ref_doc_code: snapCode,
         note: `Xóa tồn đầu tháng ${monthLabel} (đặt về 0)`,
-        created_by: "thukho",
+        created_by: getActorName(),
         created_at: snapTsIso
       }));
       for (let i = 0; i < zeroRows.length; i += 300) {
@@ -23264,7 +23280,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           unit_price: 0,
           ref_doc_code: snapCode,
           note: `Xóa tồn cũ & cập nhật tồn mới ngày ${dispDate} theo file Excel`,
-          created_by: "thukho",
+          created_by: getActorName(),
           created_at: endOfDayIso
         })),
         ...zeroOutOldCodes.map(c => ({
@@ -23274,7 +23290,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           unit_price: 0,
           ref_doc_code: snapCode,
           note: `Xóa tồn cũ về 0 ngày ${dispDate} (không có trong file Excel mới)`,
-          created_by: "thukho",
+          created_by: getActorName(),
           created_at: endOfDayIso
         }))
       ];
