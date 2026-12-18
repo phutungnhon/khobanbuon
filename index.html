@@ -642,7 +642,7 @@
     .soan-p td.sp-mono { font-size: 14.5px; font-weight: 400; }
     .soan-p tr.sp-alt td { background: #d1d5db !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .soan-p { padding: 0 1px; }
-    .soan-p .sp-num { text-align: right; font-weight: 700; }
+    .soan-p .sp-num { text-align: left; font-weight: 700; }
     .soan-p .sp-foot { margin-top: 8px; font-size: 12px; font-weight: 700; }
     @media print {
       body.print-soan > *:not(#soanPrintArea) { display: none !important; }
@@ -9913,7 +9913,7 @@
         <td class="ctr p-full-val">${i + 1}</td>
         <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:bold;">${escapeHtml(it.part_code)}</td>
         <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}</td>
-        <td class="ctr p-full-val">${fmtNum(qty)}</td>
+        <td class="p-full-val" style="text-align:left;">${fmtNum(qty)}</td>
         ${showRetail ? `<td class="num p-full-val">${fmtNum(retail)}</td>` : ""}
         ${showRev ? `<td class="num p-full-val"${showCk ? "" : ` style="font-weight:bold;"`}>${fmtNum(rev)}</td>` : ""}
         ${showSell ? `<td class="num p-full-val">${fmtNum(sell)}</td>` : ""}
@@ -9947,7 +9947,7 @@
           ${rowsHtml}
           <tr>
             <td colspan="3" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>
-            <td class="ctr" style="font-weight:bold;">${fmtNum(totQty)}</td>
+            <td style="text-align:left; font-weight:bold;">${fmtNum(totQty)}</td>
             ${showRetail ? `<td></td>` : ""}
             ${showRev ? `<td class="num p-full-val" style="font-weight:bold;">${fmtNum(totRev)}</td>` : ""}
             ${showSell ? `<td></td>` : ""}
@@ -14150,7 +14150,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           <td class="ctr p-full-val">${idx}</td>
           <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:normal;">${escapeHtml(it.part_code)}</td>
           <td class="p-one-line">${escapeHtml(it.part_name || "")}</td>
-          <td class="ctr p-full-val">${fmtNum(q)}</td>
+          <td class="p-full-val" style="text-align:left;">${fmtNum(q)}</td>
           ${f.retail ? `<td class="num p-full-val">${fmtNum(rp)}</td>` : ""}
           ${f.rev ? `<td class="num p-full-val" style="${red} font-weight:bold;">${neg(q * rp)}</td>` : ""}
           ${f.sell ? `<td class="num p-full-val">${fmtNum(sp)}</td>` : ""}
@@ -14167,7 +14167,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           ${body}
           <tr class="p-total-row">
             <td colspan="3" style="text-align:right; font-weight:bold; ${red}">TỔNG TRẢ LẠI:</td>
-            <td class="ctr" style="font-weight:bold; ${red}">${fmtNum(ctx.qty)}</td>
+            <td style="text-align:left; font-weight:bold; ${red}">${fmtNum(ctx.qty)}</td>
             ${f.retail ? `<td></td>` : ""}
             ${f.rev ? `<td class="num p-full-val" style="font-weight:bold; ${red}">${neg(ctx.rev)} đ</td>` : ""}
             ${f.sell ? `<td></td>` : ""}
@@ -14278,7 +14278,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             <td class="ctr p-one-line">${idx + 1}</td>
             <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:normal;${dupPrint(it)}">${escapeHtml(it.part_code)}</td>
             <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}${it.box_no ? ` <em>(Thùng: ${escapeHtml(it.box_no)})</em>` : ""}</td>
-            <td class="ctr p-one-line" style="font-weight:bold; font-size:12.5px;">${fmtNum(q)}</td>
+            <td class="p-one-line" style="text-align:left; font-weight:bold; font-size:12.5px;">${fmtNum(q)}</td>
             <td class="ctr p-one-line">${fmtNum(it.tk_qty)}</td>
             <td class="ctr p-one-line" style="font-weight:bold;">${escapeHtml(it.bin_location || "—")}</td>
           </tr>
@@ -14345,7 +14345,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             ${pickRowsHtml}
             <tr>
               <td colspan="3" style="text-align:right; font-weight:bold;">TỔNG CỘNG (${rawItems.length} mã):</td>
-              <td class="ctr" style="font-weight:bold; font-size:13px;">${fmtNum(totalPickQty)}</td>
+              <td style="text-align:left; font-weight:bold; font-size:13px;">${fmtNum(totalPickQty)}</td>
               <td colspan="2"></td>
             </tr>
           </tbody>
@@ -14405,7 +14405,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           <td class="ctr p-full-val">${idx + 1}</td>
           <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:normal;${dupPrint(it)}">${escapeHtml(it.part_code)}</td>
           <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}${it.box_no ? ` <em>(Thùng: ${escapeHtml(it.box_no)})</em>` : ""}</td>
-          <td class="ctr p-full-val">${fmtNum(q)}</td>
+          <td class="p-full-val" style="text-align:left;">${fmtNum(q)}</td>
           ${showRetailCol ? `<td class="num p-full-val">${fmtNum(rp)}</td>` : ""}
           ${effRevCol ? `<td class="num p-full-val" style="${!showDiscountMode ? 'font-weight:bold;' : ''}">${fmtNum(q * rp)}</td>` : ""}
           ${effSellCol ? `<td class="num p-full-val">${fmtNum(sp)}</td>` : ""}
@@ -14523,7 +14523,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           ${debtRowsHtml}
           <tr class="p-total-row">
             <td colspan="3" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>
-            <td class="ctr" style="font-weight:bold;">${fmtNum(totalQty)}</td>
+            <td style="text-align:left; font-weight:bold;">${fmtNum(totalQty)}</td>
             ${showRetailCol ? `<td></td>` : ""}
             ${effRevCol ? `<td class="num p-full-val" style="font-weight:bold; ${!showDiscountMode ? 'font-size:13.5px;' : ''}">${fmtNum(totalRev)} đ</td>` : ""}
             ${effSellCol ? `<td></td>` : ""}
