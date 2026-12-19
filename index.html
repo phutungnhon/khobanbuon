@@ -2247,6 +2247,31 @@
   .hx-row:hover .hx-i { color:inherit; }
   .hx-tag { background:#ecfdf3; color:#067647; border:1px solid #abefc6; }
 
+  /* Phiếu xuất: căn đều nhãn và ô nhập trên hàng đầu phiếu */
+  #pane-voucher #vHeadRow label { display:block; font-size:12.5px !important; font-weight:600; line-height:18px; height:18px; margin:0 0 4px !important; white-space:nowrap; color:#475467; }
+  #pane-voucher #vHeadRow input:not([type=hidden]), #pane-voucher #vHeadRow select, #pane-voucher #vPartnerSelect { height:38px !important; box-sizing:border-box; font-size:14px !important; }
+  #pane-voucher #vPartnerSelect { font-weight:500; }
+  #pane-voucher #vHeadRow .v-date-btn, #pane-voucher #btnSavePartnerCk { height:38px !important; box-sizing:border-box; }
+  #pane-voucher #vHeadRow .v-date-btn:hover { background:#eff4ff !important; border-color:#1d4ed8 !important; }
+  body.dark-mode #pane-voucher #vHeadRow label { color:#98a2b3; }
+  body.dark-mode #pane-voucher #vHeadRow .v-date-btn { background:#14213a !important; border-color:#243452 !important; color:#f2f4f7 !important; }
+
+  /* Menu gom nút - Khách sỉ & Công nợ */
+  .pt-wrap { position:relative; display:inline-block; }
+  .pt-menu-btn.open { background:#eff4ff; border-color:#1d4ed8; color:#1d4ed8; }
+  .pt-menu { display:none; position:absolute; top:calc(100% + 4px); right:0; min-width:290px; background:#fff; border:1px solid #d0d5dd; border-radius:10px; padding:5px; z-index:90; box-shadow:0 12px 28px rgba(16,24,40,.16); text-align:left; }
+  .pt-menu.show { display:block; }
+  .pt-it { padding:8px 11px; border-radius:7px; font-size:13px; font-weight:600; color:#101828; cursor:pointer; }
+  .pt-it:hover { background:#f2f4f7; }
+  .pt-it small { display:block; font-size:11px; font-weight:400; color:#667085; margin-top:1px; }
+  .pt-it.pt-red, .pt-it.pt-red small { color:#b42318; }
+  .pt-sep { height:1px; background:#eaecf0; margin:4px 6px; }
+  body.dark-mode .pt-menu { background:#0f1a2e; border-color:#243452; }
+  body.dark-mode .pt-it { color:#f2f4f7; }
+  body.dark-mode .pt-it:hover { background:#14213a; }
+  body.dark-mode .pt-it small { color:#98a2b3; }
+  body.dark-mode .pt-menu-btn.open { background:rgba(82,139,255,.16); color:#84adff; }
+
   .btn-newvoucher { background:#16a34a !important; color:#fff !important; border:1px solid #15803d !important; font-weight:700 !important; box-shadow:0 2px 6px rgba(22,163,74,.35) !important; }
   .btn-newvoucher:hover { background:#15803d !important; }
 
@@ -2621,7 +2646,7 @@
             <label style="white-space:nowrap;">CK KH (%)</label>
             <input type="number" id="vHeaderDiscountPct" min="0" max="100" step="0.5" value="0" style="width:100%; min-width:0; font-weight:700; color:var(--primary);" oninput="onHeaderDiscountInput()" />
           </div>
-          <button type="button" class="btn btn-soft" style="flex:0 0 auto; white-space:nowrap; height:34px;" id="btnSavePartnerCk" onclick="saveHeaderDiscountToPartner()" title="Lưu mức chiết khấu này vào thông tin khách hàng">Lưu CK</button>
+          <button type="button" class="btn btn-soft" style="flex:0 0 auto; white-space:nowrap; height:34px;" id="btnSavePartnerCk" onclick="saveHeaderDiscountToPartner()" title="Lưu mức chiết khấu này vào thông tin khách hàng (không lưu phiếu)">Lưu CK cho khách</button>
         </div>
 
         <div id="vHeadGrid" style="display:grid; grid-template-columns: 1.6fr 1.2fr 1.1fr 1.4fr 1fr; gap:8px; margin-bottom:8px;">
@@ -2642,8 +2667,8 @@
                 oninput="onManualDateDisplayInput(this.value)"
                 onblur="syncDateDisplayFromIso()"
                 onkeydown="handleDateTextKeydown(event, 'vDate', 'vDateDisplay', (iso) => { if(iso) persistLastExportVoucherDate(iso); if(iso) onExportDateChanged(); })" />
-              <button type="button" onclick="openDatePickerFor('vDate')" title="Mở lịch chọn ngày"
-                style="padding:6px 8px; border:1px solid var(--border); border-radius:4px; background:#f8fafc; cursor:pointer; font-size:11px; line-height:1; flex-shrink:0; color:#64748b;">▾</button>
+              <button type="button" class="v-date-btn" onclick="openDatePickerFor('vDate')" title="Mở lịch chọn ngày"
+                style="padding:0 9px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; cursor:pointer; font-size:15px; line-height:1; flex-shrink:0; color:#475467;">📅</button>
               <input type="date" id="vDate" onchange="onNativeDatePicked(this.value)"
                 style="position:absolute; right:30px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
             </div>
@@ -3288,17 +3313,18 @@
     <div class="card">
       <div class="card-title">
         <span>Theo dõi Công nợ &amp; Danh bạ Khách sỉ <span id="partnerCountBadge" class="badge badge-import" style="margin-left:4px;">0</span></span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-muted btn-sm" onclick="resetPartnersTabToInitial()">↻ Tạo lại</button>
-          <button class="btn btn-muted btn-sm" style="color:#b91c1c; border-color:#fca5a5;" onclick="clearAllPartnersOpeningDebtOfPeriod()" title="Xóa toàn bộ Nợ cũ đầu kỳ của tất cả khách sỉ về 0 để chốt lại tồn đầu kỳ báo cáo mới">🗑 Xóa hết tồn đầu</button>
-          <button class="btn btn-soft btn-sm" onclick="openPartnerOpeningDebtModal()" title="Chốt lại tồn đầu (Nợ cũ đầu kỳ) chính xác tại ngày đầu kỳ báo cáo từ Excel">📥 Nhập lại tồn đầu</button>
-          <button class="btn btn-primary btn-sm" onclick="openPartnerModal()">+ Thêm khách hàng</button>
-          <button class="btn btn-success btn-sm" onclick="exportPartnersListExcel()" title="Tải Excel danh sách cửa hàng (MSKH, SĐT, Địa chỉ, Tỉnh, CK)">📗 Tải danh sách CH</button>
-          <button class="btn btn-success btn-sm" onclick="exportPartnersDebtSummaryExcel()" title="Xuất Excel bảng tổng hợp công nợ đang hiển thị">⬇ Xuất Excel</button>
-          <button class="btn btn-outline btn-sm" style="border-color:#0f766e; color:#0f766e;" onclick="printPartnersReconciliation()" title="In biên bản đối chiếu công nợ cuối tháng">📑 Đối chiếu cuối tháng</button>
-          <button class="btn btn-outline btn-sm" onclick="printPartnersDebtSheet()" title="In phiếu công nợ cho cửa hàng đang lọc">🖨️ In phiếu công nợ</button>
-          <span style="position:relative; display:inline-block;">
-            <button class="btn btn-success btn-sm" onclick="toggleAllDebtExcelMenu(event)" title="Xuất Excel công nợ chi tiết cho tất cả cửa hàng đang hiển thị trong bảng (không cần mở xem trước)">⬇ Xuất Excel công nợ chi tiết ▾</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary btn-sm" onclick="openPartnerModal()">+ Thêm khách</button>
+          <span class="pt-wrap">
+            <button class="btn btn-outline btn-sm pt-menu-btn" onclick="togglePtMenu(event,'ptMenuExcel')">📗 Xuất Excel ▾</button>
+            <div class="pt-menu" id="ptMenuExcel">
+              <div class="pt-it" onclick="closePtMenus(); exportPartnersDebtSummaryExcel()">Công nợ tổng hợp<small>Bảng đang hiển thị trên màn hình</small></div>
+              <div class="pt-it" onclick="closePtMenus(); toggleAllDebtExcelMenu(event)">Công nợ chi tiết từng khách…<small>Chọn 1 file nhiều sheet hoặc mỗi khách 1 file (.zip)</small></div>
+              <div class="pt-it" onclick="closePtMenus(); exportAllActivePartnersDebtWorkbooks()">Sổ chi tiết từng đơn<small>Mẫu Tổng + từng đơn theo ngày DD-MM</small></div>
+              <div class="pt-sep"></div>
+              <div class="pt-it" onclick="closePtMenus(); exportPartnersListExcel()">Danh sách khách<small>MSKH, SĐT, địa chỉ, tỉnh, chiết khấu</small></div>
+            </div>
+            <span style="position:absolute; right:0; top:100%; width:0; height:0;">
             <div id="allDebtExcelMenu" style="display:none; position:absolute; top:calc(100% + 4px); right:0; width:330px; background:#fff; border:1px solid var(--border); border-radius:8px; box-shadow:0 8px 20px rgba(16,42,67,.18); z-index:80; overflow:hidden; text-align:left;">
               <div id="allDebtExcelInfo" style="padding:7px 12px; font-size:11.5px; color:var(--muted); border-bottom:1px solid #eef2f6;"></div>
               <div class="partner-dropdown-item" style="display:block; background:#ecfdf5;" onmousedown="exportAllDebtSheetsExcel('single-file')"><div style="font-weight:700;">1 file, mỗi khách 1 sheet</div><div style="font-size:11px; color:var(--muted); font-weight:400;">Thêm sheet Tổng hợp ở đầu file (mặc định)</div></div>
@@ -3306,19 +3332,35 @@
               <label style="display:flex; gap:6px; align-items:center; margin:0; padding:8px 12px; font-size:12.5px; cursor:pointer; border-top:1px solid #eef2f6;"><input type="checkbox" id="allDebtOnlyActive" checked style="width:auto; margin:0;" /> Chỉ khách có phát sinh trong kỳ hoặc còn nợ cuối kỳ</label>
             </div>
           </span>
-          <button class="btn btn-primary btn-sm" onclick="runPartnersQuery()">🔍 Truy xuất</button>
+          </span>
+          <span class="pt-wrap">
+            <button class="btn btn-outline btn-sm pt-menu-btn" onclick="togglePtMenu(event,'ptMenuPrint')">🖨️ In ▾</button>
+            <div class="pt-menu" id="ptMenuPrint">
+              <div class="pt-it" onclick="closePtMenus(); printPartnersDebtSheet()">Phiếu công nợ<small>Cho khách đang lọc</small></div>
+              <div class="pt-it" onclick="closePtMenus(); printPartnersReconciliation()">Biên bản đối chiếu cuối tháng</div>
+            </div>
+          </span>
+          <span class="pt-wrap">
+            <button class="btn btn-outline btn-sm pt-menu-btn" onclick="togglePtMenu(event,'ptMenuOpening')">📅 Tồn đầu kỳ ▾</button>
+            <div class="pt-menu" id="ptMenuOpening">
+              <div class="pt-it" onclick="closePtMenus(); openPartnerOpeningDebtModal()">Nhập tồn đầu từ Excel<small>Chốt Nợ cũ đầu kỳ theo ngày đầu kỳ báo cáo</small></div>
+              <div class="pt-sep"></div>
+              <div class="pt-it pt-red" onclick="closePtMenus(); clearAllPartnersOpeningDebtOfPeriod()">Xóa hết tồn đầu<small>Đưa Nợ cũ đầu kỳ của mọi khách sỉ về 0</small></div>
+            </div>
+          </span>
+          <button class="btn btn-muted btn-sm" onclick="resetPartnersTabToInitial()" title="Đưa bộ lọc danh bạ về mặc định">↻ Làm mới</button>
         </div>
       </div>
 
       <!-- Thanh lọc kỳ báo cáo & cửa hàng -->
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; padding:10px 12px; background:var(--primary-light); border:1px solid var(--border); border-radius:8px;">
         <label style="margin:0; font-weight:700; color:var(--primary); white-space:nowrap;">📅 Kỳ báo cáo:</label>
-        <span style="display:inline-flex; align-items:center; gap:4px;">
+        <span style="display:none; align-items:center; gap:4px;">
           <select id="partnerExportMonthM" style="width:105px;" onchange="syncVnMonthInput('partnerExportMonth','partnerExportMonthM','partnerExportMonthY',onPartnerExportMonthChange)"></select>
           <select id="partnerExportMonthY" style="width:84px;" onchange="syncVnMonthInput('partnerExportMonth','partnerExportMonthM','partnerExportMonthY',onPartnerExportMonthChange)"></select>
           <input type="hidden" id="partnerExportMonth" />
         </span>
-        <div style="display:inline-flex; align-items:center; gap:4px; position:relative; width:145px;">
+        <div style="display:inline-flex; align-items:center; gap:4px; position:relative; width:176px;">
           <input type="text" id="ptFromDateDisplay" placeholder="dd/mm/yyyy" maxlength="10" title="Từ ngày (dd/mm/yyyy)"
             style="font-variant-numeric:tabular-nums; flex:1; min-width:0;"
             oninput="onDdMmYyyyInput('ptFromDate', 'ptFromDateDisplay', this.value, null)"
@@ -3329,7 +3371,7 @@
             style="position:absolute; right:30px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
         </div>
         <span style="color:var(--muted);">→</span>
-        <div style="display:inline-flex; align-items:center; gap:4px; position:relative; width:145px;">
+        <div style="display:inline-flex; align-items:center; gap:4px; position:relative; width:176px;">
           <input type="text" id="ptToDateDisplay" placeholder="dd/mm/yyyy" maxlength="10" title="Đến ngày (dd/mm/yyyy)"
             style="font-variant-numeric:tabular-nums; flex:1; min-width:0;"
             oninput="onDdMmYyyyInput('ptToDate', 'ptToDateDisplay', this.value, null)"
@@ -3352,18 +3394,19 @@
         <select id="partnerProvinceFilter" style="width:155px;" onchange="renderPartnersTable()">
           <option value="">-- Tất cả Tỉnh --</option>
         </select>
+        <button class="btn btn-success btn-sm" onclick="runPartnersQuery()" title="Truy xuất công nợ theo kỳ và bộ lọc đang chọn">🔍 Xem báo cáo</button>
       </div>
 
       <!-- Thanh tùy chọn lọc nhanh & tải sổ từng đơn -->
       <div style="display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:13px;">
         <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; font-weight:600; color:#334155; white-space:nowrap;">
-          <input type="checkbox" id="ptHideZeroChk" checked onchange="renderPartnersTable()" style="width:15px; height:15px; margin:0; flex-shrink:0;" /> <span>Ẩn cửa hàng không có số liệu</span>
+          <input type="checkbox" id="ptHideZeroChk" checked onchange="renderPartnersTable()" style="width:15px; height:15px; margin:0; flex-shrink:0;" /> <span>Ẩn khách không có số liệu</span>
         </label>
         <label style="display:inline-flex; align-items:center; gap:5px; margin:0; cursor:pointer; font-weight:600; color:#b91c1c; white-space:nowrap;">
-          <input type="checkbox" id="ptOnlyDebtChk" onchange="renderPartnersTable()" style="width:15px; height:15px; margin:0; flex-shrink:0;" /> <span>Chỉ cửa hàng còn nợ cuối kỳ</span>
+          <input type="checkbox" id="ptOnlyDebtChk" onchange="renderPartnersTable()" style="width:15px; height:15px; margin:0; flex-shrink:0;" /> <span>Chỉ khách còn nợ cuối kỳ</span>
         </label>
-        <button type="button" class="btn btn-outline btn-sm" id="btnPartnerActiveFilter" onclick="togglePartnerActiveInMonth()">📌 Lọc CH phát sinh trong kỳ</button>
-        <button type="button" class="btn btn-success btn-sm" id="btnExportAllPartnersXlsx" onclick="exportAllActivePartnersDebtWorkbooks()" title="Tải file Excel sổ công nợ (mẫu Tổng + từng đơn DD-MM)">⬇ Tải sổ chi tiết từng đơn</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnPartnerActiveFilter" onclick="togglePartnerActiveInMonth()">📌 Chỉ khách phát sinh trong kỳ</button>
+        <button type="button" class="btn btn-success btn-sm" id="btnExportAllPartnersXlsx" style="display:none;" onclick="exportAllActivePartnersDebtWorkbooks()" title="Tải file Excel sổ công nợ (mẫu Tổng + từng đơn DD-MM)">⬇ Tải sổ chi tiết từng đơn</button>
         <span id="partnerMonthStatusBadge" style="font-size:12px; color:var(--muted); margin-left:auto;"></span>
       </div>
 
@@ -11824,6 +11867,7 @@
     try {
       await loadPartners(true);
       await loadPartnersDebtSummary();
+      if (window._partnerOnlyActiveInMonth) { try { await ensurePartnerMonthVouchersLoaded(false); } catch (_) {} }
       renderPartnersTable();
     } finally {
       showUpdatingOverlay(false);
@@ -12805,6 +12849,22 @@
     if (m && m.style.display === "block" && !m.parentElement.contains(e.target)) m.style.display = "none";
   });
 
+  // Menu gom nút ở thanh công cụ Khách sỉ & Công nợ (Xuất Excel / In / Tồn đầu kỳ)
+  function closePtMenus() {
+    document.querySelectorAll(".pt-menu.show").forEach(m => m.classList.remove("show"));
+    document.querySelectorAll(".pt-menu-btn.open").forEach(b => b.classList.remove("open"));
+  }
+  function togglePtMenu(ev, id) {
+    if (ev) ev.stopPropagation();
+    const m = document.getElementById(id);
+    if (!m) return;
+    const was = m.classList.contains("show");
+    closePtMenus();
+    const am = document.getElementById("allDebtExcelMenu"); if (am) am.style.display = "none";
+    if (!was) { m.classList.add("show"); const bt = m.parentElement && m.parentElement.querySelector(".pt-menu-btn"); if (bt) bt.classList.add("open"); }
+  }
+  document.addEventListener("click", closePtMenus);
+
   function debtBuildExportItems(partners) {
     const debtMap = window._partnerDebtSummaryMap || new Map();
     return partners.map(p => {
@@ -12918,17 +12978,42 @@
     return { y, m, mm: String(m).padStart(2, "0"), key: val };
   }
 
+  // Kỳ báo cáo theo Từ ngày → Đến ngày (không còn chọn Tháng/Năm). Thiếu/sai ngày thì lùi về cả tháng đang lưu.
+  function getPartnerPeriod() {
+    const f = document.getElementById("ptFromDate")?.value || "";
+    const t = document.getElementById("ptToDate")?.value || "";
+    const okD = x => /^\d{4}-\d{2}-\d{2}$/.test(x);
+    if (okD(f) && okD(t) && f <= t) {
+      const [y, m] = f.split("-").map(Number);
+      const vnD = x => x.split("-").reverse().join("/");
+      return {
+        y, m, mm: String(m).padStart(2, "0"), key: `${f}_${t}`,
+        pFrom: new Date(`${f}T00:00:00+07:00`).toISOString(),
+        pTo: new Date(`${t}T23:59:59.999+07:00`).toISOString(),
+        label: `${vnD(f)} → ${vnD(t)}`
+      };
+    }
+    const ym = getPartnerExportYearMonth();
+    if (!ym) return null;
+    const lastDay = new Date(ym.y, ym.m, 0).getDate();
+    return {
+      ...ym,
+      pFrom: new Date(`${ym.y}-${ym.mm}-01T00:00:00+07:00`).toISOString(),
+      pTo: new Date(`${ym.y}-${ym.mm}-${String(lastDay).padStart(2, "0")}T23:59:59.999+07:00`).toISOString(),
+      label: `T${ym.mm}/${ym.y}`
+    };
+  }
+
   async function ensurePartnerMonthVouchersLoaded(forceReload = false, withItems = false) {
     if (!sb) { showToast("Chưa kết nối Supabase!", true); return null; }
-    const ym = getPartnerExportYearMonth();
-    if (!ym) { showToast("Vui lòng chọn Tháng xuất sổ!", true); return null; }
+    const ym = getPartnerPeriod();
+    if (!ym) { showToast("Vui lòng chọn Từ ngày - Đến ngày!", true); return null; }
     const cacheTag = `${ym.key}_${withItems ? "FULL" : "LITE"}`;
     if (!forceReload && window._partnerMonthCacheKey === cacheTag && window._partnerMonthVoucherMap) {
       return { ym, map: window._partnerMonthVoucherMap };
     }
-    const lastDay = new Date(ym.y, ym.m, 0).getDate();
-    const pFrom = new Date(`${ym.y}-${ym.mm}-01T00:00:00+07:00`).toISOString();
-    const pTo = new Date(`${ym.y}-${ym.mm}-${String(lastDay).padStart(2, "0")}T23:59:59.999+07:00`).toISOString();
+    const pFrom = ym.pFrom;
+    const pTo = ym.pTo;
     const cols = withItems
       ? "voucher_code, tx_type, partner_mskh, partner_name, partner_phone, payment_status, discount_amount, total_amount, items, created_at"
       : "partner_mskh, partner_name, tx_type, payment_status";
@@ -12963,7 +13048,7 @@
     if (badge) {
       let totalV = 0;
       map.forEach(arr => { totalV += arr.length; });
-      badge.textContent = `T${ym.mm}/${ym.y}: ${map.size} cửa hàng phát sinh (${totalV} phiếu xuất & NHTL)`;
+      badge.textContent = `${ym.label}: ${map.size} cửa hàng phát sinh (${totalV} phiếu xuất & NHTL)`;
     }
     return { ym, map };
   }
@@ -12973,10 +13058,10 @@
     if (!btn) return;
     if (window._partnerOnlyActiveInMonth) {
       btn.className = "btn btn-primary btn-sm";
-      btn.textContent = "✔ Đang lọc: CH có phát sinh kỳ";
+      btn.textContent = "✔ Đang lọc: khách phát sinh trong kỳ";
     } else {
       btn.className = "btn btn-outline btn-sm";
-      btn.textContent = "📌 Lọc CH phát sinh trong kỳ";
+      btn.textContent = "📌 Chỉ khách phát sinh trong kỳ";
     }
   }
 
@@ -13542,14 +13627,13 @@
     if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện ExcelJS!", true);
     const cleanName = String(storeName || "").trim();
     if (!cleanName) return;
-    const ym = getPartnerExportYearMonth();
-    if (!ym) return showToast("Vui lòng chọn Tháng xuất sổ!", true);
+    const ym = getPartnerPeriod();
+    if (!ym) return showToast("Vui lòng chọn Từ ngày - Đến ngày!", true);
 
     showUpdatingOverlay(true, `⏳ Đang tạo file công nợ cho ${cleanName}...`);
     try {
-      const lastDay = new Date(ym.y, ym.m, 0).getDate();
-      const pFrom = new Date(`${ym.y}-${ym.mm}-01T00:00:00+07:00`).toISOString();
-      const pTo = new Date(`${ym.y}-${ym.mm}-${String(lastDay).padStart(2, "0")}T23:59:59.999+07:00`).toISOString();
+      const pFrom = ym.pFrom;
+      const pTo = ym.pTo;
       const { data, error } = await sb
         .from("stock_vouchers")
         .select("voucher_code, tx_type, partner_name, partner_phone, payment_status, discount_amount, total_amount, items, created_at")
@@ -13565,7 +13649,7 @@
         return t.startsWith("EXPORT_") || t === "RETURN_CUSTOMER";
       });
       if (list.length === 0) {
-        return showToast(`Cửa hàng "${cleanName}" không có phiếu xuất/NHTL nào trong T${ym.mm}/${ym.y}!`, true);
+        return showToast(`Cửa hàng "${cleanName}" không có phiếu xuất/NHTL nào trong kỳ ${ym.label}!`, true);
       }
       const partnerObj = findPartnerByInputName(cleanName);
       const wb = buildPartnerDebtWorkbook(partnerObj, cleanName, list, ym);
@@ -13623,7 +13707,7 @@
       }
 
       if (targets.length === 0) {
-        return showToast(`Không có cửa hàng nào có phát sinh trong T${ym.mm}/${ym.y} khớp bộ lọc!`, true);
+        return showToast(`Không có cửa hàng nào có phát sinh trong kỳ ${ym.label} khớp bộ lọc!`, true);
       }
 
       targets.sort((a, b) => a.storeName.localeCompare(b.storeName, "vi"));
@@ -22008,6 +22092,11 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const hh = String(d.getHours()).padStart(2, "0");
     const mi = String(d.getMinutes()).padStart(2, "0");
     return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+  }
+
+  // Alias dùng cho tab "Phiếu đã chỉnh sửa" (cùng định dạng dd/mm/yyyy HH:mm)
+  function fmtDateTime(iso) {
+    return fmtDate(iso);
   }
 
 
