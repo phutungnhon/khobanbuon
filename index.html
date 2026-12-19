@@ -3949,8 +3949,7 @@
           <select id="histExportMonthM" style="width:104px; padding:4px 8px; font-size:12.5px;" onchange="syncVnMonthInput('histExportMonth','histExportMonthM','histExportMonthY')"></select>
           <select id="histExportMonthY" style="width:82px; padding:4px 8px; font-size:12.5px;" onchange="syncVnMonthInput('histExportMonth','histExportMonthM','histExportMonthY')"></select>
           <input type="hidden" id="histExportMonth" />
-          <button type="button" class="btn btn-success btn-sm" onclick="exportMonthlyWorkbook('IMPORT')" title="Tạo file NHAP_yyyy_mm.xlsx: 31 sheet ngày + sheet TH">⬇ File NHẬP tháng</button>
-          <button type="button" class="btn btn-success btn-sm" onclick="exportMonthlyWorkbook('EXPORT')" title="Tạo file XUAT_yyyy_mm.xlsx: 31 sheet ngày + sheet T.Hop">⬇ File XUẤT tháng</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="exportMonthlyWorkbook('BOTH')" title="Tải 1 file nén NHAP-XUAT yyyy.mm.zip gồm NHAP yyyy.mm.xlsx và XUAT yyyy.mm.xlsx">⬇ File NHẬP + XUẤT tháng (.zip)</button>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="font-size:12px; font-weight:700; color:var(--text);">🔍 Soi phiếu (sổ cái):</span>
@@ -16762,7 +16761,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const pageSize = 1000;
     let all = [];
     for (let off = 0; off < 20000; off += pageSize) {
-      const { data, error } = await sb.from("stock_vouchers").select("voucher_code, tx_type, partner_name, items, created_at, status")
+      const { data, error } = await sb.from("stock_vouchers").select("voucher_code, tx_type, partner_name, items, created_at, status, payment_status")
         .gte("created_at", pFrom).lte("created_at", pTo)
         .order("created_at", { ascending: true }).range(off, off + pageSize - 1);
       if (error) throw new Error(error.message);
@@ -16782,6 +16781,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const isRet = t === "RETURN_CUSTOMER";
       const ok = kind === "IMPORT" ? (t === "IMPORT" || isRet) : (t === "EXPORT_WHOLESALE" || t === "EXPORT_SERVICE");
       if (!ok) return;
+      // File XUẤT: chỉ phiếu "Đã chuyển hàng" mới tính; phiếu "Đã lưu" (payment_status SV_*) không tính. Ngày theo ngày lập phiếu.
+      if (kind !== "IMPORT" && isSavedPending(v)) return;
       const day = mxVnDay(v.created_at).d;
       (byDay[day] = byDay[day] || []);
       (v.items || []).forEach(it => {
@@ -16795,7 +16796,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           invoice: kind === "IMPORT" ? String(it.invoice_code || (isRet ? cleanCode(v.voucher_code) : "") || "") : cleanCode(v.voucher_code),
           tag: kind === "IMPORT" ? String(it.box_no || (isRet ? ("Khách trả - " + String(v.partner_name || "Khách lẻ").trim()) : "")) : String(v.partner_name || "Khách lẻ").trim(),
           internal: t === "EXPORT_SERVICE",
-          partner: String(v.partner_name || "Khách lẻ").trim()
+          partner: String(v.partner_name || "Khách lẻ").trim(),
+          ptype: String(it.part_type || "").trim()
         });
       });
     });
@@ -16895,6 +16897,77 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     return ws;
   }
 
+  // Sheet "OK": tra Loại phụ tùng theo bảng giá (parts_master.part_type); thiếu thì dùng part_type đã lưu trong dòng phiếu
+  async function mxFillPartTypes(byDay) {
+    const map = new Map();
+    const need = new Set();
+    Object.values(byDay).forEach(arr => arr.forEach(r => { const k = String(r.code || "").trim().toUpperCase(); if (k) need.add(k); }));
+    const todo = [];
+    need.forEach(k => {
+      const c = (typeof partsCacheMap !== "undefined" && partsCacheMap.get(k)) || (window._dsPartTypeCache && window._dsPartTypeCache.get(k)) || null;
+      if (c && String(c.part_type || "").trim()) map.set(k, String(c.part_type).trim());
+      else todo.push(k);
+    });
+    for (let i = 0; i < todo.length; i += 250) {
+      const { data, error } = await sb.from("parts_master").select("part_code, part_type").in("part_code", todo.slice(i, i + 250));
+      if (!error && Array.isArray(data)) {
+        data.forEach(r => {
+          const k = String(r.part_code || "").trim().toUpperCase();
+          const t = String(r.part_type || "").trim();
+          if (k && t) map.set(k, t);
+        });
+      }
+    }
+    Object.values(byDay).forEach(arr => arr.forEach(r => {
+      const k = String(r.code || "").trim().toUpperCase();
+      r.ptype = map.get(k) || r.ptype || "";
+    }));
+  }
+
+  function mxBuildOkSheet(wb, byDay, kind) {
+    const imp = kind === "IMPORT";
+    const FONT = imp ? "Times New Roman" : "Cambria";
+    const ws = wb.addWorksheet("OK", { views: [{ state: "frozen", ySplit: 2 }] });
+    [7.5, 20, 9, 16, 11, 24, 9].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    const heads = ["Ngày", "Mã phụ tùng", "SL", imp ? "THÙNG" : "CỬA HÀNG", "LOẠI", "Mã phụ tùng", "SL"];
+    heads.forEach((h, i) => {
+      const c = ws.getCell(2, i + 1);
+      c.value = h;
+      mxStyle(c, { font: FONT, size: 14, bold: true, border: true, align: "center", wrap: true, fill: imp ? "FF70AD47" : "FFF79646" });
+    });
+    ws.getRow(2).height = 30.75;
+
+    const list = [];
+    for (let d = 1; d <= 31; d++) (byDay[d] || []).forEach(r => list.push({ d: String(d).padStart(2, "0"), r }));
+    const first = 3, last = 2 + list.length;
+    const totals = new Map();
+    list.forEach(x => { const k = x.d + x.r.code; totals.set(k, (totals.get(k) || 0) + x.r.qty); });
+
+    list.forEach((x, i) => {
+      const n = first + i;
+      const key = x.d + x.r.code;
+      const cells = [];
+      for (let c = 1; c <= 7; c++) cells.push(ws.getCell(n, c));
+      cells[0].value = x.d;
+      cells[1].value = x.r.code;
+      cells[2].value = x.r.qty;
+      cells[3].value = x.r.tag || "";
+      cells[4].value = x.r.ptype || "";
+      cells[5].value = { formula: `A${n}&B${n}`, result: key };
+      cells[6].value = { formula: `SUMIF(F$${first}:F$${last},F${n},C$${first}:C$${last})`, result: totals.get(key) };
+      const base = { font: FONT, size: 12, border: true };
+      mxStyle(cells[0], Object.assign({}, base, { nf: "@", align: "center" }));
+      mxStyle(cells[1], Object.assign({}, base, { nf: "@" }));
+      mxStyle(cells[2], Object.assign({}, base, { nf: "#,##0", align: "center" }));
+      mxStyle(cells[3], Object.assign({}, base, { nf: "@" }));
+      mxStyle(cells[4], Object.assign({}, base, { nf: "@" }));
+      mxStyle(cells[5], Object.assign({}, base, { nf: "@" }));
+      mxStyle(cells[6], Object.assign({}, base, { nf: "#,##0", align: "center" }));
+    });
+    ws.autoFilter = `A2:G${Math.max(last, 3)}`;
+    return ws;
+  }
+
   function mxBuildImportSummary(wb, y, m) {
     const FONT = "Times New Roman";
     const ws = wb.addWorksheet("TH", { views: [{ state: "frozen", ySplit: 2, xSplit: 1 }] });
@@ -16930,7 +17003,20 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     return ws;
   }
 
-  function mxBuildExportSummary(wb, y, m, byDay) {
+  // Chuẩn hóa tên tỉnh để so khớp: bỏ dấu (Hoà = Hòa), không phân biệt hoa/thường, bỏ khoảng trắng thừa, bỏ tiền tố "Tỉnh" / "TP." / "Thành phố"
+  function mxNormProvince(x) {
+    return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d")
+      .replace(/[^a-z0-9]+/g, " ").trim().replace(/^(tinh|thanh pho|tp)\s+/, "").trim();
+  }
+  // Trả về tên tỉnh theo cách viết chuẩn của file xuất; không có hoặc không khớp danh sách -> "KHÁC"
+  function mxCanonProvince(raw) {
+    const k = mxNormProvince(raw);
+    if (!k) return "KHÁC";
+    const hit = MX_PROVINCES.find(p => p !== "KHÁC" && mxNormProvince(p) === k);
+    return hit || "KHÁC";
+  }
+
+  function mxBuildExportSummary(wb, y, m, byDay, partners) {
     const FONT = "Times New Roman";
     const ws = wb.addWorksheet("T.Hop", { views: [{ state: "frozen", ySplit: 5, xSplit: 2 }] });
     ws.getColumn(1).width = 19.7; ws.getColumn(2).width = 17.3;
@@ -16939,13 +17025,34 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     for (let c = 35; c <= 43; c++) ws.getColumn(c).width = 14;
 
     // Gom dữ liệu: cửa hàng / nội bộ
+    // Hiển thị ĐỦ đối tác (kể cả không phát sinh): Cửa hàng/CN (BRANCH) -> khối NỘI BỘ; Khách sỉ/lẻ -> khối CỬA HÀNG; Nhà cung cấp bỏ qua.
+    // Tên chỉ xuất hiện 1 lần (không phân biệt hoa/thường); tên không có trong bảng đối tác thì xếp theo loại phiếu như trước.
+    const plist = Array.isArray(partners) ? partners : (typeof partnersList !== "undefined" ? partnersList : []);
+    const typeOf = new Map(), provOf = new Map();
+    plist.forEach(p => {
+      const nm = String(p.name || "").trim(); if (!nm) return;
+      const k = nm.toLowerCase();
+      if (!typeOf.has(k)) { typeOf.set(k, String(p.partner_type || "WHOLESALE").trim().toUpperCase()); provOf.set(k, String(p.province || "").trim().toUpperCase()); }
+    });
     const stores = new Map(), internals = new Map();
+    plist.forEach(p => {
+      const nm = String(p.name || "").trim(); if (!nm) return;
+      const t = typeOf.get(nm.toLowerCase());
+      if (t === "SUPPLIER") return;
+      const tgt = t === "BRANCH" ? internals : stores;
+      if (!tgt.has(nm.toLowerCase())) tgt.set(nm.toLowerCase(), nm);
+    });
     for (let d = 1; d <= 31; d++) (byDay[d] || []).forEach(r => {
-      (r.internal ? internals : stores).set(r.partner, true);
+      const nm = String(r.partner || "").trim(); if (!nm) return;
+      const k = nm.toLowerCase();
+      if (stores.has(k) || internals.has(k)) return;          // đã có từ danh sách đối tác
+      const t = typeOf.get(k);
+      const toInternal = (t && t !== "SUPPLIER") ? t === "BRANCH" : !!r.internal;
+      (toInternal ? internals : stores).set(k, nm);
     });
     const collator = new Intl.Collator("vi");
-    const storeNames = Array.from(stores.keys()).sort(collator.compare);
-    const internalNames = Array.from(internals.keys()).sort(collator.compare);
+    const storeNames = Array.from(stores.values()).sort(collator.compare);
+    const internalNames = Array.from(internals.values()).sort(collator.compare);
     const sEnd = 5 + storeNames.length;           // dòng cuối khối cửa hàng
     const iStart = sEnd + 1;
     const iEnd = sEnd + internalNames.length;      // dòng cuối khối nội bộ
@@ -16993,9 +17100,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           mxStyle(c, { font: FONT, size: 10, border: true, nf: "#,##0" });
         }
         if (isStore) {
-          const p = (typeof partnersList !== "undefined" ? partnersList : []).find(x => (x.name || "").trim().toLowerCase() === name.toLowerCase());
-          let prov = (p && p.province ? String(p.province).trim().toUpperCase() : "");
-          if (MX_PROVINCES.indexOf(prov) < 0) prov = "KHÁC";
+          const prov = mxCanonProvince(provOf.get(String(name).trim().toLowerCase()));
           const pc = ws.getCell(r, 34); pc.value = prov;
           mxStyle(pc, { font: FONT, size: 11, border: true });
         }
@@ -17019,34 +17124,88 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     return ws;
   }
 
+  // Dựng 1 workbook (NHẬP hoặc XUẤT) của tháng từ danh sách phiếu đã tải; trả về null nếu không có dòng hàng nào
+  async function mxFetchPartnersForExport() {
+    try {
+      let all = [];
+      for (let off = 0; off < 20000; off += 1000) {
+        const { data, error } = await sb.from("partners").select("name, province, partner_type").order("name", { ascending: true }).range(off, off + 999);
+        if (error) throw new Error(error.message);
+        all = all.concat(data || []);
+        if (!data || data.length < 1000) break;
+      }
+      return all;
+    } catch (e) {
+      console.warn("Không tải được bảng đối tác, dùng danh sách có sẵn:", e);
+      return (typeof partnersList !== "undefined" && Array.isArray(partnersList)) ? partnersList : [];
+    }
+  }
+
+  async function mxMakeMonthlyBook(kind, y, m, vouchers, partners) {
+    const imp = kind === "IMPORT";
+    const byDay = mxBuildDayRows(vouchers, kind);
+    const total = Object.values(byDay).reduce((s, a) => s + a.length, 0);
+    if (total === 0) return null;
+    const wb = new ExcelJS.Workbook();
+    wb.calcProperties = { fullCalcOnLoad: true };
+    if (imp) mxBuildImportSummary(wb, y, m); else mxBuildExportSummary(wb, y, m, byDay, partners);
+    await mxFillPartTypes(byDay);
+    mxBuildOkSheet(wb, byDay, kind);                         // sheet "OK" nằm ngay sau sheet tổng hợp, trước sheet "1"
+    for (let d = 1; d <= 31; d++) mxBuildDaySheet(wb, d, byDay[d] || [], kind, { y, m });
+    const buf = await wb.xlsx.writeBuffer();
+    return { buf, total };
+  }
+
+  function mxDownloadBlob(blob, fileName) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  // kind: "BOTH" (mặc định) = 1 file .zip gồm NHAP + XUAT; "IMPORT" / "EXPORT" = 1 file .xlsx riêng
   async function exportMonthlyWorkbook(kind) {
+    kind = kind || "BOTH";
     if (!sb) return showToast("Chưa kết nối dữ liệu!", true);
     if (typeof ExcelJS === "undefined") return showToast("Chưa tải được thư viện ExcelJS (cần kết nối mạng). Vui lòng tải lại trang!", true);
+    if (kind === "BOTH" && typeof JSZip === "undefined") return showToast("Chưa tải được thư viện nén zip, hãy tải lại trang!", true);
     const mVal = document.getElementById("histExportMonth")?.value || "";
     if (!/^\d{4}-\d{2}$/.test(mVal)) return showToast("Vui lòng chọn Tháng cần xuất file!", true);
     const [y, m] = mVal.split("-").map(Number);
-    const imp = kind === "IMPORT";
-    showUpdatingOverlay(true, `⏳ Đang tạo file ${imp ? "NHẬP" : "XUẤT"} tháng ${String(m).padStart(2, "0")}/${y}...`);
+    const mm = String(m).padStart(2, "0");
+    const ym = `${y}.${mm}`;
+    const kinds = kind === "BOTH" ? ["IMPORT", "EXPORT"] : [kind];
+    const labelOf = k => (k === "IMPORT" ? "NHẬP" : "XUẤT");
+    const stemOf = k => (k === "IMPORT" ? "NHAP" : "XUAT");
+    showUpdatingOverlay(true, `⏳ Đang tạo file ${kind === "BOTH" ? "NHẬP + XUẤT" : labelOf(kind)} tháng ${mm}/${y}...`);
     try {
-      if (!imp && typeof partnersList !== "undefined" && partnersList.length === 0 && typeof loadPartners === "function") await loadPartners();
-      const vouchers = await mxFetchMonthVouchers(y, m);
-      const byDay = mxBuildDayRows(vouchers, kind);
-      const total = Object.values(byDay).reduce((s, a) => s + a.length, 0);
-      if (total === 0) { showUpdatingOverlay(false); return showToast(`Tháng ${String(m).padStart(2, "0")}/${y} chưa có dòng ${imp ? "nhập" : "xuất"} nào để xuất file!`, true); }
-
-      const wb = new ExcelJS.Workbook();
-      wb.calcProperties = { fullCalcOnLoad: true };
-      if (imp) mxBuildImportSummary(wb, y, m); else mxBuildExportSummary(wb, y, m, byDay);
-      for (let d = 1; d <= 31; d++) mxBuildDaySheet(wb, d, byDay[d] || [], kind, { y, m });
-
-      const buf = await wb.xlsx.writeBuffer();
-      const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${imp ? "NHAP" : "XUAT"}_${y}_${String(m).padStart(2, "0")}.xlsx`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      showToast(`✔ Đã xuất file ${a.download} (${total} dòng hàng)`, false);
+      const partners = kinds.includes("EXPORT") ? await mxFetchPartnersForExport() : null;   // danh sách đủ đối tác cho file XUẤT
+      const vouchers = await mxFetchMonthVouchers(y, m);   // tải phiếu 1 lần, dùng chung cho cả 2 file
+      const files = [], empty = [];
+      for (const k of kinds) {
+        const r = await mxMakeMonthlyBook(k, y, m, vouchers, partners);
+        if (r) files.push({ name: `${stemOf(k)} ${ym}.xlsx`, buf: r.buf, total: r.total });
+        else empty.push(labelOf(k));
+      }
+      if (files.length === 0) {
+        showUpdatingOverlay(false);
+        return showToast(`Tháng ${mm}/${y} chưa có dòng ${kinds.map(labelOf).join(" / ").toLowerCase()} nào để xuất file!`, true);
+      }
+      const total = files.reduce((s, f) => s + f.total, 0);
+      const note = empty.length ? ` (không có dữ liệu ${empty.join(", ").toLowerCase()})` : "";
+      if (kind !== "BOTH") {
+        const f = files[0];
+        mxDownloadBlob(new Blob([f.buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), f.name);
+        showToast(`✔ Đã xuất file ${f.name} (${f.total} dòng hàng)`, false);
+      } else {
+        const zip = new JSZip();
+        files.forEach(f => zip.file(f.name, f.buf));
+        const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE", compressionOptions: { level: 6 } });
+        const zipName = `NHAP-XUAT ${ym}.zip`;
+        mxDownloadBlob(blob, zipName);
+        showToast(`✔ Đã xuất file ${zipName}: ${files.map(f => f.name).join(" + ")} (${total} dòng hàng)${note}`, false);
+      }
     } catch (e) {
       showToast("Lỗi xuất file: " + (e && e.message ? e.message : e), true);
     } finally {
