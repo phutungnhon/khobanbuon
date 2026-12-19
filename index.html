@@ -2624,7 +2624,7 @@
         <div id="vHeadGrid" style="display:grid; grid-template-columns: 1.6fr 1.2fr 1.1fr 1.4fr 1fr; gap:8px; margin-bottom:8px;">
           <div>
             <label>Loại phiếu</label>
-            <select id="vType" onchange="onVoucherTypeChange()">
+            <select id="vType" onchange="this.dataset.autoInternal=''; onVoucherTypeChange()">
               <option value="EXPORT_WHOLESALE" selected>Xuất bán buôn / sỉ (PX)</option>
               <option value="EXPORT_RETAIL">Xuất bán lẻ (PX)</option>
               <option value="EXPORT_SERVICE">Xuất nội bộ (PX)</option>
@@ -2678,7 +2678,7 @@
               <span><span class="cust-meta-lbl" style="display:inline; min-width:0;">TỈNH:</span> <span id="metaCustProv">—</span></span>
             </div>
             <div class="cust-meta-row"><span class="cust-meta-lbl">Đ.C:</span><span id="metaCustAddr">—</span></div>
-            <div class="cust-meta-row" style="justify-content:space-between; align-items:center;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span><span id="metaBoxSummary" style="white-space:pre;">       Thùng</span></span><span><span class="cust-meta-lbl" style="display:inline-block; min-width:auto; margin-right:4px;">Mức CK:</span><strong id="metaCustCk" style="color:var(--primary);">0%</strong></span></div>
+            <div class="cust-meta-row" style="justify-content:space-between; align-items:center;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span><input type="text" id="vBoxManual" maxlength="12" autocomplete="off" placeholder="" oninput="onBoxManualInput()" title="Gõ số thùng khi cần (để trống = tự lấy theo mã thùng của hàng)" style="width:58px; height:24px; padding:1px 6px; font-size:13px; font-weight:700; text-align:center; margin:0 4px 0 0;" /><span id="metaBoxSummary" style="white-space:pre;">Thùng</span></span><span><span class="cust-meta-lbl" style="display:inline-block; min-width:auto; margin-right:4px;">Mức CK:</span><strong id="metaCustCk" style="color:var(--primary);">0%</strong></span></div>
           </div>
 
           <div>
@@ -6309,10 +6309,30 @@
     document.getElementById("vPartnerSelect").value = found.name || "";
     document.getElementById("vPartner").value = found.name || "";
     document.getElementById("vPhone").value = found.phone || "";
+    // Chọn cửa hàng chi nhánh (loại "Chi nhánh nội bộ") -> tự chuyển Loại phiếu sang "Xuất nội bộ (PX)".
+    // Nếu trước đó do tự chuyển mà nay chọn khách thường -> trả lại "Xuất bán buôn / sỉ".
+    let typeAutoMsg = "";
+    const vTypeEl = document.getElementById("vType");
+    if (vTypeEl) {
+      const isBranchPartner = String(found.partner_type || "").trim().toUpperCase() === "BRANCH";
+      if (isBranchPartner && (vTypeEl.value === "EXPORT_WHOLESALE" || vTypeEl.value === "EXPORT_RETAIL")) {
+        vTypeEl.value = "EXPORT_SERVICE";
+        vTypeEl.dataset.autoInternal = "1";
+        onVoucherTypeChange();
+        typeAutoMsg = " • Loại phiếu: Xuất nội bộ";
+      } else if (!isBranchPartner && vTypeEl.value === "EXPORT_SERVICE" && vTypeEl.dataset.autoInternal === "1") {
+        vTypeEl.value = "EXPORT_WHOLESALE";
+        vTypeEl.dataset.autoInternal = "";
+        onVoucherTypeChange();
+        typeAutoMsg = " • Loại phiếu: Xuất bán buôn / sỉ";
+      } else if (vTypeEl.value !== "EXPORT_SERVICE") {
+        vTypeEl.dataset.autoInternal = "";
+      }
+    }
     const disc = Number(found.default_discount_pct || 0);
     document.getElementById("vHeaderDiscountPct").value = disc;
     applyHeaderDiscountToCart(disc, true);
-    showToast(`Đã chọn [${found.mskh || "—"}] ${found.name} (Mức chiết khấu: ${disc}%)`, false);
+    showToast(`Đã chọn [${found.mskh || "—"}] ${found.name} (Mức chiết khấu: ${disc}%)${typeAutoMsg}`, false);
   }
 
   // ==================== 1. BẢNG CHI TIẾT PHIẾU (THÊM HÀNG & DÁN MÃ TRỰC TIẾP) ====================
@@ -7592,11 +7612,11 @@
 
     // 6-10: khung khách hàng (A:C) + bảng Phụ tùng / Nhớt-HC / Tổng (D:H)
     const infoLines = [
-      rich([["CH: ", true], [`${info.mskh ? "[" + info.mskh + "] " : ""}${info.name || partner}`, false]]),
+      rich([["CH: ", true], [`${info.name || partner}`, false]]),
       rich([["Đ.T: ", true], [info.phone || "—", false]]),
       rich([["TỈNH: ", true], [info.province || "—", false]]),
       rich([["Đ.C: ", true], [info.address || "—", false]]),
-      rich([["Số Thùng: ", true], [boxes.length ? boxes.join(", ") + " Thùng" : "      Thùng", false], ["      Mức CK: ", true], [`${ckPct}%`, false]])
+      rich([["Số Thùng: ", true], [buildBoxText(items, getManualBoxText()) || "      Thùng", false], ["      Mức CK: ", true], [`${ckPct}%`, false]])
     ];
     infoLines.forEach((v, k) => {
       const r = 6 + k;
@@ -7850,6 +7870,20 @@
     renderCartTotals();
   }
 
+  // Số Thùng gõ tay (tùy chọn): để trống = tự lấy theo mã thùng của các dòng hàng. Lưu kèm phiếu ở items[0].box_manual.
+  function getManualBoxText() { return String(document.getElementById("vBoxManual")?.value || "").trim(); }
+  function onBoxManualInput() { try { updateCustomerHeaderMeta(); } catch (_) {} }
+  function getItemsManualBox(items) {
+    const it = (items || []).find(x => x && String(x.box_manual || "").trim());
+    return it ? String(it.box_manual).trim() : "";
+  }
+  function buildBoxText(items, manual) {
+    const m = String(manual || "").trim();
+    if (m) return m + " Thùng";
+    const boxes = [...new Set((items || []).map(x => String((x && x.box_no) || "").trim()).filter(Boolean))];
+    return boxes.length ? boxes.join(", ") + " Thùng" : "";
+  }
+
   function updateCustomerHeaderMeta() {
     const pMskh = (document.getElementById("vPartnerMskh")?.value || "").trim().toUpperCase();
     const pName = (document.getElementById("vPartner")?.value || "").trim();
@@ -7869,7 +7903,7 @@
     document.getElementById("metaCustAddr").textContent = found?.address || "—";
 
     const boxes = [...new Set(cart.filter(x => !x.is_draft).map(x => (x.box_no || "").trim()).filter(Boolean))];
-    document.getElementById("metaBoxSummary").textContent = boxes.length > 0 ? `${boxes.join(", ")} Thùng` : "       Thùng";
+    document.getElementById("metaBoxSummary").textContent = getManualBoxText() ? "Thùng" : (boxes.length > 0 ? `${boxes.join(", ")} Thùng` : "Thùng");
     const ckEl = document.getElementById("metaCustCk");
     if (ckEl) ckEl.textContent = `${getHeaderDiscountPct()}%`;
   }
@@ -8285,6 +8319,7 @@
     const prevExpDate = localStorage.getItem("last_export_voucher_date") || document.getElementById("vDate")?.value || toInputDate(new Date());
     setVoucherDateIso(prevExpDate);
     cart = [createEmptyCartRow()];
+    { const _bmEl0 = document.getElementById("vBoxManual"); if (_bmEl0) _bmEl0.value = ""; }
     try { applyCreatorField(); } catch (_) {}
     document.getElementById("vPartnerSelect").value = "";
     if (document.getElementById("vPartnerMskh")) document.getElementById("vPartnerMskh").value = "";
@@ -8455,7 +8490,7 @@
       }
     }
 
-    const itemsPayload = validCart.map(item => {
+    const itemsPayload = validCart.map((item, _bi) => {
       const _pmInfo = (typeof partsCacheMap !== "undefined" && partsCacheMap.get(String(item.part_code || "").trim().toUpperCase())) || null;
       return {
       part_code: item.part_code,
@@ -8464,6 +8499,7 @@
       bin_location: item.bin_location || "",
       qty_on_hand: Number(item.qty_on_hand || 0),
       box_no: item.box_no || "",
+      ...((_bi === 0 && getManualBoxText()) ? { box_manual: getManualBoxText() } : {}),
       invoice_code: item.invoice_code || "",
       qty: item.qty,
       retail_price: item.retail_price || item.unit_price,
@@ -13150,7 +13186,7 @@
         });
 
       const boxes = [...new Set(sortedItems.map(x => String(x.box_no || "").trim()).filter(Boolean))];
-      const boxText = boxes.length > 0 ? `${boxes.join(", ")} Thùng` : "       Thùng";
+      const boxText = buildBoxText(sortedItems, getItemsManualBox(sortedItems)) || "       Thùng";
 
       // Tính chính xác Doanh thu / Giảm giá / Công nợ theo 2 nhóm (đồng bộ openPrintModal)
       let partRev = 0, partDebt = 0, manualRev = 0, manualDebt = 0;
@@ -14284,6 +14320,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       discount_amount: totalDisc,
       total_amount: grandTotal,
       items: items,
+      box_manual: getManualBoxText(),
       created_by: document.getElementById("vUser").value.trim() || "thukho",
       created_at: getSelectedVoucherIso()
     }, mode);
@@ -14466,7 +14503,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const custProv = resolvedP.province || "—";
     const custAddr = resolvedP.address || "—";
     const boxes = [...new Set((v.items || []).map(x => (x.box_no || "").trim()).filter(Boolean))];
-    const boxSummary = boxes.length > 0 ? `${boxes.join(", ")} Thùng` : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Thùng";
+    const _boxTxt = buildBoxText(v.items, v.box_manual || getItemsManualBox(v.items));
+    const boxSummary = _boxTxt ? escapeHtml(_boxTxt) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Thùng";
 
     const roundThousand = (val) => Math.round(Number(val || 0) / 1000) * 1000;
 
@@ -14563,7 +14601,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           return `
             <div style="display:grid; grid-template-columns: 1.05fr 1.25fr; gap: 10px; margin: 4px 0 8px; align-items: stretch;">
               <div style="border:1px solid #333; padding:5px 8px; font-size:11px; line-height:1.5; overflow:hidden; display:flex; flex-direction:column; justify-content:center;">
-                <div class="p-one-line"><strong>CH:</strong> ${displayPartnerMskh ? "[" + escapeHtml(displayPartnerMskh) + "] " : ""}${escapeHtml(displayPartnerName)}</div>
+                <div class="p-one-line"><strong>CH:</strong> ${escapeHtml(displayPartnerName)}</div>
                 <div class="p-one-line"><strong>Đ.T:</strong> ${escapeHtml(custPhone)}</div>
                 <div class="p-one-line"><strong>TỈNH:</strong> ${escapeHtml(custProv)}</div>
               </div>
@@ -14714,7 +14752,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
       <div style="display:grid; grid-template-columns: 1.05fr 1.25fr; gap: 10px; margin: 6px 0 8px;">
         <div style="border:1px solid #333; padding:5px 8px; font-size:13.5px; line-height:1.45; overflow:hidden;">
-          <div class="p-one-line"><strong>CH:</strong> ${displayPartnerMskh ? "[" + escapeHtml(displayPartnerMskh) + "] " : ""}${escapeHtml(displayPartnerName)}</div>
+          <div class="p-one-line"><strong>CH:</strong> ${escapeHtml(displayPartnerName)}</div>
           <div class="p-one-line"><strong>Đ.T:</strong> ${escapeHtml(custPhone)}</div>
           <div class="p-one-line"><strong>TỈNH:</strong> ${escapeHtml(custProv)}</div>
           <div class="p-one-line"><strong>Đ.C:</strong> ${escapeHtml(custAddr)}</div>
@@ -18162,6 +18200,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (!_freshStockMap && !isCancelled) {
       try { showToast("Không tải được tồn kho mới nhất, cột Tồn có thể chưa chính xác!", true); } catch (_) {}
     }
+    { const _bmEl = document.getElementById("vBoxManual"); if (_bmEl) _bmEl.value = getItemsManualBox(items); }
     cart = items.map(it => {
       const _k = String(it.part_code || "").trim().toUpperCase();
       const _pm = _histPartMap.get(_k) || partsCacheMap.get(_k);
