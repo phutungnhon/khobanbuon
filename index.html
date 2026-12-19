@@ -2369,14 +2369,14 @@
     <div class="sb-group-title">Nghiệp vụ Kho & Bán sỉ</div>
     <button class="sb-item active" id="tabBtnVoucher" onclick="switchTab('voucher')">
       <span class="sb-left"><span class="sb-icon">📤</span><span class="sb-text">Lập Phiếu Xuất</span></span>
-      <span class="sb-pill" id="cartCountBadge">0</span>
+      <span class="sb-pill" id="cartCountBadge" style="display:none;">0</span>
     </button>
     <button class="sb-item" id="tabBtnOrders" onclick="switchTab('orders')">
       <span class="sb-left"><span class="sb-icon">🗒</span><span class="sb-text">Danh mục đơn hàng</span></span>
     </button>
     <button class="sb-item" id="tabBtnImportVoucher" onclick="switchTab('import_voucher')">
       <span class="sb-left"><span class="sb-icon">📥</span><span class="sb-text">Nhập Kho</span></span>
-      <span class="sb-pill" id="impCartCountBadge">0</span>
+      <span class="sb-pill" id="impCartCountBadge" style="display:none;">0</span>
     </button>
     <button class="sb-item" id="tabBtnSoanHang" onclick="switchTab('soanhang')">
       <span class="sb-left"><span class="sb-icon">🧺</span><span class="sb-text">Soạn Hàng</span></span>
@@ -7808,7 +7808,7 @@
     ensureDraftRowExists();
     const tbody = document.getElementById("cartBody");
     const activeItems = cart.filter(x => !x.is_draft && x.part_code);
-    document.getElementById("cartCountBadge").textContent = activeItems.length;
+    { const _cb = document.getElementById("cartCountBadge"); _cb.textContent = activeItems.length; _cb.style.display = activeItems.length > 0 ? "" : "none"; }   // ẩn khi bằng 0
     const dupKeys = dupCodeKeys(cart);
 
     const isAdjust = document.getElementById("vType").value === "ADJUST";
@@ -20925,7 +20925,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
     const activeCount = importCart.filter(x => !x.is_draft && x.part_code).length;
     const badge = document.getElementById("impCartCountBadge");
-    if (badge) badge.textContent = activeCount;
+    if (badge) { badge.textContent = activeCount; badge.style.display = activeCount > 0 ? "" : "none"; }   // ẩn khi bằng 0
 
     if (!importCart.some(r => !r.is_draft)) impResetView(false);
     impBuildViewOrder();
