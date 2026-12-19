@@ -572,6 +572,8 @@
     #printSheet.a4landscape { width: 297mm; min-height: 210mm; padding: 8mm 10mm; }
     #printSheet.portrait { width: 148mm; min-height: 210mm; padding: 7mm 7mm; }
     #printSheet.a4portrait { width: 210mm; min-height: 297mm; padding: 8mm 10mm; }
+    /* A4 dọc: câu "Mọi kiến nghị..." thu nhỏ để vừa 1 dòng */
+    #printSheet.a4portrait .p-claim-note { white-space: nowrap; font-size: 10px !important; }
     #printSheet .p-one-line {
       white-space: nowrap;
       overflow: hidden;
@@ -2790,7 +2792,7 @@
         </div>
 
         <div class="sheet-claim-note" style="white-space:nowrap; font-size:11.5px; line-height:1.4; margin:10px auto 2px; text-align:center;">
-          Mọi kiến nghị được chấp thuận trong vòng 03 ngày kể từ khi xuất hàng, ngoài thời hạn trên sẽ không được giải quyết.
+          Mọi kiến nghị chỉ được chấp nhận trong 03 ngày kể từ khi xuất hàng, quá hạn không giải quyết.
         </div>
       </div>
 
@@ -7762,7 +7764,7 @@
     ws.getRow(r).height = 22;
     r += 1;
     ws.mergeCells(`A${r}:H${r}`);
-    put(`A${r}`, "Mọi kiến nghị được chấp thuận trong vòng 03 ngày kể từ khi xuất hàng, ngoài thời hạn trên sẽ không được giải quyết.", { italic: true, h: "center", wrap: true, size: 10.5 });
+    put(`A${r}`, "Mọi kiến nghị chỉ được chấp nhận trong 03 ngày kể từ khi xuất hàng, quá hạn không giải quyết.", { italic: true, h: "center", wrap: true, size: 10.5 });
     ws.getRow(r).height = 32;
     r += 2;
     ws.mergeCells(`A${r}:C${r}`); put(`A${r}`, "Người lập phiếu", { bold: true, h: "center" });
@@ -13588,7 +13590,7 @@
 
       const noteRow = wordsRow + 1;
       ws.mergeCells(`A${noteRow}:H${noteRow}`);
-      ws.getCell(`A${noteRow}`).value = "Mọi kiến nghị được chấp thuận trong vòng 03 ngày kể từ khi xuất hàng,\nngoài thời hạn trên sẽ không được giải quyết.";
+      ws.getCell(`A${noteRow}`).value = "Mọi kiến nghị chỉ được chấp nhận trong 03 ngày kể từ khi xuất hàng, quá hạn không giải quyết.";
       ws.getCell(`A${noteRow}`).font = { name: FONT, size: 9.5, italic: true };
       ws.getCell(`A${noteRow}`).alignment = { horizontal: "center", vertical: "middle", wrapText: true };
       ws.getRow(noteRow).height = 28;
@@ -14990,8 +14992,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       })()} đồng.</div>
       ${showNoteRow ? `<div style="font-size:12.5px; margin:2px 0 6px;"><strong>Ghi chú:</strong> ${escapeHtml(v.note)}</div>` : ""}`;
       })()}
-      <div style="font-style:italic; font-size:13px; line-height:1.35; text-align:center; margin:4px auto 8px;">
-        Mọi kiến nghị được chấp thuận trong vòng 03 ngày kể từ khi xuất hàng, ngoài thời hạn trên sẽ không được giải quyết.
+      <div class="p-claim-note" style="font-style:italic; font-size:13px; line-height:1.35; text-align:center; margin:4px auto 8px;">
+        Mọi kiến nghị chỉ được chấp nhận trong 03 ngày kể từ khi xuất hàng, quá hạn không giải quyết.
       </div>
 
       <div class="p-signs" style="grid-template-columns: 1fr 1fr;">
