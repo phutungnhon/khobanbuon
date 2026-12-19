@@ -2247,6 +2247,9 @@
   .hx-row:hover .hx-i { color:inherit; }
   .hx-tag { background:#ecfdf3; color:#067647; border:1px solid #abefc6; }
 
+  .btn-newvoucher { background:#16a34a !important; color:#fff !important; border:1px solid #15803d !important; font-weight:700 !important; box-shadow:0 2px 6px rgba(22,163,74,.35) !important; }
+  .btn-newvoucher:hover { background:#15803d !important; }
+
   /* CHẾ ĐỘ TỐI */
   body.dark-mode { --bg:#0a1220; --surface:#0f1a2e; --surface-subtle:#14213a; --border:#243452; --text:#f2f4f7; --muted:#98a2b3; --pro-nav:#070e1b; --pro-nav-2:#101c33; --pro-nav-line:#1a2943; }
   body.dark-mode header.a1-topbar { background:#0f1a2e !important; border-bottom-color:#243452 !important; }
@@ -2596,10 +2599,10 @@
 
       <div class="card">
        <div id="vStickyHead">
-        <div class="card-title">
+        <div class="card-title" style="justify-content:flex-start; gap:12px; align-items:center;">
           <span>Chi tiết Phiếu Xuất / Nhập kho <span class="badge badge-import" id="vFromQuoteBadge" style="display:none; cursor:pointer; margin-left:6px;" onclick="quoteDetachFromVoucher()" title="Bấm để bỏ liên kết với báo giá"></span></span>
           <div style="display:flex; gap:6px;">
-            <button class="btn btn-muted btn-sm" onclick="confirmResetVoucherForm()">Tạo phiếu mới</button>
+            <button class="btn btn-sm btn-newvoucher" onclick="confirmResetVoucherForm()">+ Tạo phiếu mới</button>
           </div>
         </div>
 
@@ -8417,6 +8420,14 @@
 
     if (!voucherCode) return showToast("Vui lòng nhập Số phiếu!", true);
 
+    // Lớp 2: sửa phiếu đã lưu mà khách khác khách gốc -> hỏi lại 1 lần trước khi lưu
+    const _custChange = getVoucherCustomerChange();
+    if (_custChange && window._custChangeOkKey !== _custChange.key) {
+      const okChg = await uiConfirm(buildCustomerChangeMsg(_custChange, true), "Đổi khách hàng của phiếu đã lưu?", false);
+      if (!okChg) return;
+      window._custChangeOkKey = _custChange.key;
+    }
+
     // v256: đơn xuất mới / đơn đang ở trạng thái Đã lưu -> lưu ở trạng thái SV_* (chưa tính công nợ). Sửa đơn ĐÃ chuyển hàng -> giữ nguyên trạng thái.
     let _keepPicked = false;
     if (editingOldVoucherCode) {
@@ -8489,6 +8500,8 @@
         _editReason = String(rs).trim();
       }
     }
+
+    if (_custChange) _editReason = (_editReason ? _editReason + " | " : "") + `Đổi khách: ${_custChange.from} → ${_custChange.to}`;
 
     const itemsPayload = validCart.map((item, _bi) => {
       const _pmInfo = (typeof partsCacheMap !== "undefined" && partsCacheMap.get(String(item.part_code || "").trim().toUpperCase())) || null;
@@ -12047,10 +12060,54 @@
     listEl.style.display = "block";
   }
 
-  function pickPartnerFromSuggest(name) {
+  // Sửa phiếu đã lưu mà đổi sang khách khác -> trả về { from, to, key } (ngược lại null)
+  function getVoucherCustomerChange(newFound, newTypedName) {
+    if (!editingOldVoucherCode || !originalEditingVoucherObj) return null;
+    const o = originalEditingVoucherObj;
+    const oName = String(o.partner_name || "").trim();
+    const oM = String(o.partner_mskh || "").trim().toUpperCase();
+    let f = newFound || null;
+    if (!f && typeof newFound === "undefined") {
+      const nM0 = (document.getElementById("vPartnerMskh")?.value || "").trim().toUpperCase();
+      f = (nM0 ? findPartnerByMskh(nM0) : null)
+        || findPartnerByInputName(document.getElementById("vPartnerSelect")?.value)
+        || findPartnerByInputName(document.getElementById("vPartner")?.value);
+    }
+    const nM = String((f && f.mskh) || (document.getElementById("vPartnerMskh")?.value || "")).trim().toUpperCase();
+    const nName = String((f && f.name) || newTypedName || document.getElementById("vPartner")?.value || "").trim();
+    const changed = (oM && nM) ? (oM !== nM) : (oName.toLowerCase() !== nName.toLowerCase());
+    if (!changed) return null;
+    return { from: oName || "Khách lẻ", to: nName || "Khách lẻ", key: editingOldVoucherCode + "|" + (nM || nName.toLowerCase()) };
+  }
+  function buildCustomerChangeMsg(ch, atSave) {
+    const transferred = !!originalEditingVoucherObj && !isSavedPending(originalEditingVoucherObj);
+    return `Phiếu ${editingOldVoucherCode} đang của "${ch.from}".\n` +
+      (atSave ? `Bạn đang đổi khách sang "${ch.to}" và lưu lại.\n\n` : `Đổi sang khách "${ch.to}"?\n\n`) +
+      (transferred ? "Phiếu này ĐÃ CHUYỂN HÀNG: công nợ sẽ chuyển từ khách cũ sang khách mới. " : "") +
+      "Giá và chiết khấu sẽ tính lại theo khách mới." + (atSave ? "\n\nTiếp tục lưu?" : "");
+  }
+
+  async function pickPartnerFromSuggest(name) {
     const inp = document.getElementById("vPartnerSelect");
-    inp.value = name;
     hidePartnerSuggest();
+    // Lớp 1: đang sửa phiếu đã lưu mà chọn khách khác -> hỏi xác nhận, chọn Không thì trả về khách cũ
+    if (editingOldVoucherCode && originalEditingVoucherObj) {
+      const picked = findPartnerByInputName(name);
+      const ch = picked ? getVoucherCustomerChange(picked) : null;
+      if (ch && window._custChangeOkKey !== ch.key) {
+        const ok = await uiConfirm(buildCustomerChangeMsg(ch, false), "Đổi khách hàng của phiếu đã lưu?", false);
+        if (!ok) {
+          const o = originalEditingVoucherObj;
+          inp.value = String(o.partner_name || "");
+          const hp = document.getElementById("vPartner"); if (hp) hp.value = String(o.partner_name || "");
+          const hm = document.getElementById("vPartnerMskh"); if (hm) hm.value = String(o.partner_mskh || "").trim().toUpperCase();
+          updateCustomerHeaderMeta();
+          return;
+        }
+        window._custChangeOkKey = ch.key;
+      }
+    }
+    inp.value = name;
     onSelectSavedPartner();
     updateCustomerHeaderMeta();
   }
@@ -18201,16 +18258,23 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       try { showToast("Không tải được tồn kho mới nhất, cột Tồn có thể chưa chính xác!", true); } catch (_) {}
     }
     { const _bmEl = document.getElementById("vBoxManual"); if (_bmEl) _bmEl.value = getItemsManualBox(items); }
+    // Tồn khi sửa phiếu = tồn hiện tại + TỔNG SL của mã đó trong phiếu cũ (mã xuất trên nhiều dòng phải cộng đủ, không chỉ dòng đang xét)
+    const _oldQtyByCode = new Map();
+    items.forEach(it => {
+      const k0 = String(it.part_code || "").trim().toUpperCase();
+      if (k0) _oldQtyByCode.set(k0, (_oldQtyByCode.get(k0) || 0) + Math.abs(Number(it.qty ?? 0)));
+    });
     cart = items.map(it => {
       const _k = String(it.part_code || "").trim().toUpperCase();
       const _pm = _histPartMap.get(_k) || partsCacheMap.get(_k);
       const _absQ = Math.abs(Number(it.qty ?? 0));
+      const _codeQ = _oldQtyByCode.get(_k) || _absQ;
       let _onHandForEdit;
       if (_freshStockMap) {
         const _fresh = Math.round(Number(_freshStockMap.get(_k) || 0));
-        _onHandForEdit = _fresh + (isCancelled ? 0 : (_isReturnEdit ? -_absQ : _absQ));
+        _onHandForEdit = _fresh + (isCancelled ? 0 : (_isReturnEdit ? -_codeQ : _codeQ));
       } else if (_pm) {
-        _onHandForEdit = Number(_pm.qty_on_hand || 0) + (isCancelled ? 0 : (_isReturnEdit ? -_absQ : _absQ));
+        _onHandForEdit = Number(_pm.qty_on_hand || 0) + (isCancelled ? 0 : (_isReturnEdit ? -_codeQ : _codeQ));
       } else {
         // it.qty_on_hand lưu kèm phiếu là tồn TRƯỚC khi trừ -> không cộng thêm SL nữa (tránh cộng đôi)
         _onHandForEdit = Number(it.qty_on_hand || 0);
