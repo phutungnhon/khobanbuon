@@ -8430,6 +8430,7 @@
   // v268: chống bấm Lưu 2 lần (nhấp đúp / Enter + click) làm hiện 2 hộp thoại và lưu trùng phiếu
   let _voucherSaving = false;
   async function saveVoucher(printMode, opts) {
+    ordCacheClear();   // v340: lưu/sửa phiếu -> bỏ bộ nhớ đệm dòng hàng của danh mục đơn
     if (_voucherSaving) return;
     _voucherSaving = true;
     try { return await _saveVoucherInner(printMode, opts); }
@@ -17290,6 +17291,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   // Hủy phiếu: thử RPC trước; nếu server chặn vì tồn kho sẽ âm thì vẫn cho hủy (hoàn kho thủ công, chấp nhận tồn âm)
   const _cancelSnapshots = new Map();
   async function cancelVoucherTx(args) {
+    ordCacheClear();
     try {
       const { data: snap } = await sb.from("stock_vouchers").select("*").eq("voucher_code", args.p_voucher_code);
       if (snap && snap.length) _cancelSnapshots.set(args.p_voucher_code, snap);
@@ -17396,24 +17398,59 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     window._ordersQueried = false;
     initOrdersTab();
   }
-  async function ensureOrdersItemsLoaded(list) {
-    const need = (list || []).filter(v => v && v.voucher_code && (!Array.isArray(v.items) || v._lite));
-    if (!sb || need.length === 0) return;
-    const codes = [...new Set(need.map(v => v.voucher_code))];
-    const itemMap = new Map();
+  // v340: nhớ dòng hàng đã tải trong phiên (RAM) để bấm Truy xuất / Xuất Excel lần sau không tải lại. Chữ ký sig đổi (tổng tiền, tên khách, ghi chú...) thì tải lại.
+  function ordCache() { return (window._ordItemsCache = window._ordItemsCache || new Map()); }
+  function ordCacheClear() { try { ordCache().clear(); } catch (_) {} }
+  function ordSig(v) { return [v.total_amount, v.discount_amount, v.status, v.partner_name, v.note, v.created_at].join("|"); }
+  async function ordFetchItemsMap(list) {
+    const out = new Map(), sigOf = new Map();
+    const cache = ordCache();
+    for (const v of (list || [])) {
+      if (!v || !v.voucher_code || out.has(v.voucher_code) || sigOf.has(v.voucher_code)) continue;
+      const c = cache.get(v.voucher_code);
+      if (c && c.sig === ordSig(v)) out.set(v.voucher_code, c.items);
+      else sigOf.set(v.voucher_code, ordSig(v));
+    }
+    const codes = Array.from(sigOf.keys());
     for (let i = 0; i < codes.length; i += 200) {
       const { data, error } = await sb.from("stock_vouchers")
         .select("voucher_code, items")
         .in("voucher_code", codes.slice(i, i + 200));
       if (error) throw new Error(error.message);
-      (data || []).forEach(r => itemMap.set(r.voucher_code, getVoucherItemsSafe(r)));
+      (data || []).forEach(r => {
+        const it = getVoucherItemsSafe(r);
+        out.set(r.voucher_code, it);
+        cache.set(r.voucher_code, { sig: sigOf.get(r.voucher_code), items: it });
+      });
     }
+    return out;
+  }
+  async function ensureOrdersItemsLoaded(list) {
+    const need = (list || []).filter(v => v && v.voucher_code && (!Array.isArray(v.items) || v._lite));
+    if (!sb || need.length === 0) return;
+    const itemMap = await ordFetchItemsMap(need);
     need.forEach(v => {
       if (itemMap.has(v.voucher_code)) {
         v.items = itemMap.get(v.voucher_code);
         v._lite = false;
       }
     });
+  }
+  // Tính Tổng doanh thu / Tổng tiền cho các đơn (đúng như ô Tổng ở phiếu xuất), rồi bỏ dòng hàng khỏi đối tượng để DOM nhẹ
+  function ordApplyItems(v, items) {
+    if (Array.isArray(items) && items.length) {
+      v.items = items; v._lite = false;
+      v._calc_revenue = computeVoucherRevenue(v);
+      v._grand = computeVoucherGrandLikeForm(v);
+      v.items = undefined; v._lite = true;
+    }
+    v._itemsReady = true;
+  }
+  async function ordLoadDerived(list) {
+    const need = (list || []).filter(v => v && v.voucher_code && !v._itemsReady);
+    if (!sb || need.length === 0) return;
+    const itemMap = await ordFetchItemsMap(need);
+    need.forEach(v => { if (itemMap.has(v.voucher_code)) ordApplyItems(v, itemMap.get(v.voucher_code)); });
   }
 
   async function loadOrdersCatalog() {
@@ -17443,19 +17480,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         })));
         if (!data || data.length < 1000) break;
       }
-      // v299: tải dòng hàng để tính Tổng tiền đúng như ô Tổng ở phiếu xuất (kể cả mã hết tồn / âm kho)
-      if (body) body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tính tổng tiền ${all.length} đơn...</td></tr>`;
-      try {
-        await ensureOrdersItemsLoaded(all);
-        all.forEach(v => {
-          if (Array.isArray(v.items) && v.items.length) {
-            v._calc_revenue = computeVoucherRevenue(v);
-            v._grand = computeVoucherGrandLikeForm(v);
-          }
-          v.items = undefined;   // giữ nhẹ DOM; Sửa/In sẽ tự tải lại dòng hàng như trước
-          v._lite = true;
-        });
-      } catch (_) { /* lỗi tải dòng hàng -> dùng tạm total_amount trong DB */ }
+      // v340: không tải dòng hàng của cả khoảng ngày nữa; renderOrdersTable() chỉ tải dòng hàng của các đơn đang hiển thị theo bộ lọc Tình trạng (và nhớ lại trong phiên)
       await loadPickedMarks(all);
       ordersList = all;
       window._ordersQueried = true;
@@ -17625,6 +17650,17 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       return true;
     }).sort(_ordCmp);
     window._ordersViewRows = rows;   // v298: dùng cho nút Xuất Excel
+    // v340: chỉ tải dòng hàng (để tính tiền) cho các đơn ĐANG HIỂN THỊ mà chưa có; đổi bộ lọc sang "Đã chuyển hàng"/"Tất cả" mới tải thêm
+    const _missing = rows.filter(v => v && v.voucher_code && !v._itemsReady);
+    if (_missing.length) {
+      const seq = (window._ordLoadSeq = (window._ordLoadSeq || 0) + 1);
+      body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">⏳ Đang tải chi tiết ${_missing.length} đơn...</td></tr>`;
+      ordLoadDerived(_missing).catch(() => { /* lỗi tải dòng hàng -> dùng tạm total_amount trong DB */ }).finally(() => {
+        _missing.forEach(v => { v._itemsReady = true; });
+        if (seq === window._ordLoadSeq) renderOrdersTable();
+      });
+      return;
+    }
     // v300: tổng theo TẤT CẢ đơn đang hiển thị, kể cả đơn Đã lưu (chưa chuyển hàng) -> tạm tính
     const rb = document.getElementById("ordTotalRevBadge"), nb = document.getElementById("ordTotalDebtBadge");
     if (rb) rb.textContent = `Phụ Tùng Xuất: ${fmtNum(rows.reduce((t, v) => t + computeVoucherRevenue(v) + (isInternalExportType(String(v.tx_type || "")) ? ordGrand(v) : 0), 0))} đ`;
