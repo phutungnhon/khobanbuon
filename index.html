@@ -3063,11 +3063,33 @@
 
       <!-- ===== CHẾ ĐỘ SOẠN ===== -->
       <div id="qEditWrap" style="margin-top:8px;">
-        <div style="display:grid; grid-template-columns: 1.1fr 1fr 1.2fr; gap:8px; margin-bottom:8px;">
+        <style>
+          #qInfoRow{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; align-items:flex-end;}
+          #qInfoRow>div{flex:1 1 0; min-width:0;}
+          #qInfoRow label{white-space:nowrap; min-height:22px; display:flex; align-items:center; justify-content:space-between; gap:4px;}
+          #qInfoRow>div:nth-child(1){flex:0 0 150px;} #qInfoRow>div:nth-child(2){flex:0 0 118px;}
+          #qCode,#qDateTxt{padding-left:8px !important; padding-right:6px !important;}
+          #qInfoRow>div:nth-child(3){flex:0 0 205px;} #qInfoRow>div:nth-child(4){flex:2 1 220px; min-width:180px;}
+          #qInfoRow>div:nth-child(5){flex:0 0 145px;} #qInfoRow>div:nth-child(6){flex:0 0 70px;}
+          #qInfoRow>div:nth-child(7){flex:1 1 140px; min-width:120px;}
+          #qPhone,#qCkPct{padding-left:8px !important; padding-right:4px !important;}
+          #qInfoRow{container-type:inline-size; position:relative; z-index:20;}
+          @container (max-width:1100px){
+            #qInfoRow>div:nth-child(4){order:2; flex:3 1 260px;}
+            #qInfoRow>div:nth-child(7){order:3; flex:2 1 200px;}
+            #qInfoRow::after{content:""; order:1; flex:0 0 100%; height:0;}
+          }
+          @container (max-width:600px){
+            #qInfoRow>div:nth-child(n){flex:1 1 140px; min-width:0;}
+            #qInfoRow>div:nth-child(3),#qInfoRow>div:nth-child(4),#qInfoRow>div:nth-child(7){flex:1 1 100%;}
+          }
+          #qInfoRow label button{flex:0 0 auto; white-space:nowrap;}
+        </style>
+        <div id="qInfoRow">
           <div><label>Số báo giá</label><input type="text" id="qCode" readonly style="font-weight:700; background:#f8fafc;" /></div>
           <div><label>Ngày lập</label><input type="text" id="qDateTxt" readonly style="background:#f8fafc;" /></div>
           <div>
-            <label style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;"><span>Hiệu lực đến ngày (tối đa 90 ngày)</span>
+            <label title="Tối đa 90 ngày"><span>Hiệu lực</span>
               <span style="display:inline-flex; gap:4px;">
                 <button type="button" class="btn btn-soft btn-sm" style="padding:0 8px;" onclick="quoteSetValidDays(7)">7 ngày</button>
                 <button type="button" class="btn btn-soft btn-sm" style="padding:0 8px;" onclick="quoteSetValidDays(15)">15</button>
@@ -3082,9 +3104,6 @@
               <span style="position:absolute; right:8px; pointer-events:none; font-size:13px;">📅</span>
             </div>
           </div>
-        </div>
-
-        <div style="display:grid; grid-template-columns: 2fr 1.2fr 0.8fr 2fr; gap:8px; margin-bottom:8px;">
           <div id="qPartnerWrap" style="position:relative;">
             <label>Cửa hàng / Khách hàng</label>
             <input type="text" id="qPartnerSelect" placeholder="Bấm hoặc gõ tên (khách mới cứ gõ tên)..." autocomplete="off"
@@ -3092,8 +3111,8 @@
             <div class="partner-dropdown-list" id="qPartnerSuggest"></div>
           </div>
           <div><label>Điện thoại</label><input type="text" id="qPhone" oninput="quoteRenderMeta()" /></div>
-          <div><label>Mức CK (%)</label><input type="number" id="qCkPct" min="0" max="100" step="0.5" value="0" style="font-weight:700; color:var(--primary);" oninput="quoteOnCkInput()" /></div>
-          <div><label>Ghi chú (in trên báo giá)</label><input type="text" id="qNote" /></div>
+          <div><label>CK (%)</label><input type="number" id="qCkPct" min="0" max="100" step="0.5" value="0" style="font-weight:700; color:var(--primary);" oninput="quoteOnCkInput()" /></div>
+          <div><label>Ghi chú (in)</label><input type="text" id="qNote" title="Ghi chú in trên báo giá" /></div>
         </div>
 
         <!-- KHỐI THÔNG TIN KHÁCH & BẢNG TỔNG -->
@@ -3142,19 +3161,19 @@
         <!-- THANH NÚT THAO TÁC NGAY TRÊN BẢNG -->
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" id="qBtnSave" onclick="quoteSave(false)">💾 Lưu báo giá</button>
-            <button class="btn btn-soft" onclick="quotePrintCurrent()" title="Xem trước & in nội dung đang soạn, không lưu">🖨 In</button>
-            <button class="btn btn-soft" onclick="quoteExportExcel()" title="Xuất báo giá đang soạn ra file Excel">📊 Xuất Excel</button>
-            <button class="btn btn-muted" onclick="quoteNewClick()">🆕 Báo giá mới</button>
+            <button class="btn btn-primary" id="qBtnSave" onclick="quoteSave(false)">Lưu báo giá</button>
+            <button class="btn btn-outline" onclick="quotePrintCurrent()" title="Xem trước & in nội dung đang soạn, không lưu">In</button>
+            <button class="btn btn-outline" onclick="quotePickingCurrent()">In soạn hàng</button>
+            <button class="btn btn-outline" onclick="quoteExportExcel()" title="Xuất báo giá đang soạn ra file Excel">Xuất Excel</button>
+            <button class="btn btn-outline" onclick="quoteNewClick()">Báo giá mới</button>
           </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span style="font-size:12px; color:var(--muted); font-weight:600;">Khổ giấy in:</span>
-          <select id="qPaper" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="quoteSavePaper(this.value)" title="Khổ giấy khi in báo giá">
-            <option value="A5 portrait">Khổ A5 dọc</option>
-            <option value="A5 landscape">Khổ A5 ngang</option>
-            <option value="A4 portrait">Khổ A4 dọc — Mặc định</option>
-            <option value="A4 landscape">Khổ A4 ngang</option>
-          </select>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--muted); font-weight:600;">Sắp xếp A–Z:</span>
+            <select id="qSortMode" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="quoteSort(this.value)">
+              <option value="" selected>— Chưa sắp xếp —</option>
+              <option value="part_code">Mã phụ tùng (A → Z)</option>
+              <option value="bin_location">Vị trí kệ (A → Z)</option>
+            </select>
           </div>
         </div>
 
@@ -3165,6 +3184,7 @@
                 <th style="width:42px; text-align:center;">STT</th>
                 <th style="width:165px;">MÃ PHỤ TÙNG</th>
                 <th>TÊN PHỤ TÙNG</th>
+                <th style="width:90px;">VỊ TRÍ KỆ</th>
                 <th style="width:80px; text-align:right;">SL</th>
                 <th style="width:100px; text-align:right;">GIÁ LẺ</th>
                 <th style="width:70px; text-align:center;">CK %</th>
@@ -9507,6 +9527,7 @@
           : escapeHtml(r.part_name)}</div>
           <input type="checkbox" ${r.flag ? "checked" : ""} onchange="quoteToggleFlag(${i}, this.checked)" title="Đánh dấu dòng này (báo đỏ)"
             style="width:17px; height:17px; cursor:pointer; accent-color:#dc2626; margin:0; flex:0 0 auto;" /></div></td>
+        <td data-qbin="${escapeHtml(String(r.part_code).toUpperCase())}">${escapeHtml(qBinMap.get(String(r.part_code).toUpperCase()) || "—")}</td>
         <td style="text-align:right;"><input type="text" inputmode="numeric" id="qQty_${i}" value="${Number(r.qty) || 0}" style="width:64px; text-align:right;"
           oninput="quoteRowInput(${i}, 'qty', this.value)" onkeydown="quoteQtyKey(event)" onpaste="quoteQtyPaste(event, ${i})" onfocus="this.select()" /></td>
         <td style="text-align:right;">${r.custom
@@ -9529,6 +9550,7 @@
         <td style="text-align:center; color:var(--muted);">${qState.rows.length + i + 1}</td>
         ${cell(d, i, "code", "Điền hoặc dán mã...", "font-family:Consolas,monospace; font-weight:600;")}
         ${cell(d, i, "name", "Hoặc gõ tên phụ tùng để tìm...", "")}
+        <td style="color:var(--muted);">—</td>
         <td style="text-align:right;"><input type="text" inputmode="numeric" value="${Number(d.qty) || 0}" style="width:64px; text-align:right;"
           oninput="quoteDraftQty(${i}, this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); if (String(qState.drafts[${i}]?.code || '').trim()) quoteDraftToRow(${i}, 0); else quoteFocusDraft(${i}); }" onfocus="this.select()" /></td>
         <td style="text-align:right;"><input type="text" inputmode="numeric" placeholder="Giá lẻ" title="Nhập giá bán lẻ cho mã ngoài bảng giá rồi Enter" style="width:96px; text-align:right;"
@@ -9537,7 +9559,41 @@
       </tr>`);
     tb.innerHTML = filled.concat(drafts).join("");
     quoteLoadStock(qState.rows.map(r => r.part_code));
+    quoteLoadBins(qState.rows.map(r => r.part_code));
     quoteRenderTotals();
+  }
+  const qBinMap = new Map(); // vị trí kệ theo mã
+  async function quoteLoadBins(codes) {
+    const need = [...new Set(codes.filter(c => c && !qBinMap.has(String(c).toUpperCase())))];
+    if (!sb || !need.length) return;
+    const { data, error } = await sb.from("inventory").select("part_code, bin_location").in("part_code", need);
+    if (error) return;
+    need.forEach(c => qBinMap.set(String(c).toUpperCase(), ""));
+    (data || []).forEach(x => qBinMap.set(String(x.part_code).toUpperCase(), x.bin_location || ""));
+    document.querySelectorAll("#qRowsBody [data-qbin]").forEach(el => { el.textContent = qBinMap.get(el.dataset.qbin) || "—"; });
+  }
+  async function quoteSort(mode) {
+    if (!mode) return;
+    if (mode === "bin_location") await quoteLoadBins(qState.rows.map(r => r.part_code));
+    const bin = r => String(qBinMap.get(String(r.part_code).toUpperCase()) || "").trim();
+    qState.rows.sort((a, b) => {
+      const rank = getItemPriorityRank(a) - getItemPriorityRank(b);
+      if (rank) return rank;
+      if (mode === "bin_location") {
+        const x = bin(a), y = bin(b);
+        if (!x !== !y) return x ? -1 : 1;
+        const c = compareExcelCode(x, y);
+        if (c) return c;
+      }
+      return compareExcelCode(a.part_code, b.part_code);
+    });
+    qEl("qSortMode").value = "";
+    quoteRenderRows();
+    showToast("Đã sắp xếp (mã nhập tay vẫn ở trên đầu)!", false);
+  }
+  function quotePickingCurrent() {
+    const base = quoteCollect();
+    if (base) quotePrintPicking({ ...base, quote_code: qState.code || qEl("qCode").value });
   }
   function quoteToggleFlag(i, checked) {
     const r = qState.rows[i];
@@ -10145,7 +10201,7 @@
       return compareExcelCode(a.part_code, b.part_code);
     });
     if (!items.length) return showToast("Báo giá không có mã hàng để in.", true);
-    const paper = qEl("qPaper")?.value || "A4 portrait";
+    const paper = (keepPaper && { a4landscape: "A4 landscape", landscape: "A5 landscape", portrait: "A5 portrait" }[qEl("paperOrientation")?.value]) || "A4 portrait";
     const isA4 = paper.startsWith("A4");
     const ckTxt = v => String(Math.round(Number(v || 0) * 10) / 10).replace(".", ",") + "%";
     // v280: % chiết khấu của báo giá (báo giá cũ chưa lưu ck_pct thì lấy từ dòng không nhập giá tay)
