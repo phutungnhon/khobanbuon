@@ -2630,6 +2630,9 @@
           <span>Chi tiết Phiếu Xuất / Nhập kho <span class="badge badge-import" id="vFromQuoteBadge" style="display:none; cursor:pointer; margin-left:6px;" onclick="quoteDetachFromVoucher()" title="Bấm để bỏ liên kết với báo giá"></span></span>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-sm btn-newvoucher" onclick="confirmResetVoucherForm()">+ Tạo phiếu mới</button>
+              <button type="button" class="btn btn-sm btn-outline" id="btnToggleVInfo" aria-pressed="false" onclick="toggleVoucherInfo()">Ẩn thông tin</button>
+              <span id="vInfoSummary" style="display:none; align-self:center; font-size:13px; font-weight:600; color:var(--primary); background:#eff6ff; border-radius:8px; padding:4px 10px;"></span>
+              <style>#vStickyHead.v-info-hidden #vHeadRow, #vStickyHead.v-info-hidden .sheet-top-banner { display:none !important; }</style>
           </div>
         </div>
 
@@ -8378,7 +8381,35 @@
     }, 30);
   }
 
+  function toggleVoucherInfo(forceShow) {
+    const head = document.getElementById("vStickyHead"), btn = document.getElementById("btnToggleVInfo");
+    if (!head || !btn) return;
+    const hide = forceShow === true ? false : !head.classList.contains("v-info-hidden");
+    head.classList.toggle("v-info-hidden", hide);
+    btn.textContent = hide ? "Hiện thông tin" : "Ẩn thông tin";
+    btn.setAttribute("aria-pressed", String(hide));
+    updateVoucherInfoSummary();
+    const box = document.querySelector("#vStickyHead .cust-meta-box");
+    if (box && !box.dataset.watched) {
+      box.dataset.watched = "1";
+      new MutationObserver(updateVoucherInfoSummary).observe(box, { childList: true, subtree: true, characterData: true });
+    }
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  function updateVoucherInfoSummary() {
+    const out = document.getElementById("vInfoSummary"), head = document.getElementById("vStickyHead");
+    if (!out || !head) return;
+    const hidden = head.classList.contains("v-info-hidden");
+    out.style.display = hidden ? "inline-block" : "none";
+    if (!hidden) return;
+    const name = document.getElementById("metaCustName")?.textContent.trim() || "Khách lẻ";
+    const ck = document.getElementById("vHeaderDiscountPct")?.value || 0;
+    out.textContent = `CH: ${name}  |  CK: ${ck}%`;
+  }
+
   function resetVoucherForm() {
+    toggleVoucherInfo(true);
     window._restoreRow = null;
     editingOldVoucherCode = null;
     originalEditingVoucherObj = null; updateTransferBtn();
