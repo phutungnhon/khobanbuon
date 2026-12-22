@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 360</title>
+  <title>KHO PT SỈ NHƠN - Ver 364</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1480,6 +1480,7 @@
     #partnersDebtTable th.pt-h-dark { background: #1e293b !important; color: #fff !important; border-right: 1px solid #475569 !important; border-bottom: 1px solid #475569 !important; }
     #partnersDebtTable th.pt-h-dt   { background: #1d4ed8 !important; color: #fff !important; border-left: 1px solid rgba(255,255,255,0.28) !important; border-bottom: 1px solid rgba(255,255,255,0.28) !important; }
     #partnersDebtTable th.pt-h-gg   { background: #b91c1c !important; color: #fff !important; border-left: 1px solid rgba(255,255,255,0.28) !important; border-bottom: 1px solid rgba(255,255,255,0.28) !important; }
+    #partnersDebtTable th.pt-h-htl  { background: #c2410c !important; color: #fff !important; border-left: 1px solid rgba(255,255,255,0.28) !important; border-bottom: 1px solid rgba(255,255,255,0.28) !important; }
     #partnersDebtTable th.pt-h-cn   { background: #6d28d9 !important; color: #fff !important; border-left: 1px solid rgba(255,255,255,0.28) !important; border-bottom: 1px solid rgba(255,255,255,0.28) !important; }
     #partnersDebtTable th.pt-h-tt   { background: #0f766e !important; color: #fff !important; border-left: 1px solid rgba(255,255,255,0.28) !important; border-bottom: 1px solid rgba(255,255,255,0.28) !important; }
     #partnersDebtTable th.pt-h-end  { background: #5b21b6 !important; color: #fff !important; border-left: 1px solid rgba(255,255,255,0.28) !important; border-bottom: 1px solid rgba(255,255,255,0.28) !important; }
@@ -2428,7 +2429,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 360</span>
+        <span>KHO PT SỈ NHƠN - Ver 364</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -3470,8 +3471,9 @@
             <tr>
               <th data-sort="pt:name" rowspan="2" class="pt-sticky-col pt-h-dark" style="left:0; width:126px; text-align:left;">CỬA HÀNG</th>
               <th data-sort="pt:opening" rowspan="2" class="num pt-h-dark">NỢ CŨ<br>(ĐẦU KỲ)</th>
-              <th colspan="5" class="pt-h-dt" style="text-align:center;">DOANH THU</th>
+              <th colspan="4" class="pt-h-dt" style="text-align:center;">DOANH THU</th>
               <th colspan="4" class="pt-h-gg" style="text-align:center;">GIẢM GIÁ</th>
+              <th colspan="5" class="pt-h-htl" style="text-align:center;">HÀNG TRẢ LẠI</th>
               <th colspan="4" class="pt-h-cn" style="text-align:center;">CÔNG NỢ</th>
               <th colspan="4" class="pt-h-tt" style="text-align:center;">THANH TOÁN</th>
               <th data-sort="pt:remain" rowspan="2" class="num pt-h-end">NỢ CUỐI<br>KỲ</th>
@@ -3480,12 +3482,16 @@
               <th data-sort="pt:dtPT" class="num pt-h-dt">PT-PK</th>
               <th data-sort="pt:dtN" class="num pt-h-dt">NHỚT</th>
               <th data-sort="pt:dtHC" class="num pt-h-dt">HÓA CHẤT</th>
-              <th data-sort="pt:dtHTL" class="num pt-h-dt">HTL</th>
               <th data-sort="pt:dt" class="num pt-h-dt">TỔNG</th>
               <th data-sort="pt:ggPT" class="num pt-h-gg">PT-PK</th>
               <th data-sort="pt:ggN" class="num pt-h-gg">NHỚT</th>
               <th data-sort="pt:ggHC" class="num pt-h-gg">HÓA CHẤT</th>
               <th data-sort="pt:disc" class="num pt-h-gg">TỔNG</th>
+              <th data-sort="pt:htlPT" class="num pt-h-htl">PT-PK</th>
+              <th data-sort="pt:htlN" class="num pt-h-htl">NHỚT</th>
+              <th data-sort="pt:htlHC" class="num pt-h-htl">HÓA CHẤT</th>
+              <th data-sort="pt:htl" class="num pt-h-htl">TỔNG</th>
+              <th data-sort="pt:htlCK" class="num pt-h-htl">CK HÀNG<br>TRẢ</th>
               <th data-sort="pt:cnPT" class="num pt-h-cn">PT-PK</th>
               <th data-sort="pt:cnN" class="num pt-h-cn">NHỚT</th>
               <th data-sort="pt:cnHC" class="num pt-h-cn">HÓA CHẤT</th>
@@ -3497,7 +3503,7 @@
             </tr>
           </thead>
           <tbody id="partnersBody">
-            <tr><td colspan="20" style="text-align:center; color:var(--muted); padding:24px;">Chọn tháng hoặc khoảng ngày rồi bấm <strong>Truy xuất</strong> để tính công nợ.</td></tr>
+            <tr><td colspan="24" style="text-align:center; color:var(--muted); padding:24px;">Chọn tháng hoặc khoảng ngày rồi bấm <strong>Truy xuất</strong> để tính công nợ.</td></tr>
           </tbody>
           <tfoot id="partnersFoot"></tfoot>
         </table>
@@ -3964,6 +3970,7 @@
           <button type="button" class="btn btn-soft btn-sm" onclick="setHistoryToday()">Hôm nay</button>
           <button type="button" class="btn btn-muted btn-sm" onclick="clearHistoryDates()">Tất cả ngày</button>
           <button type="button" class="btn btn-primary" id="btnRunHistory" onclick="loadVouchers()">Truy xuất</button>
+          <button type="button" class="btn btn-outline" onclick="auditVoucherTotals()" title="So số lưu sẵn với dòng hàng, xem trước rồi mới ghi">🔎 Soát phiếu lệch</button>
         </div>
       </div>
 
@@ -4019,7 +4026,8 @@
 
           <button class="btn btn-muted btn-sm" onclick="resetDailySummaryTabToInitial()">↻ Tạo lại</button>
           <button class="btn btn-outline btn-sm" onclick="printDailySummarySheet()">🖨 In phiếu</button>
-          <button class="btn btn-success btn-sm" onclick="exportDailySummaryExcel()">⬇ Xuất Excel</button>
+          <button class="btn btn-outline btn-sm" onclick="openDebtLedger()" title="Sổ công nợ bán buôn: truy xuất và xuất Excel theo mẫu">📒 Sổ công nợ</button>
+<button class="btn btn-success btn-sm" onclick="exportDailySummaryExcel()">⬇ Xuất Excel</button>
         </div>
       </div>
 
@@ -4563,6 +4571,49 @@
 </div>
 
 <!-- Modal Chi tiết Phụ tùng khi click vào Mã phụ tùng -->
+<div class="modal-backdrop no-print" id="debtLedgerModal">
+  <div class="modal" style="max-width: 1250px; width: 98vw; max-height: 94vh; display:flex; flex-direction:column;">
+    <div class="modal-header">
+      <h3>Sổ công nợ bán buôn</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeDebtLedger()">✕</button>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-bottom:10px;">
+      <div><label>Từ ngày</label><input type="date" id="dlFrom" /></div>
+      <div><label>Đến ngày</label><input type="date" id="dlTo" /></div>
+      <div style="min-width:190px;"><label>Cửa hàng</label><input type="text" id="dlStore" list="dlStoreList" placeholder="Tất cả" autocomplete="off" /><datalist id="dlStoreList"></datalist></div>
+      <div style="display:flex; gap:10px; align-items:center; font-size:13px; padding-bottom:7px;">
+        <label style="display:flex; gap:4px; align-items:center; margin:0;"><input type="checkbox" class="dl-grp" value="PT" checked /> PT</label>
+        <label style="display:flex; gap:4px; align-items:center; margin:0;"><input type="checkbox" class="dl-grp" value="N" checked /> Nhớt</label>
+        <label style="display:flex; gap:4px; align-items:center; margin:0;"><input type="checkbox" class="dl-grp" value="HC" checked /> HC</label>
+        <label style="display:flex; gap:4px; align-items:center; margin:0;"><input type="checkbox" class="dl-grp" value="NHTL" checked /> Nhập hàng trả lại</label>
+        <label style="display:flex; gap:4px; align-items:center; margin:0;"><input type="checkbox" class="dl-grp" value="TT" checked /> Thanh toán (TT)</label>
+      </div>
+      <button class="btn btn-primary" id="dlRunBtn" onclick="debtLedgerRun()">Truy xuất</button>
+      <button class="btn btn-success" onclick="debtLedgerExport()">⬇ Xuất Excel</button>
+    </div>
+    <div id="dlSummary" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;"></div>
+    <div class="table-wrap" style="flex:1; overflow:auto; max-height:52vh;">
+      <table style="min-width:1100px; font-size:12.5px;">
+        <thead style="position:sticky; top:0; background:#fff; z-index:2;"><tr>
+          <th>STT</th><th>NGÀY HĐ</th><th>SỐ ĐH</th><th>CỬA HÀNG</th><th>PL</th><th>DIỄN GIẢI</th><th style="text-align:right;">TỈ LỆ CK</th><th style="text-align:right;">CK THEO %</th><th style="text-align:right;">SL</th><th style="text-align:right;">ĐƠN GIÁ DMS</th><th style="text-align:right;">ĐƠN GIÁ CK</th>
+          <th style="text-align:right;">DOANH THU</th><th style="text-align:right;">% CHIẾT KHẤU</th><th style="text-align:right;">% Đ.GIÁ</th><th style="text-align:right;">CÔNG NỢ</th><th style="text-align:right;">TT KHÁC</th><th style="text-align:right;">TT CK</th><th style="text-align:right;">TT TM</th>
+        </tr></thead>
+        <tbody id="dlBody"><tr><td colspan="18" style="text-align:center; color:var(--muted); padding:22px;">Chọn khoảng ngày rồi bấm Truy xuất.</td></tr></tbody>
+      </table>
+    </div>
+    <div id="dlNote" style="font-size:12px; color:var(--muted); margin-top:6px;"></div>
+  </div>
+</div>
+<div class="modal-backdrop no-print" id="voucherViewModal" onclick="if(event.target===this)closeVoucherView()">
+  <div class="modal" style="max-width: 1180px; width: 97vw; max-height: 94vh; display:flex; flex-direction:column;">
+    <div class="modal-header">
+      <h3 id="vvTitle">Chi tiết phiếu</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeVoucherView()">✕</button>
+    </div>
+    <div id="vvBody" style="font-size:13.5px; overflow:auto; flex:1;"></div>
+    <div class="modal-footer" id="vvFooter" style="flex-wrap:wrap;"></div>
+  </div>
+</div>
 <div class="modal-backdrop no-print" id="partDetailModal">
   <div class="modal" style="max-width: 540px;">
     <div class="modal-header">
@@ -11697,118 +11748,77 @@
     return map;
   }
 
-  function classifyVoucherBuckets(v, partTypeMap = null) {
-    // Làm tròn đối xứng theo giá trị tuyệt đối (tránh Math.round(-93.5) = -93 làm lệch 1.000 ở phiếu NHTL)
-    const r1k = (x) => {
-      const n = Number(x || 0);
-      return (n < 0 ? -Math.round(-n / 1000) : Math.round(n / 1000)) * 1000 || 0;
-    };
-    const items = Array.isArray(v?.items) ? v.items : [];
-    const t = String(v?.tx_type || "").trim().toUpperCase();
-    const isRet = t === "RETURN_CUSTOMER";
+function voucherSheetTotals(items) {
+  // Công thức dùng chung với màn Chi tiết phiếu: làm tròn GIẢM GIÁ trước, công nợ = doanh thu - giảm giá
+  const r1k = x => Math.round(Number(x || 0) / 1000) * 1000;
+  let pRev = 0, pDebt = 0, mRev = 0, mDebt = 0;
+  const lines = (items || []).map(it => {
+    const q = Math.abs(Number(it.qty || 0)), sp = Math.round(Number(it.unit_price || 0));
+    const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
+    const debt = sp > 0 ? q * sp : Math.abs(Number(it.line_total || 0));
+    if (it.manual_price) { mRev += q * rp; mDebt += debt; } else { pRev += q * rp; pDebt += debt; }
+    return { it, q, sp, rp, debt };
+  });
+  const pDisc = r1k(Math.max(0, pRev - pDebt)), mDisc = r1k(Math.max(0, mRev - mDebt));
+  const pNet = Math.max(0, pRev - pDisc), mNet = Math.max(0, mRev - mDisc);
+  return { lines, pRev, mRev, pDisc, mDisc, pNet, mNet, rev: pRev + mRev, disc: pDisc + mDisc, net: pNet + mNet };
+}
 
-    let dtPT = 0, dtN = 0, dtHC = 0, dtHTL = 0;
-    let rawGgPT = 0, rawGgN = 0, rawGgHC = 0;
-    let rawPctRet = 0, rawPriceRet = 0;
-    let rawRevRetN = 0, rawRevRetHC = 0;
+function classifyVoucherBuckets(v, partTypeMap = null) {
+  const r1k = x => { const n = Number(x || 0); return (n < 0 ? -Math.round(-n / 1000) : Math.round(n / 1000)) * 1000 || 0; };
+  const items = Array.isArray(v?.items) ? v.items : [];
+  const isRet = String(v?.tx_type || "").trim().toUpperCase() === "RETURN_CUSTOMER";
+  const sg = isRet ? -1 : 1;
+  const rev = { PT: 0, N: 0, HC: 0 }, raw = { PT: 0, N: 0, HC: 0 }, has = { PT: false, N: false, HC: false };
+  let dt, disc, discPct = 0, discPrice = 0;
 
-    if (items.length > 0) {
-      for (const it of items) {
-        const q = Math.abs(Number(it.qty || 0));
-        const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
-        const sp = Math.round(Number(it.unit_price || 0));
-        const lineRev = q * rp;
-        const lineNet = it.line_total !== undefined ? Math.abs(Number(it.line_total)) : (q * sp);
-        const lineDisc = Math.max(0, lineRev - lineNet);
-
-        const codeKey = String(it.part_code || "").trim().toUpperCase();
-        const pmMeta = (partTypeMap && partTypeMap.get(codeKey))
-          || (window._dsPartTypeCache && window._dsPartTypeCache.get(codeKey))
-          || (typeof partsCacheMap !== "undefined" && partsCacheMap.get(codeKey))
-          || null;
-        const pTypeVal = it.part_type || pmMeta?.part_type || "";
-        const pGrpVal = it.product_group || pmMeta?.product_group || "";
-
-        const cat = typeof classifyPartCategory === "function"
-          ? classifyPartCategory(it.part_code, it.part_name || pmMeta?.part_name, pTypeVal, pGrpVal)
-          : "PART";
-
-        if (isRet) {
-          dtHTL -= lineRev;
-          if (it.manual_price) rawPriceRet += lineDisc;
-          else rawPctRet += lineDisc;
-          if (cat === "OIL") {
-            rawGgN -= lineDisc;
-            rawRevRetN += lineRev;
-          } else if (cat === "CHEM") {
-            rawGgHC -= lineDisc;
-            rawRevRetHC += lineRev;
-          } else {
-            rawGgPT -= lineDisc;
-          }
-        } else if (cat === "OIL") {
-          dtN += lineRev;
-          rawGgN += lineDisc;
-        } else if (cat === "CHEM") {
-          dtHC += lineRev;
-          rawGgHC += lineDisc;
-        } else {
-          dtPT += lineRev;
-          rawGgPT += lineDisc;
-        }
-      }
-    } else {
-      const amt = r1k(Number(v?.total_amount || 0));
-      const discAmt = r1k(Number(v?.discount_amount || 0));
-      if (isRet) {
-        dtHTL = -(amt + discAmt);
-        rawGgPT = -discAmt;
-        rawPctRet = discAmt;
-      } else {
-        dtPT += amt;
-      }
+  if (items.length > 0) {
+    const t = voucherSheetTotals(items);
+    for (const { it, q, rp, debt } of t.lines) {
+      const codeKey = String(it.part_code || "").trim().toUpperCase();
+      const pm = (partTypeMap && partTypeMap.get(codeKey))
+        || (window._dsPartTypeCache && window._dsPartTypeCache.get(codeKey))
+        || (typeof partsCacheMap !== "undefined" && partsCacheMap.get(codeKey))
+        || null;
+      const c = typeof classifyPartCategory === "function"
+        ? classifyPartCategory(it.part_code, it.part_name || pm?.part_name, it.part_type || pm?.part_type || "", it.product_group || pm?.product_group || "")
+        : "PART";
+      const g = c === "OIL" ? "N" : (c === "CHEM" ? "HC" : "PT");
+      rev[g] += q * rp;
+      raw[g] += q * rp - debt;
+      has[g] = true;
     }
-
-    if (isRet) {
-      const ggN = r1k(rawGgN);
-      const ggHC = r1k(rawGgHC);
-      let ggPT = r1k(rawGgPT);
-      let dtHTLFinal = dtHTL;
-      // Ưu tiên số đã lưu trên phiếu NHTL (total_amount / discount_amount) để công nợ khớp 100% với màn hình phiếu
-      const storedTot = Math.abs(Number(v?.total_amount || 0));
-      const storedDisc = Math.abs(Number(v?.discount_amount || 0));
-      if (items.length > 0 && storedTot > 0) {
-        dtHTLFinal = -(storedTot + storedDisc);
-        ggPT = -storedDisc - ggN - ggHC;
-      }
-      const disc = ggPT + ggN + ggHC;
-      const discPct = -r1k(rawPctRet);
-      const discPrice = -r1k(rawPriceRet);
-      const cn = dtHTLFinal - disc;
-      const cnN = -(Math.round(rawRevRetN) + ggN);
-      const cnHC = -(Math.round(rawRevRetHC) + ggHC);
-      const cnPT = cn - cnN - cnHC;
-      return {
-        dtPT: 0, dtN: 0, dtHC: 0, dtHTL: dtHTLFinal, dt: dtHTLFinal,
-        ggPT, ggN, ggHC, disc, discPct, discPrice,
-        cnPT, cnN, cnHC, cn
-      };
-    }
-
-    let ggPT = r1k(rawGgPT);
-    let ggN = r1k(rawGgN);
-    let ggHC = r1k(rawGgHC);
-    const disc = ggPT + ggN + ggHC;
-    let cnPT = Math.max(0, dtPT - ggPT);
-    let cnN = Math.max(0, dtN - ggN);
-    let cnHC = Math.max(0, dtHC - ggHC);
-    const dt = dtPT + dtN + dtHC;
-    const cn = cnPT + cnN + cnHC;
-
-    return { dtPT, dtN, dtHC, dtHTL: 0, dt, ggPT, ggN, ggHC, disc, cnPT, cnN, cnHC, cn };
+    dt = t.rev; disc = t.disc; discPct = t.pDisc; discPrice = t.mDisc;
+  } else {
+    const amt = r1k(v?.total_amount), ex = r1k(v?.discount_amount);
+    disc = isRet ? ex : 0;
+    dt = amt + disc;
+    discPct = disc;
+    rev.PT = dt; has.PT = true;
   }
 
-  async function loadPartnersDebtSummary() {
+  // Tách nhóm: tổng 3 nhóm luôn bằng số trên phiếu
+  const gg = { PT: 0, N: r1k(raw.N), HC: r1k(raw.HC) };
+  const main = has.PT ? "PT" : (has.N ? "N" : "HC");
+  gg[main] = 0;
+  gg[main] = disc - gg.PT - gg.N - gg.HC;
+  const cn = dt - disc;
+  const net = { N: rev.N - gg.N, HC: rev.HC - gg.HC };
+  net.PT = cn - net.N - net.HC;
+  const x = n => sg * n || 0;
+
+  return {
+    dtPT: isRet ? 0 : rev.PT, dtN: isRet ? 0 : rev.N, dtHC: isRet ? 0 : rev.HC,
+    dtHTL: isRet ? x(dt) : 0, dt: x(dt),
+    ggPT: x(gg.PT), ggN: x(gg.N), ggHC: x(gg.HC), disc: x(disc),
+    discPct: x(discPct), discPrice: x(discPrice),
+    cnPT: x(net.PT), cnN: x(net.N), cnHC: x(net.HC), cn: x(cn),
+    htlPT: isRet ? x(rev.PT) : 0, htlN: isRet ? x(rev.N) : 0, htlHC: isRet ? x(rev.HC) : 0,
+    htlCK: isRet ? disc : 0
+  };
+}
+
+async function loadPartnersDebtSummary() {
     if (!sb) return;
     const fInp = document.getElementById("ptFromDate");
     const tInp = document.getElementById("ptToDate");
@@ -11827,7 +11837,8 @@
         map.set(k, {
           calcKey: k,
           openingBase: 0, beforeDelta: 0, opening: 0,
-          dtPT: 0, dtN: 0, dtHC: 0, dtHTL: 0, dt: 0,
+          dtPT: 0, dtN: 0, dtHC: 0, dt: 0,
+          htlPT: 0, htlN: 0, htlHC: 0, htl: 0, htlCK: 0,
           ggPT: 0, ggN: 0, ggHC: 0, disc: 0,
           cnPT: 0, cnN: 0, cnHC: 0, cn: 0,
           ttKhac: 0, ttCK: 0, ttTM: 0, tt: 0,
@@ -11889,15 +11900,22 @@
             rec.beforeDelta += (b.cn - instantPaid);
           }
         } else {
-          rec.dtPT += b.dtPT;
-          rec.dtN += b.dtN;
-          rec.dtHC += b.dtHC;
-          rec.dtHTL += b.dtHTL;
-          rec.dt += b.dt;
-          rec.ggPT += b.ggPT;
-          rec.ggN += b.ggN;
-          rec.ggHC += b.ggHC;
-          rec.disc += b.disc;
+          if (isRet) {
+            rec.htlPT += b.htlPT;
+            rec.htlN += b.htlN;
+            rec.htlHC += b.htlHC;
+            rec.htl += b.dt;
+            rec.htlCK += b.htlCK;
+          } else {
+            rec.dtPT += b.dtPT;
+            rec.dtN += b.dtN;
+            rec.dtHC += b.dtHC;
+            rec.dt += b.dt;
+            rec.ggPT += b.ggPT;
+            rec.ggN += b.ggN;
+            rec.ggHC += b.ggHC;
+            rec.disc += b.disc;
+          }
           rec.cnPT += b.cnPT;
           rec.cnN += b.cnN;
           rec.cnHC += b.cnHC;
@@ -12382,7 +12400,7 @@
       if (onlyActive && activeMap && (!activeMap.has(key) || activeMap.get(key).length === 0)) return false;
 
       const d = debtMap.get(key) || { opening: 0, dt: 0, disc: 0, cn: 0, tt: 0, remain: 0 };
-      if (hideZero && !d.opening && !d.dt && !d.cn && !d.tt && !d.remain) return false;
+      if (hideZero && !d.opening && !d.dt && !d.htl && !d.cn && !d.tt && !d.remain) return false;
       if (onlyDebt && !(d.remain > 0)) return false;
 
       if (kw) {
@@ -12406,7 +12424,8 @@
 
     const tot = {
       opening: 0,
-      dtPT: 0, dtN: 0, dtHC: 0, dtHTL: 0, dt: 0,
+      dtPT: 0, dtN: 0, dtHC: 0, dt: 0,
+      htlPT: 0, htlN: 0, htlHC: 0, htl: 0, htlCK: 0,
       ggPT: 0, ggN: 0, ggHC: 0, disc: 0,
       cnPT: 0, cnN: 0, cnHC: 0, cn: 0,
       ttKhac: 0, ttCK: 0, ttTM: 0, tt: 0,
@@ -12414,7 +12433,7 @@
     };
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="20" style="text-align:center; color:var(--muted); padding:20px;">Không có cửa hàng nào có số liệu phù hợp.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="24" style="text-align:center; color:var(--muted); padding:20px;">Không có cửa hàng nào có số liệu phù hợp.</td></tr>`;
       if (tfoot) tfoot.innerHTML = "";
     } else {
       const fCell = (n) => (!n ? '<span style="color:#cbd5e1;">-</span>' : (n < 0 ? `<span style="color:#dc2626;">${fmtNum(n)}</span>` : fmtNum(n)));
@@ -12434,12 +12453,16 @@
             <td class="num">${fCell(d.dtPT)}</td>
             <td class="num">${fCell(d.dtN)}</td>
             <td class="num">${fCell(d.dtHC)}</td>
-            <td class="num">${fCell(d.dtHTL)}</td>
             <td class="num" style="font-weight:700;">${fCell(d.dt)}</td>
             <td class="num">${fCell(d.ggPT)}</td>
             <td class="num">${fCell(d.ggN)}</td>
             <td class="num">${fCell(d.ggHC)}</td>
             <td class="num" style="font-weight:700;">${fCell(d.disc)}</td>
+            <td class="num">${fCell(d.htlPT)}</td>
+            <td class="num">${fCell(d.htlN)}</td>
+            <td class="num">${fCell(d.htlHC)}</td>
+            <td class="num">${fCell(d.htl)}</td>
+            <td class="num">${fCell(d.htlCK)}</td>
             <td class="num">${fCell(d.cnPT)}</td>
             <td class="num">${fCell(d.cnN)}</td>
             <td class="num">${fCell(d.cnHC)}</td>
@@ -12461,12 +12484,16 @@
             <td class="num">${fmtNum(tot.dtPT)}</td>
             <td class="num">${fmtNum(tot.dtN)}</td>
             <td class="num">${fmtNum(tot.dtHC)}</td>
-            <td class="num">${fmtNum(tot.dtHTL)}</td>
             <td class="num">${fmtNum(tot.dt)}</td>
             <td class="num">${fmtNum(tot.ggPT)}</td>
             <td class="num">${fmtNum(tot.ggN)}</td>
             <td class="num">${fmtNum(tot.ggHC)}</td>
             <td class="num">${fmtNum(tot.disc)}</td>
+            <td class="num">${fmtNum(tot.htlPT)}</td>
+            <td class="num">${fmtNum(tot.htlN)}</td>
+            <td class="num">${fmtNum(tot.htlHC)}</td>
+            <td class="num">${fmtNum(tot.htl)}</td>
+            <td class="num">${fmtNum(tot.htlCK)}</td>
             <td class="num">${fmtNum(tot.cnPT)}</td>
             <td class="num">${fmtNum(tot.cnN)}</td>
             <td class="num">${fmtNum(tot.cnHC)}</td>
@@ -12503,16 +12530,17 @@
       const fromVn = (document.getElementById("ptFromDate")?.value || "").split("-").reverse().join("/");
       const toVn = (document.getElementById("ptToDate")?.value || "").split("-").reverse().join("/");
 
-      ws.mergeCells("A1:V1");
+      ws.mergeCells("A1:Z1");
       ws.getCell("A1").value = `BẢNG TỔNG HỢP CÔNG NỢ KHÁCH SỈ (${fromVn} - ${toVn})`;
       ws.getCell("A1").font = { bold: true, size: 14 };
 
       const headers = [
         "STT", "MSKH", "Cửa hàng", "Nợ cũ (Đầu kỳ)",
-        "DT PT-PK", "DT Nhớt", "DT Hóa chất", "HTL", "Tổng DT",
-        "GG PT-PK", "GG Nhớt", "GG Hóa chất", "Tổng Giảm giá",
-        "CN PT-PK", "CN Nhớt", "CN Hóa chất", "Tổng Công nợ",
-        "TT Khác", "TT CK", "TT TM", "Tổng TT", "Nợ cuối kỳ"
+        "DT PT-PK", "DT Nhớt", "DT Hóa chất", "Tổng DT",
+      "GG PT-PK", "GG Nhớt", "GG Hóa chất", "Tổng Giảm giá",
+      "HTL PT-PK", "HTL Nhớt", "HTL Hóa chất", "Tổng HTL", "CK hàng trả",
+      "CN PT-PK", "CN Nhớt", "CN Hóa chất", "Tổng Công nợ",
+      "TT Khác", "TT CK", "TT TM", "Tổng TT", "Nợ cuối kỳ"
       ];
       const hRow = ws.getRow(3);
       hRow.values = headers;
@@ -12530,13 +12558,14 @@
         const r = ws.getRow(4 + idx);
         r.values = [
           idx + 1, p.mskh || "", p.name || "", d.opening || 0,
-          d.dtPT || 0, d.dtN || 0, d.dtHC || 0, d.dtHTL || 0, d.dt || 0,
-          d.ggPT || 0, d.ggN || 0, d.ggHC || 0, d.disc || 0,
-          d.cnPT || 0, d.cnN || 0, d.cnHC || 0, d.cn || 0,
+          d.dtPT || 0, d.dtN || 0, d.dtHC || 0, d.dt || 0,
+        d.ggPT || 0, d.ggN || 0, d.ggHC || 0, d.disc || 0,
+        d.htlPT || 0, d.htlN || 0, d.htlHC || 0, d.htl || 0, d.htlCK || 0,
+        d.cnPT || 0, d.cnN || 0, d.cnHC || 0, d.cn || 0,
           d.ttKhac || 0, d.ttCK || 0, d.ttTM || 0, d.tt || 0, d.remain || 0
         ];
         r.eachCell({ includeEmpty: true }, (c, col) => {
-          if (col > 22) return;
+          if (col > 26) return;
           c.border = border;
           if (col >= 4) c.numFmt = "#,##0";
         });
@@ -12545,19 +12574,19 @@
       const totRowIdx = 4 + rows.length;
       const totRow = ws.getRow(totRowIdx);
       totRow.getCell(3).value = "TỔNG CỘNG";
-      for (let c = 4; c <= 22; c++) {
+      for (let c = 4; c <= 26; c++) {
         const colLetter = ws.getColumn(c).letter;
         totRow.getCell(c).value = { formula: `SUM(${colLetter}4:${colLetter}${totRowIdx - 1})` };
         totRow.getCell(c).numFmt = "#,##0";
       }
       totRow.eachCell({ includeEmpty: true }, (c, col) => {
-        if (col > 22) return;
+        if (col > 26) return;
         c.font = { bold: true };
         c.border = border;
         c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF9C3" } };
       });
 
-      ws.columns = [6, 11, 26, 15, 13, 12, 12, 12, 14, 12, 12, 12, 14, 13, 12, 12, 14, 12, 13, 13, 14, 15].map(w => ({ width: w }));
+      ws.columns = [6, 11, 26, 15, 13, 12, 12, 14, 12, 12, 12, 14, 13, 12, 12, 14, 13, 13, 12, 12, 14, 12, 13, 13, 14, 15].map(w => ({ width: w }));
       const buf = await wb.xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const fileName = `Cong_no_tong_hop_${fromVn.replace(/\//g, "")}-${toVn.replace(/\//g, "")}.xlsx`;
@@ -15626,10 +15655,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (!vcode || !sb) return;
     const { data: v, error } = await sb.from("stock_vouchers").select("*").eq("voucher_code", vcode).maybeSingle();
     if (error || !v) return showToast(error ? "Lỗi mở phiếu: " + error.message : "Không tìm thấy phiếu (có thể đã bị xóa).", true);
-    const isImp = v.tx_type === "IMPORT";
-    const dirty = (isImp ? importCart : cart).some(r => !r.is_draft && r.part_code);
-    if (dirty && !await uiConfirm(`Màn ${isImp ? "nhập kho" : "xuất kho"} đang có dữ liệu.\nMở phiếu ${cleanCode(v.voucher_code)} sẽ THAY THẾ dữ liệu đó.\n\nTiếp tục?`)) return;
-    editVoucherFromHistory(encodeURIComponent(JSON.stringify(v)));
+    openVoucherView(encodeURIComponent(JSON.stringify(v)));
   }
 
   function exportStockCardToExcel() {
@@ -15808,6 +15834,307 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       `;
     }).join("");
   }
+
+  // ==================== SỔ CÔNG NỢ BÁN BUÔN ====================
+  let _dl = null;
+  function openDebtLedger() {
+    const now = new Date();
+    if (!document.getElementById("dlFrom").value) document.getElementById("dlFrom").value = toInputDate(new Date(now.getFullYear(), now.getMonth(), 1));
+    if (!document.getElementById("dlTo").value) document.getElementById("dlTo").value = toInputDate(now);
+    document.getElementById("dlStoreList").innerHTML = (partnersList || []).map(p => `<option value="${escapeHtml(p.name)}"></option>`).join("");
+    document.getElementById("debtLedgerModal").style.display = "flex";
+  }
+  function closeDebtLedger() { document.getElementById("debtLedgerModal").style.display = "none"; }
+
+  async function debtLedgerRun() {
+    if (!sb) return;
+    const fromVal = document.getElementById("dlFrom").value, toVal = document.getElementById("dlTo").value;
+    if (!fromVal || !toVal) return showToast("Vui lòng chọn Từ ngày và Đến ngày!", true);
+    const groups = new Set([...document.querySelectorAll(".dl-grp:checked")].map(x => x.value));
+    const storeQ = document.getElementById("dlStore").value.trim().toLowerCase();
+    const btn = document.getElementById("dlRunBtn");
+    btn.disabled = true; btn.textContent = "Đang truy xuất...";
+    try {
+      if (partnersList.length === 0) await loadPartners();
+      const pFrom = new Date(fromVal + "T00:00:00+07:00").toISOString();
+      const pTo = new Date(toVal + "T23:59:59.999+07:00").toISOString();
+      const { data, error } = await sb.from("stock_vouchers")
+        .select("voucher_code, tx_type, partner_name, partner_mskh, note, payment_status, items, created_at")
+        .gte("created_at", pFrom).lte("created_at", pTo).neq("status", "CANCELLED")
+        .order("created_at", { ascending: true }).order("voucher_code", { ascending: true });
+      if (error) throw new Error(error.message);
+      const vouchers = (data || []).filter(v => {
+        if (isSavedPending(v)) return false;
+        const t = String(v.tx_type || "");
+        return t.startsWith("EXPORT_") || t === "RETURN_CUSTOMER" || (t === "IMPORT" && isCustomerReturnNote(v.note));
+      });
+      // phân loại hàng (PT / Nhớt / HC) theo danh mục phụ tùng
+      if (!window._dsPartTypeCache) window._dsPartTypeCache = new Map();
+      const need = new Set();
+      vouchers.forEach(v => (Array.isArray(v.items) ? v.items : []).forEach(it => {
+        const c = String(it.part_code || "").trim().toUpperCase();
+        if (c && !window._dsPartTypeCache.has(c)) need.add(c);
+      }));
+      const needArr = [...need];
+      for (let i = 0; i < needArr.length; i += 200) {
+        const { data: pm } = await sb.from("parts_master").select("part_code, part_type, product_group, part_name").in("part_code", needArr.slice(i, i + 200));
+        (pm || []).forEach(r => window._dsPartTypeCache.set(String(r.part_code || "").trim().toUpperCase(), r));
+      }
+      const r1k = x => Math.round(Number(x || 0) / 1000) * 1000;
+      const rows = [];
+      const GN = { PT: "PHỤ TÙNG", N: "NHỚT", HC: "HÓA CHẤT" };
+      for (const v of vouchers) {
+        const partner = findPartnerByInputName(v.partner_name);
+        const store = partner?.name || v.partner_name || "Khách lẻ";
+        if (storeQ && !store.toLowerCase().includes(storeQ)) continue;
+        if (String(v.tx_type) === "EXPORT_SERVICE" || partner?.partner_type === "BRANCH") continue; // sổ bán buôn: bỏ xuất nội bộ / chi nhánh
+        const isReturn = v.tx_type === "RETURN_CUSTOMER" || (v.tx_type === "IMPORT" && isCustomerReturnNote(v.note));
+        const items = Array.isArray(v.items) ? v.items : [];
+        const code = (cleanCode(v.voucher_code) || "").replace(/^0+(?=\d)/, "");
+        const base = { date: new Date(v.created_at), code, store };
+        let ckRate = 0;
+        const agg = { PT: { b: 0, n: 0 }, N: { b: 0, n: 0 }, HC: { b: 0, n: 0 } };
+        const manual = [];
+        for (const it of items) {
+          const q = Math.abs(Number(it.qty || 0));
+          const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
+          const sp = Math.round(Number(it.unit_price || 0));
+          const rev = q * rp;
+          const net = it.line_total !== undefined ? Math.abs(Number(it.line_total)) : q * sp;
+          const pm = window._dsPartTypeCache.get(String(it.part_code || "").trim().toUpperCase());
+          const c = classifyPartCategory(it.part_code, it.part_name || pm?.part_name, pm?.part_type, pm?.product_group);
+          const g = c === "OIL" ? "N" : (c === "CHEM" ? "HC" : "PT");
+          if (!ckRate && !it.manual_price) ckRate = Number(it.discount_pct || 0) / 100;
+          if (isReturn) { agg.PT.b += rev; agg.PT.n += net; continue; }
+          if (it.manual_price) manual.push({ g, name: it.part_name || it.part_code || "", q, rp, sp, rev, disc: Math.max(0, rev - net) });
+          else { agg[g].b += rev; agg[g].n += net; }
+        }
+        if (!ckRate && partner) ckRate = Number(partner.default_discount_pct || 0) / 100;
+        if (isReturn) {
+          if (!groups.has("NHTL") || !agg.PT.b) continue;
+          const d = r1k(Math.max(0, agg.PT.b - agg.PT.n));
+          rows.push({ ...base, g: "NHTL", desc: "Nhập hàng", rate: ckRate, baseAmt: -agg.PT.b, rev: -agg.PT.b, dPct: -d, dPrice: 0, debt: -(agg.PT.b - d) });
+          continue;
+        }
+        for (const g of ["PT", "N", "HC"]) {
+          if (!groups.has(g) || !agg[g].b) continue;
+          const d = r1k(Math.max(0, agg[g].b - agg[g].n));
+          rows.push({ ...base, g, desc: GN[g], rate: ckRate, baseAmt: agg[g].b, rev: agg[g].b, dPct: d, dPrice: 0, debt: agg[g].b - d });
+        }
+        for (const m of manual) {
+          if (!groups.has(m.g)) continue;
+          rows.push({ ...base, g: m.g, desc: m.name, qty: m.q, dms: m.rp, ck: m.sp, rev: m.rev, dPct: 0, dPrice: m.disc, debt: m.rev - m.disc });
+        }
+      }
+      // dòng thanh toán (TT) từ sổ thanh toán
+      let payErr = "";
+      if (groups.has("TT")) {
+        try {
+          const { data: pay, error: pe } = await sb.from("payment_ledger").select("*")
+            .gte("tx_date", fromVal).lte("tx_date", toVal + "T23:59:59").order("tx_date", { ascending: true }).limit(3000);
+          if (pe) throw new Error(pe.message);
+          (pay || []).forEach(r => {
+            const cat = String(r.category || "Thu nợ khách hàng");
+            if (!/thu/i.test(cat)) return;
+            const store = resolveStoreMskhAndName(r.store_name || r.partner_name || "Khách lẻ", r.partner_mskh).name || "Khách lẻ";
+            if (storeQ && !store.toLowerCase().includes(storeQ)) return;
+            const other = Number(r.other_amt || 0), bank = Number(r.bank_amt || 0), cash = Number(r.cash_amt || 0);
+            if (!other && !bank && !cash) return;
+            rows.push({ date: new Date(r.tx_date || r.created_at), code: String(r.description || r.invoice_code || "").trim(), store, g: "TT", desc: "Thanh toán", rev: 0, dPct: 0, dPrice: 0, debt: 0, payOther: other, payBank: bank, payCash: cash, note: r.note || "" });
+          });
+        } catch (e) { payErr = " (không tải được sổ thanh toán: " + e.message + ")"; }
+      }
+      rows.sort((a, b) => a.date - b.date);
+      rows.forEach((r, i) => { r.stt = i + 1; });
+      _dl = { fromVal, toVal, rows };
+      debtLedgerRender();
+      showToast(`Đã truy xuất ${rows.length} dòng sổ công nợ${payErr}`, !!payErr);
+    } catch (err) {
+      showToast("Lỗi truy xuất sổ công nợ: " + err.message, true);
+    } finally {
+      btn.disabled = false; btn.textContent = "Truy xuất";
+    }
+  }
+
+  function debtLedgerTotals(rows) {
+    const t = {}; ["PT", "N", "HC", "NHTL", "TT"].forEach(g => { t[g] = { rev: 0, disc: 0, debt: 0, other: 0, bank: 0, cash: 0 }; });
+    rows.forEach(r => {
+      const x = t[r.g]; if (!x) return;
+      x.rev += r.rev || 0; x.disc += (r.dPct || 0) + (r.dPrice || 0); x.debt += r.debt || 0;
+      x.other += r.payOther || 0; x.bank += r.payBank || 0; x.cash += r.payCash || 0;
+    });
+    const sale = ["PT", "N", "HC", "NHTL"].reduce((a, g) => ({ rev: a.rev + t[g].rev, disc: a.disc + t[g].disc, debt: a.debt + t[g].debt }), { rev: 0, disc: 0, debt: 0 });
+    t.ALL = sale;
+    t.paid = t.TT.other + t.TT.bank + t.TT.cash;
+    return t;
+  }
+
+  function debtLedgerRender() {
+    if (!_dl) return;
+    const t = debtLedgerTotals(_dl.rows);
+    const card = (name, o, color) => `<div style="flex:1 1 150px; border:1px solid var(--border,#e2e8f0); border-radius:8px; padding:6px 10px; background:${color}; font-size:12px;"><div style="font-weight:700;">${name}</div><div>Doanh thu: ${fmtNum(o.rev)}</div><div>Giảm giá: ${fmtNum(o.disc)}</div><div style="font-weight:700;">Công nợ: ${fmtNum(o.debt)}</div></div>`;
+    document.getElementById("dlSummary").innerHTML =
+      card("Phụ tùng (PT)", t.PT, "#eff6ff") + card("Nhớt (N)", t.N, "#fffbeb") + card("Hóa chất (HC)", t.HC, "#f0fdf4") + card("Nhập hàng trả lại", t.NHTL, "#fef2f2") +
+      card("TỔNG BÁN HÀNG", t.ALL, "#e2e8f0") +
+      `<div style="flex:1 1 150px; border:1px solid var(--border,#e2e8f0); border-radius:8px; padding:6px 10px; background:#f8fafc; font-size:12px;"><div style="font-weight:700;">Đã thanh toán (TT)</div><div>CK: ${fmtNum(t.TT.bank)} · TM: ${fmtNum(t.TT.cash)}</div><div>Khác: ${fmtNum(t.TT.other)}</div><div style="font-weight:700; color:#b91c1c;">Còn nợ: ${fmtNum(t.ALL.debt - t.paid)}</div></div>`;
+    const LIM = 800, n = _dl.rows.length, show = _dl.rows.slice(0, LIM);
+    const nz = x => x ? fmtNum(x) : "";
+    document.getElementById("dlBody").innerHTML = show.map(r => `<tr><td style="text-align:center;">${r.stt}</td><td>${fmtDateOnly(r.date)}</td><td>${escapeHtml(r.code)}</td><td>${escapeHtml(r.store)}</td><td style="font-weight:600;">${r.g}</td><td>${escapeHtml(r.desc)}</td><td class="num">${r.rate ? Math.round(r.rate * 1000) / 10 + "%" : ""}</td><td class="num">${nz(r.baseAmt)}</td><td class="num">${nz(r.qty)}</td><td class="num">${nz(r.dms)}</td><td class="num">${nz(r.ck)}</td><td class="num">${nz(r.rev)}</td><td class="num">${nz(r.dPct)}</td><td class="num">${nz(r.dPrice)}</td><td class="num" style="font-weight:700;">${nz(r.debt)}</td><td class="num">${nz(r.payOther)}</td><td class="num">${nz(r.payBank)}</td><td class="num">${nz(r.payCash)}</td></tr>`).join("") || '<tr><td colspan="18" style="text-align:center; color:var(--muted); padding:22px;">Không có dữ liệu trong kỳ.</td></tr>';
+    document.getElementById("dlNote").textContent = n > LIM ? `Đang hiển thị ${LIM}/${n} dòng đầu. File Excel xuất ra có đủ ${n} dòng.` : `${n} dòng.`;
+  }
+
+  async function debtLedgerExport() {
+    if (!_dl || !_dl.rows.length) return showToast("Chưa có dữ liệu — hãy bấm Truy xuất trước!", true);
+    const t = debtLedgerTotals(_dl.rows);
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Sổ công nợ", { views: [{ state: "frozen", ySplit: 7, xSplit: 4 }] });
+    const widths = [6, 12, 12, 24, 9, 24, 8, 14, 7, 12, 12, 14, 13, 13, 14, 13, 13, 13, 22];
+    widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    const NUM = "#,##0;[Red]-#,##0";
+    ws.getCell("B1").value = `CÔNG NỢ BÁN BUÔN ${fmtDateOnly(new Date(_dl.fromVal))} - ${fmtDateOnly(new Date(_dl.toVal))}`;
+    ws.getCell("B1").font = { bold: true, size: 14 };
+    ["PT", "N", "HC", "NHTL", "TỔNG"].forEach((h, i) => { const c = ws.getCell(1, 13 + i); c.value = h; c.font = { bold: true }; c.alignment = { horizontal: "center" }; });
+    [["D.THU", "rev"], ["GIẢM GIÁ", "disc"], ["C.NỢ", "debt"]].forEach(([lbl, k], ri) => {
+      const row = 2 + ri;
+      ws.getCell(row, 12).value = lbl; ws.getCell(row, 12).font = { bold: true };
+      [t.PT, t.N, t.HC, t.NHTL, t.ALL].forEach((o, ci) => { const c = ws.getCell(row, 13 + ci); c.value = Math.round(o[k]); c.numFmt = NUM; c.font = { bold: ci === 4 }; });
+    });
+    ws.getCell(5, 12).value = "ĐÃ THU"; ws.getCell(5, 12).font = { bold: true };
+    [["TT CK", t.TT.bank], ["TT TM", t.TT.cash], ["TT KHÁC", t.TT.other], ["CÒN NỢ", t.ALL.debt - t.paid]].forEach(([l, v], i) => {
+      const c = ws.getCell(5, 13 + i); c.value = `${l}: ${fmtNum(v)}`; c.font = { bold: i === 3, color: i === 3 ? { argb: "FFB91C1C" } : undefined };
+    });
+    // tiêu đề 2 tầng giống file mẫu (dòng 6 + 7)
+    const thin = { style: "thin" };
+    const top = { A: "STT", B: "SỐ HIỆU", D: "CỬA HÀNG", E: "PHÂN LOẠI", F: "DIỄN GIẢI", G: "CK THEO %", I: "CK THEO Đ.GIÁ", L: "DOANH THU", M: "GIẢM GIÁ", O: "CÔNG NỢ", P: "THANH TOÁN KHÁC", Q: "THANH TOÁN CK", R: "THANH TOÁN TM", S: "GHI CHÚ" };
+    const sub = { B: "NGÀY HĐ", C: "SỐ ĐH", G: "TỈ LỆ CK", H: "CK THEO %", I: "SL", J: "ĐƠN GIÁ DMS", K: "ĐƠN GIÁ CK", M: "% CHIẾT KHẤU", N: "% Đ.GIÁ" };
+    Object.entries(top).forEach(([col, txt]) => { ws.getCell(col + "6").value = txt; });
+    Object.entries(sub).forEach(([col, txt]) => { ws.getCell(col + "7").value = txt; });
+    ["A6:A7", "B6:C6", "D6:D7", "E6:E7", "F6:F7", "G6:H6", "I6:K6", "L6:L7", "M6:N6", "O6:O7", "P6:P7", "Q6:Q7", "R6:R7", "S6:S7"].forEach(r => ws.mergeCells(r));
+    for (let r = 6; r <= 7; r++) for (let ci = 1; ci <= 19; ci++) {
+      const c = ws.getCell(r, ci);
+      c.font = { bold: true }; c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDBEAFE" } };
+      c.border = { top: thin, bottom: thin, left: thin, right: thin };
+    }
+    ws.getRow(7).height = 30;
+    const fillBy = { N: "FFFFFBEB", HC: "FFF0FDF4", NHTL: "FFFEF2F2", TT: "FFF1F5F9" };
+    _dl.rows.forEach((r, i) => {
+      const row = ws.getRow(8 + i);
+      const vals = [r.stt, r.date, r.code, r.store, r.g, r.desc, r.rate || null, r.baseAmt ? Math.round(r.baseAmt) : null, r.qty ?? null, r.dms ?? null, r.ck ?? null, Math.round(r.rev), Math.round(r.dPct), Math.round(r.dPrice), Math.round(r.debt), r.payOther || null, r.payBank || null, r.payCash || null, r.note || ""];
+      vals.forEach((v, ci) => { row.getCell(ci + 1).value = v; });
+      row.getCell(2).numFmt = "dd/mm/yyyy"; row.getCell(7).numFmt = "0.0%";
+      for (let ci = 8; ci <= 18; ci++) row.getCell(ci).numFmt = NUM;
+      if (fillBy[r.g]) for (let ci = 1; ci <= 19; ci++) row.getCell(ci).fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBy[r.g] } };
+    });
+    ws.autoFilter = { from: { row: 7, column: 1 }, to: { row: 7 + _dl.rows.length, column: 19 } };
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    a.download = `So_Cong_No_Ban_Buon_${_dl.fromVal.split("-").reverse().join("")}_${_dl.toVal.split("-").reverse().join("")}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    showToast("Đã xuất file Sổ công nợ bán buôn!", false);
+  }
+
+  // ==================== POPUP XEM CHI TIẾT PHIẾU ====================
+  let _vvEnc = "";
+  async function openVoucherView(encoded) {
+    _vvEnc = encoded;
+    const m = document.getElementById("voucherViewModal");
+    const body = document.getElementById("vvBody");
+    body.innerHTML = '<div style="padding:30px; text-align:center; color:var(--muted);">Đang tải chi tiết phiếu...</div>';
+    document.getElementById("vvFooter").innerHTML = "";
+    m.style.display = "flex";
+    const v = await ensureVoucherItemsLoaded(JSON.parse(decodeURIComponent(encoded)));
+    if (m.style.display === "none" || _vvEnc !== encoded) return;
+    _vvEnc = encodeURIComponent(JSON.stringify(v));
+    const code = cleanCode(v.voucher_code);
+    const cancelled = v.status === "CANCELLED";
+    const pend = isSavedPending(v);
+    const items = Array.isArray(v.items) ? v.items : [];
+    const isImp = v.tx_type === "IMPORT";
+    const rp = (typeof resolvePartnerDisplayInfo === "function") ? resolvePartnerDisplayInfo(v) : { name: v.partner_name };
+    document.getElementById("vvTitle").textContent = `Chi tiết phiếu ${code}`;
+    const st = cancelled ? "Đã hủy" : (pend ? "Đã lưu" : "Đã chuyển hàng");
+    const fld = (k, val, grow) => `<div style="flex:${grow || "1 1 120px"}; min-width:0;"><div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:2px;">${k}</div><div style="border:1px solid var(--border,#cbd5e1); border-radius:6px; padding:6px 9px; background:#f8fafc; font-weight:600; min-height:32px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${val || "—"}</div></div>`;
+    const r1k = x => Math.round(Number(x || 0) / 1000) * 1000;
+    let pRev = 0, pDebt = 0, mRev = 0, mDebt = 0, ckPct = 0;
+    const lines = items.map(it => {
+      const q = Math.abs(Number(it.qty || 0)), sp = Math.round(Number(it.unit_price || 0));
+      const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
+      const debt = sp > 0 ? q * sp : Math.abs(Number(it.line_total || 0));
+      if (!isImp) {
+        if (it.manual_price) { mRev += q * rp; mDebt += debt; } else { pRev += q * rp; pDebt += debt; if (!ckPct) ckPct = Number(it.discount_pct || 0); }
+      }
+      return { it, q, sp, rp, debt };
+    });
+    if (!ckPct && rp.partner) ckPct = Number(rp.partner.default_discount_pct || 0);
+    const { pDisc, mDisc, pNet, mNet } = voucherSheetTotals(items);
+  const rows = lines.map(({ it, q, sp, rp: retail, debt }, i) => isImp
+      ? `<tr><td style="text-align:center;">${i + 1}</td><td class="code">${escapeHtml(it.part_code || "")}</td><td>${escapeHtml(it.part_name || "")}</td><td style="font-family:Consolas,monospace; font-size:12px; font-weight:600;">${escapeHtml(it.bin_location || "—")}</td><td class="num">${fmtNum(q)}</td><td class="num">${fmtNum(sp)}</td><td class="num" style="font-weight:700;">${fmtNum(q * sp)}</td></tr>`
+      : `<tr class="${it.manual_price ? "row-manual" : ""}"><td style="text-align:center; font-weight:600;">${i + 1}</td><td><div class="code cart-code">${escapeHtml(it.part_code || "")}</div></td><td>${escapeHtml(it.part_name || "")}${it.manual_price ? ' <span class="badge-manual">Giá nhập tay</span>' : ""}${it.box_no ? `<div class="sub-info"><strong>Thùng: ${escapeHtml(it.box_no)}</strong></div>` : ""}</td><td style="white-space:nowrap; font-family:Consolas,monospace; font-size:12px; font-weight:600;">${escapeHtml(it.bin_location || "—")}</td><td style="text-align:center;">${it.is_backorder ? "✔" : "—"}</td><td class="num">${fmtNum(q)}</td><td class="num" style="color:var(--muted);">${fmtNum(retail)}</td><td class="num" style="font-weight:600;">${fmtNum(q * retail)}</td><td class="num">${fmtNum(sp)}</td><td class="num" style="font-weight:700; color:${it.manual_price ? "#92400e" : "var(--primary)"};">${fmtNum(debt)}</td></tr>`
+    ).join("") || '<tr><td colspan="10" style="text-align:center; color:var(--muted); padding:16px;">Phiếu không có dòng hàng.</td></tr>';
+    const boxes = [...new Set(items.map(x => String(x.box_no || "").trim()).filter(Boolean))];
+    const manualBox = getItemsManualBox(items);
+    const boxTxt = manualBox ? manualBox + " Thùng" : (boxes.length ? boxes.join(", ") + " Thùng" : "—");
+    const lbl = 'class="cust-meta-lbl" style="display:inline; min-width:0;"';
+    const sumTbl = isImp
+      ? `<div class="cust-meta-box" style="padding:10px 14px; font-size:15px; font-weight:700; display:flex; flex-direction:column; justify-content:center;">Tổng tiền nhập: <span style="color:#b91c1c; font-size:18px;">${fmtNum(computeVoucherNetRounded(v))} đ</span></div>`
+      : `<table class="sheet-summary-table" style="border:1.5px solid #475569;"><thead><tr><th style="width:108px; background:#e2e8f0;"></th><th style="background:#dbeafe; color:#1e3a8a;">Phụ Tùng</th><th style="background:#fef3c7; color:#78350f;">Nhớt - HC</th><th style="background:#cbd5e1;">TỔNG</th></tr></thead><tbody>
+          <tr><td class="cat-lbl" style="background:#f1f5f9;">Doanh thu:</td><td style="background:#eff6ff; font-weight:700;">${fmtNum(pRev)}</td><td style="background:#fffbeb; font-weight:700;">${fmtNum(mRev)}</td><td style="background:#f8fafc; font-weight:700;">${fmtNum(pRev + mRev)}</td></tr>
+          <tr><td class="cat-lbl" style="background:#f1f5f9;">Giảm giá:</td><td style="background:#eff6ff; color:#1e3a8a; font-weight:700;">${fmtNum(pDisc)}</td><td style="background:#fffbeb; color:#92400e; font-weight:700;">${fmtNum(mDisc)}</td><td style="background:#f8fafc; font-weight:700;">${fmtNum(r1k(pDisc + mDisc))}</td></tr>
+          <tr class="row-total"><td class="cat-lbl" style="background:#e2e8f0;">Công nợ:</td><td style="background:#dbeafe; font-weight:700;">${fmtNum(pNet)}</td><td style="background:#fef3c7; color:#78350f; font-weight:700;">${fmtNum(mNet)}</td><td style="background:#e2e8f0; font-size:15px; font-weight:700; color:#b91c1c;">${fmtNum(pNet + mNet)}</td></tr></tbody></table>`;
+    const head = isImp
+      ? "<th>STT</th><th>MÃ PHỤ TÙNG</th><th>TÊN PHỤ TÙNG</th><th>VỊ TRÍ KỆ</th><th style=\"text-align:right;\">SL</th><th style=\"text-align:right;\">GIÁ NHẬP</th><th style=\"text-align:right;\">THÀNH TIỀN</th>"
+      : "<th>STT</th><th>MÃ PHỤ TÙNG</th><th>TÊN PHỤ TÙNG</th><th>VỊ TRÍ KỆ</th><th style=\"text-align:center;\">ĐẶT</th><th style=\"text-align:right;\">SL</th><th style=\"text-align:right;\">GIÁ BÁN LẺ</th><th style=\"text-align:right;\">DOANH THU</th><th style=\"text-align:right;\">GIÁ BÁN</th><th style=\"text-align:right;\">CÔNG NỢ</th>";
+    body.innerHTML = `
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        ${fld("Cửa hàng / Khách hàng", escapeHtml(rp.name || v.partner_name || "Khách lẻ"), "3 1 220px")}${fld("CK KH (%)", ckPct + "%", "0 0 80px")}
+        ${fld("Loại phiếu", escapeHtml(TYPE_LABELS[v.tx_type] || v.tx_type || ""), "1.4 1 170px")}${fld("Ngày Nhập / Xuất", fmtDate(v.created_at), "0 0 110px")}
+        ${fld("Số Phiếu", escapeHtml(code), "0 0 130px")}${fld("Ghi chú", escapeHtml(v.note || ""), "1.5 1 150px")}
+      </div>
+      <div class="sheet-top-banner" style="margin:8px 0 10px 0;">
+        <div class="cust-meta-box" style="padding:6px 10px; line-height:1.4;">
+          <div class="cust-meta-row" style="justify-content:space-between; gap:8px;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">CH:</span><span style="font-weight:700;">${escapeHtml(rp.name || v.partner_name || "Khách lẻ")}</span></span><span style="font-family:Consolas,monospace; font-weight:700; color:var(--primary);">${rp.mskh ? "MSKH: " + escapeHtml(rp.mskh) : ""}</span></div>
+          <div class="cust-meta-row" style="justify-content:space-between; gap:10px;"><span><span ${lbl}>Đ.T:</span> ${escapeHtml(rp.phone || v.partner_phone || "—")}</span><span><span ${lbl}>TỈNH:</span> ${escapeHtml(rp.province || "—")}</span></div>
+          <div class="cust-meta-row"><span class="cust-meta-lbl">Đ.C:</span><span>${escapeHtml(rp.address || "—")}</span></div>
+          <div class="cust-meta-row" style="justify-content:space-between;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span>${escapeHtml(boxTxt)}</span><span style="font-weight:700; color:var(--primary);">Mức CK: ${ckPct}%</span></div>
+        </div>
+        <div>${sumTbl}</div>
+      </div>
+      ${cancelled && v.cancel_reason ? `<div style="margin-bottom:8px; color:#9b1c1c; font-weight:600;">Phiếu đã hủy — Lý do: ${escapeHtml(v.cancel_reason)}</div>` : ""}
+      <div style="margin-bottom:6px; font-size:12.5px; color:var(--muted);">Trạng thái: <strong>${st}</strong> · Người lập: <strong>${escapeHtml(v.created_by || "—")}</strong></div>
+      <div class="table-wrap" style="max-height:42vh; overflow:auto;"><table style="min-width:760px;"><thead style="position:sticky; top:0; background:#fff; z-index:2;"><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    const b = (cls, fn, txt) => `<button class="btn ${cls}" onclick="${fn}">${txt}</button>`;
+    document.getElementById("vvFooter").innerHTML = [
+      (!cancelled && pend) ? b("btn-primary", `vvTransfer('${escapeHtml(v.voucher_code)}')`, "Chuyển hàng") : "",
+      b(cancelled ? "btn-soft" : "btn-primary", "vvEdit()", cancelled ? "Lập lại" : "Sửa"),
+      !isImp ? b("btn-outline", "vvPrint('PICKING')", "In soạn hàng") : "",
+      b("btn-outline", "vvPrint('DEBT')", "In công nợ"),
+      !cancelled ? b("btn-outline", `vvHistory('${escapeHtml(v.voucher_code)}')`, "Lịch sử chỉnh sửa") : "",
+      b("btn-outline", "closeVoucherView()", "Đóng")
+    ].join("");
+  }
+  function closeVoucherView() {
+    const m = document.getElementById("voucherViewModal");
+    if (m) m.style.display = "none";
+    _vvEnc = "";
+  }
+  async function vvEdit() {
+    const enc = _vvEnc; if (!enc) return;
+    const v = JSON.parse(decodeURIComponent(enc));
+    const isImp = v.tx_type === "IMPORT";
+    const dirty = (isImp ? importCart : cart).some(r => !r.is_draft && r.part_code);
+    if (dirty && !await uiConfirm(`Màn ${isImp ? "nhập kho" : "xuất kho"} đang có dữ liệu.\nMở phiếu ${cleanCode(v.voucher_code)} sẽ THAY THẾ dữ liệu đó.\n\nTiếp tục?`)) return;
+    closeVoucherView();
+    editVoucherFromHistory(enc);
+  }
+  function vvPrint(mode) { const enc = _vvEnc; closeVoucherView(); if (enc) reprintVoucher(enc, mode); }
+  function vvHistory(code) { closeVoucherView(); showVoucherEditHistory(code); }
+  async function vvTransfer(code) { closeVoucherView(); await transferVoucher(code); }
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && document.getElementById("voucherViewModal")?.style.display === "flex") closeVoucherView();
+  });
 
   function openPartDetailModal(encoded) {
     const p = JSON.parse(decodeURIComponent(encoded));
@@ -16688,9 +17015,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           <td style="text-align:center;"><input type="checkbox" class="hist-row-chk" ${historySelected.has(v.voucher_code) ? "checked" : ""} onchange="toggleHistoryRow('${escapeHtml(v.voucher_code)}', this.checked)" style="width:16px; height:16px; cursor:pointer; margin:0 auto;" /></td>
           <td>${fmtDate(v.created_at)}</td>
           <td class="code">
-            <a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')"
+            <a href="javascript:void(0)" onclick="openVoucherView(\'${encoded}\')"
               style="color:var(--primary); text-decoration:underline; font-weight:700; cursor:pointer;"
-              title="Bấm để mở và chỉnh sửa phiếu này">${escapeHtml(cleanCode(v.voucher_code))}</a>
+              title="Bấm để xem chi tiết phiếu">${escapeHtml(cleanCode(v.voucher_code))}</a>
           </td>
           <td><span class="badge ${isImp ? 'badge-import' : 'badge-export'}">${TYPE_LABELS[v.tx_type] || v.tx_type}</span></td>
           <td>
@@ -16704,7 +17031,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           <td class="num" style="font-weight:700;">${fmtNum(computeVoucherNetRounded(v))} đ</td>
           <td>${escapeHtml(v.created_by || "—")}</td>
           <td style="text-align:center; white-space:nowrap;">
-            <button class="btn btn-outline btn-sm" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu công nợ">🖨 Công nợ</button>
+            <button class="btn btn-outline btn-sm" onclick="editVoucherFromHistory('${encoded}')" title="Mở phiếu để chỉnh sửa">Sửa</button>
+<button class="btn btn-outline btn-sm" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu công nợ">🖨 Công nợ</button>
             ${(!isCancelled && _pend) ? `<button class="btn btn-primary btn-sm" onclick="transferVoucher('${escapeHtml(v.voucher_code)}')" title="Chuyển hàng: bắt đầu tính công nợ">Chuyển hàng</button>` : ""}
             ${!isCancelled ? `<button class="btn btn-muted btn-sm" style="color:#9b1c1c;" onclick="cancelVoucher('${v.voucher_code}')">Hủy</button>` : ""}
           </td>
@@ -17303,6 +17631,90 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }
   }
 
+  // ===== Ver 364: Soát phiếu có số lưu lệch (xem trước, xác nhận mới ghi) =====
+  async function auditVoucherTotals() {
+    if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    const from = document.getElementById("histFromDate")?.value || "", to = document.getElementById("histToDate")?.value || "";
+    const found = [];
+    showUpdatingOverlay(true, "⏳ Đang soát phiếu...");
+    try {
+      for (let off = 0; ; off += 1000) {
+        let q = sb.from("stock_vouchers")
+          .select("voucher_code, tx_type, partner_name, payment_status, note, total_amount, discount_amount, items, created_at")
+          .neq("status", "CANCELLED").order("created_at", { ascending: true }).order("voucher_code", { ascending: true }).range(off, off + 999);
+        if (from) q = q.gte("created_at", new Date(from + "T00:00:00+07:00").toISOString());
+        if (to) q = q.lte("created_at", new Date(to + "T23:59:59.999+07:00").toISOString());
+        const { data, error } = await q;
+        if (error) throw new Error(error.message);
+        (data || []).forEach(v => { const f = auditOneVoucher(v); if (f) found.push(f); });
+        if (!data || data.length < 1000) break;
+      }
+    } catch (e) {
+      return showToast("Lỗi soát phiếu: " + e.message, true);
+    } finally {
+      showUpdatingOverlay(false);
+    }
+    if (!found.length) return showToast("Không có phiếu nào lệch trong khoảng ngày đang chọn.", false);
+    showAuditList(found);
+  }
+
+  function auditOneVoucher(v) {
+    const items = Array.isArray(v.items) ? v.items : [];
+    const t = String(v.tx_type || "");
+    const parts = String(v.note || "").split(" | ");
+    const deducted = parts.some(x => x.startsWith("Trừ trả lại"));
+    if (!items.length || t === "EXPORT_SERVICE" || (t !== "RETURN_CUSTOMER" && !deducted)) return null;
+    const s = voucherSheetTotals(items);
+    const oldTotal = Math.round(Number(v.total_amount || 0)), oldDisc = Math.round(Number(v.discount_amount || 0));
+    let total, disc = oldDisc;
+    if (t === "RETURN_CUSTOMER") { total = s.net; disc = s.disc; }
+    else if (t === "IMPORT") total = Math.round(s.lines.reduce((a, l) => a + l.debt, 0) / 1000) * 1000;
+    else { disc = Math.max(oldDisc, s.disc); total = Math.max(0, s.rev - disc); }
+    if (total === oldTotal && !deducted) return null;
+    return {
+      v, total, disc, oldTotal, oldDisc,
+      note: parts.filter(x => !x.startsWith("Trừ trả lại")).join(" | "),
+      // bước trừ cũ tự chuyển phiếu về 0đ thành "Đã trả tiền mặt" -> trả lại Công nợ
+      pay: (deducted && oldTotal === 0 && v.payment_status === "PAID_CASH") ? "DEBT" : v.payment_status
+    };
+  }
+
+  function showAuditList(found) {
+    const wrap = document.createElement("div");
+    wrap.className = "modal-backdrop no-print";
+    wrap.style.display = "flex";
+    wrap.innerHTML = `<div class="modal" style="max-width:860px; width:96vw; max-height:90vh; display:flex; flex-direction:column;">
+      <div class="modal-header"><h3>Phiếu có số lưu lệch (${found.length})</h3><button class="btn btn-outline btn-sm" data-x>✕</button></div>
+      <div class="table-wrap" style="overflow:auto; flex:1;"><table style="min-width:640px;"><thead><tr><th><input type="checkbox" data-all checked></th><th>Số phiếu</th><th>Ngày</th><th>Cửa hàng</th><th style="text-align:right;">Đang lưu</th><th style="text-align:right;">Sẽ ghi</th></tr></thead><tbody>${found.map((f, i) =>
+        `<tr><td><input type="checkbox" data-i="${i}" checked></td><td>${escapeHtml(cleanCode(f.v.voucher_code))}</td><td>${fmtDateOnly(f.v.created_at)}</td><td>${escapeHtml(f.v.partner_name || "")}</td><td class="num">${fmtNum(f.oldTotal)}</td><td class="num" style="font-weight:700;">${fmtNum(f.total)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="modal-footer"><button class="btn btn-primary" data-save>Ghi lại số đúng</button><button class="btn btn-outline" data-x>Đóng</button></div></div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelectorAll("[data-x]").forEach(b => b.onclick = () => wrap.remove());
+    wrap.querySelector("[data-all]").onchange = e => wrap.querySelectorAll("[data-i]").forEach(c => c.checked = e.target.checked);
+    wrap.querySelector("[data-save]").onclick = async () => {
+      const pick = [...wrap.querySelectorAll("[data-i]:checked")].map(c => found[Number(c.dataset.i)]);
+      if (!pick.length) return showToast("Chưa chọn phiếu nào!", true);
+      wrap.remove();
+      if (!await uiConfirm(`Ghi lại số cho ${pick.length} phiếu? File sao lưu số cũ sẽ được tải về trước.`, "Ghi vào cơ sở dữ liệu", false)) return;
+      const backup = pick.map(f => ({ voucher_code: f.v.voucher_code, total_amount: f.oldTotal, discount_amount: f.oldDisc, note: f.v.note, payment_status: f.v.payment_status }));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 1)], { type: "application/json" }));
+      a.download = `sao_luu_phieu_${Date.now()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      let ok = 0; const fail = [];
+      showUpdatingOverlay(true, "⏳ Đang ghi lại số phiếu...");
+      for (const f of pick) {
+        const { data, error } = await sb.from("stock_vouchers")
+          .update({ total_amount: f.total, discount_amount: f.disc, note: f.note || null, payment_status: f.pay })
+          .eq("voucher_code", f.v.voucher_code).select("voucher_code");
+        if (error || !data || !data.length) fail.push(cleanCode(f.v.voucher_code)); else ok++;
+      }
+      showUpdatingOverlay(false);
+      showToast(`Đã ghi lại ${ok} phiếu` + (fail.length ? `, lỗi ${fail.length} phiếu: ${fail.join(", ")}` : ""), !!fail.length);
+      await loadVouchers();
+    };
+  }
+
   async function loadVouchers() {
     if (!sb) return;
     const tbody = document.getElementById("vouchersBody");
@@ -17326,6 +17738,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           _item_count: Number(r.item_count || 0),
           _calc_revenue: Number(r.calc_revenue || 0)
         }));
+        // Ver 364: chỉ phiếu trả hàng tải thêm dòng hàng để tính như màn Chi tiết phiếu
+        try { await ensureOrdersItemsLoaded(allHistoryVouchers.filter(v => v.tx_type === "RETURN_CUSTOMER")); }
+        catch (e) { showToast("Chưa tải được dòng hàng của phiếu trả, số công nợ phiếu trả có thể chưa đúng!", true); }
         window._histQueried = true;
         renderVouchersTable();
         return;
@@ -17781,7 +18196,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         <td style="text-align:center;">${chk}</td>
         <td style="text-align:center;">${i + 1}</td>
         <td>${fmtDate(v.created_at)}</td>
-        <td class="code"><a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')" style="color:var(--primary); cursor:pointer;" title="Bấm để chỉnh sửa đơn hàng">${escapeHtml(cleanCode(v.voucher_code))}</a></td>
+        <td class="code"><a href="javascript:void(0)" onclick="openVoucherView('${encoded}')" style="color:var(--primary); cursor:pointer;" title="Bấm để xem chi tiết đơn hàng">${escapeHtml(cleanCode(v.voucher_code))}</a></td>
         <td>${escapeHtml(v.partner_name || "Khách lẻ")}</td>
         <td>${escapeHtml(v.note || "")}</td>
         <td class="num">${fmtNum(computeVoucherRevenue(v))} đ</td>
@@ -21158,43 +21573,6 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     showToast(`Đã chọn khách trả lại: ${cleanName} — sẽ tự động trừ công nợ khi lưu!`, false);
   }
 
-  async function deductReturnFromCustomerDebt(partnerName, returnAmount, voucherCode, txDateIso) {
-    if (!sb || !partnerName || returnAmount <= 0) return;
-    try {
-      const { data: debtRows, error } = await sb
-        .from("stock_vouchers")
-        .select("id, voucher_code, total_amount, note")
-        .eq("partner_name", partnerName)
-        .eq("payment_status", "DEBT")
-        .neq("status", "CANCELLED")
-        .gt("total_amount", 0)
-        .order("created_at", { ascending: true });
-
-      if (error || !Array.isArray(debtRows) || debtRows.length === 0) return;
-
-      let remainingToDeduct = Math.round(returnAmount / 1000) * 1000;
-      for (const dRow of debtRows) {
-        if (remainingToDeduct <= 0) break;
-        const curDebt = Math.round(Number(dRow.total_amount || 0));
-        if (curDebt <= 0) continue;
-
-        const deductHere = Math.min(curDebt, remainingToDeduct);
-        const nextDebt = Math.max(0, Math.round((curDebt - deductHere) / 1000) * 1000);
-        remainingToDeduct -= deductHere;
-
-        const nextNote = [dRow.note, `Trừ trả lại ${fmtNum(deductHere)}đ (PN ${voucherCode})`].filter(Boolean).join(" | ");
-        await sb
-          .from("stock_vouchers")
-          .update({
-            total_amount: nextDebt,
-            payment_status: nextDebt === 0 ? "PAID_CASH" : "DEBT",
-            note: nextNote
-          })
-          .eq("id", dRow.id);
-      }
-    } catch (_) {}
-  }
-
   function applyCustomerReturnNote() {
     const inp = document.getElementById("impNote");
     if (!inp) return;
@@ -21422,10 +21800,6 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         }
       });
       originalEditingImportObj = null;
-    }
-    if ((document.getElementById("impReturnPartnerSelect")?.value || "").trim() || isCustomerReturnNote(note)) {
-      await deductReturnFromCustomerDebt(chosenRetPartner, roundedImpAmount, voucherCode, txDateIso);
-      if (typeof loadDebtVouchers === "function") loadDebtVouchers();
     }
     const retSelReset = document.getElementById("impReturnPartnerSelect");
     if (retSelReset) retSelReset.value = "";
@@ -21774,7 +22148,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           <td style="text-align:center;">${idx + 1}</td>
           <td style="white-space:nowrap;">${fmtDateOnly(v.created_at)}</td>
           <td class="code">
-            <a href="javascript:void(0)" onclick="editVoucherFromHistory('${encoded}')" style="color:var(--primary); text-decoration:underline; font-weight:700;">
+            <a href="javascript:void(0)" onclick="openVoucherView('${encoded}')" style="color:var(--primary); text-decoration:underline; font-weight:700;" title="Bấm để xem chi tiết phiếu">
               ${escapeHtml(cleanCode(v.voucher_code))}
             </a>
           </td>
@@ -22243,6 +22617,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   function computeVoucherNetRounded(v, retailSum = null, discPct = null, discPrice = null) {
     const r1k = (x) => Math.round(Number(x || 0) / 1000) * 1000;
     const items = Array.isArray(v?.items) ? v.items : [];
+    if (items.length > 0 && v?.tx_type === "RETURN_CUSTOMER") return voucherSheetTotals(items).net;
     if (items.length > 0) {
       let calcRetail = 0;
       let calcNet = 0;
@@ -22984,27 +23359,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
       const items = Array.isArray(v.items) ? v.items : [];
       const b = classifyVoucherBuckets(v, storePartTypeMap);
-      let ggPct = 0, ggPrice = 0;
-
-      if (isRet) {
-        ggPct = b.discPct || 0;
-        ggPrice = b.discPrice || 0;
-      } else if (items.length > 0) {
-        let rawPct = 0, rawPrice = 0;
-        for (const it of items) {
-          const q = Math.abs(Number(it.qty || 0));
-          const rp = Math.round(Number(it.retail_price || it.unit_price || 0));
-          const sp = Math.round(Number(it.unit_price || 0));
-          const lineNet = it.line_total !== undefined ? Math.abs(Number(it.line_total)) : (q * sp);
-          const lineDisc = Math.max(0, q * rp - lineNet);
-          if (it.manual_price) rawPrice += lineDisc;
-          else rawPct += lineDisc;
-        }
-        ggPct = r1k(rawPct);
-        ggPrice = r1k(rawPrice);
-      } else {
-        ggPct = b.disc || 0;
-      }
+      const ggPct = b.discPct || 0, ggPrice = b.discPrice || 0;
 
       const plCode = isRet ? "NHTL" : (b.dtN > 0 && b.dtPT === 0 && b.dtHC === 0 ? "NHỚT" : (b.dtHC > 0 && b.dtPT === 0 && b.dtN === 0 ? "HC" : "PT"));
       const desc = isRet
@@ -25042,7 +25397,7 @@ document.addEventListener("click", function (e) {
       const enc = encodeURIComponent(JSON.stringify({ ...v, items: v._items, _items: undefined }));
       return `<tr>
         <td style="text-align:center;">${i + 1}</td><td>${fmtDateOnly(v.created_at)}</td>
-        <td class="code"><a href="javascript:void(0)" onclick="editVoucherFromHistory('${enc}')" style="color:var(--primary); text-decoration:underline;">${escapeHtml(cleanCode(v.voucher_code))}</a></td>
+        <td class="code"><a href="javascript:void(0)" onclick="openVoucherView('${enc}')" style="color:var(--primary); text-decoration:underline;" title="Bấm để xem chi tiết phiếu">${escapeHtml(cleanCode(v.voucher_code))}</a></td>
         <td>${escapeHtml(v.partner_name || "—")}</td><td class="num">${v._items.length}</td><td class="num">${fmtNum(v._qty)}</td>
         <td class="num" style="font-weight:700;">${fmtNum(v._total)} đ</td>
         <td>${isSavedPending(v) ? "Đã lưu" : "Đã chuyển hàng"}</td><td>${escapeHtml(v.created_by || "—")}</td><td>${escapeHtml(v.note || "")}</td></tr>`;
