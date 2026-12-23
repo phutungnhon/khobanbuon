@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 373</title>
+  <title>KHO PT SỈ NHƠN - Ver 374</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2476,7 +2476,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 373</span>
+        <span>KHO PT SỈ NHƠN - Ver 374</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -20604,7 +20604,6 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   function onImportDateChanged() {
     const inp = document.getElementById("impCode");
     if (!inp) return;
-    const _editedImportBeforeSnapshot = editingOldImportCode ? (originalEditingImportObj ? JSON.parse(JSON.stringify(originalEditingImportObj)) : { voucher_code: editingOldImportCode, tx_type: "IMPORT" }) : null;
     if (editingOldImportCode) {
       const orig = originalEditingImportObj;
       const origIso = orig && orig.created_at ? toInputDate(new Date(orig.created_at)) : null;
@@ -21704,6 +21703,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   async function saveImportVoucherCore() {
     impSyncAutoFill();
     if (!sb) return;
+    // Ver 374: chụp phiếu cũ trước khi lưu (để ghi nhật ký sửa phiếu nhập)
+    const _editedImportBeforeSnapshot = editingOldImportCode ? (originalEditingImportObj ? JSON.parse(JSON.stringify(originalEditingImportObj)) : { voucher_code: editingOldImportCode, tx_type: "IMPORT" }) : null;
     const validItems = importCart.filter(x => !x.is_draft && x.part_code);
     if (validItems.length === 0) return showToast("Phiếu nhập chưa có phụ tùng nào!", true);
 
