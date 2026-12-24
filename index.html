@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 375</title>
+  <title>KHO PT SỈ NHƠN - Ver 376</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2347,6 +2347,22 @@
   #cnTable .cn-pl{display:inline-block;min-width:34px;text-align:center;padding:1px 6px;border-radius:4px;background:var(--c);color:#fff;font-weight:700;font-size:11px}
   #cnTable td.cn-empty{text-align:center;color:var(--muted);padding:22px;background:none;font-weight:400}
 </style>
+<style>
+  /* Ver 376: cụm trạng thái nằm ở chân thanh bên, thu gọn cùng thanh bên */
+  #sbFoot{order:999;margin-top:auto;position:sticky;bottom:0;flex-shrink:0;display:flex;flex-direction:column;gap:2px;padding:8px;background:var(--pro-nav,#0f2544);border-top:1px solid rgba(255,255,255,.14)}
+  #sbFoot .status-dot,#sbFoot .btn-header{width:100%;box-sizing:border-box;margin:0;padding:5px 8px;background:transparent!important;border:0!important;border-radius:4px;box-shadow:none;color:#b8c4d9!important;font-size:12px;font-weight:500;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #sbFoot .btn-header:hover,#sbFoot .status-dot:hover{background:rgba(255,255,255,.08)!important}
+  #sbFoot #connBadge{color:#4ade80!important;font-weight:700}
+  #sbFoot .sb-warn{color:#fbbf24!important;font-weight:700}
+  #sbFoot #connBadge.sb-off{background:#b91c1c!important;color:#fff!important}
+  .a1-sidebar.collapsed #sbFoot{padding:6px 4px}
+  .a1-sidebar.collapsed #egressBadge,.a1-sidebar.collapsed #storageBadge{display:none}
+  .a1-sidebar.collapsed #sbFoot #connBadge,.a1-sidebar.collapsed #sbFoot .btn-header{font-size:0!important;text-align:center}
+  .a1-sidebar.collapsed #connBadge::after{content:"●";font-size:16px}
+  .a1-sidebar.collapsed #connBadge.sb-off::after{content:"!"}
+  .a1-sidebar.collapsed #cfgHeaderBtn::after{content:"⚙";font-size:16px}
+  .a1-sidebar.collapsed #darkModeToggleBtn::after{content:"◐";font-size:16px}
+</style>
 </head>
 <body>
 <!-- v285: MÀN ĐĂNG NHẬP -->
@@ -2389,11 +2405,6 @@
       <button type="button" class="a1-mn" data-g="bc" onclick="selectMainMenu('bc')">📊 Báo cáo</button>
     </nav>
     <div class="header-right">
-    <span class="status-dot" id="egressBadge" style="cursor:pointer;" onclick="onClickEgressBadge()" title="Tổng băng thông tải về (Egress) trong tháng của TẤT CẢ các máy dùng chung Supabase. Bấm để cập nhật hoặc hiệu chỉnh.">📡 Egress: 0 MB / 5 GB</span>
-    <span class="status-dot" id="storageBadge" style="cursor:pointer;" onclick="refreshDbStorageBadge(true)" title="Dung lượng lưu trữ Database Supabase (giới hạn 500 MB). Bấm để cập nhật lại.">💾 Lưu trữ: ... / 500 MB</span>
-    <span class="status-dot" id="connBadge">Đang kết nối...</span>
-    <button type="button" class="btn-header" id="darkModeToggleBtn" onclick="toggleDarkMode()" title="Chuyển đổi giao diện Sáng (Mẫu 1) / Tối (Mẫu 3)">🌙 Tối</button>
-    <button class="btn-header" id="cfgHeaderBtn" onclick="toggleConfig()">⚙ Cấu hình & Thông tin in</button>
     <span class="status-dot" id="authUserBadge" style="display:none;" title="Người đang đăng nhập"></span>
     <button class="btn-header" id="authLogoutBtn" style="display:none;" onclick="authLogout()">⎋ Đăng xuất</button>
   </div>
@@ -2470,13 +2481,20 @@
     <button class="sb-item" id="tabBtnEditedVouchers" data-pq-hidden="1" style="display:none;" onclick="switchTab('edited_vouchers')">
       <span class="sb-left"><span class="sb-icon">✏️</span><span class="sb-text">Phiếu đã chỉnh sửa</span></span>
     </button>
+      <div class="sb-foot" id="sbFoot">
+      <span class="status-dot" id="connBadge">Đang kết nối...</span>
+      <span class="status-dot" id="storageBadge" style="cursor:pointer;" onclick="refreshDbStorageBadge(true)" title="Dung lượng lưu trữ Database Supabase (giới hạn 500 MB). Bấm để cập nhật lại.">💾 Lưu trữ: ... / 500 MB</span>
+      <span class="status-dot" id="egressBadge" style="cursor:pointer;" onclick="onClickEgressBadge()" title="Tổng băng thông tải về (Egress) trong tháng của TẤT CẢ các máy dùng chung Supabase. Bấm để cập nhật hoặc hiệu chỉnh.">📡 Egress: 0 MB / 5 GB</span>
+      <button class="btn-header" id="cfgHeaderBtn" onclick="toggleConfig()">⚙ Cấu hình & Thông tin in</button>
+      <button type="button" class="btn-header" id="darkModeToggleBtn" onclick="toggleDarkMode()" title="Chuyển đổi giao diện Sáng (Mẫu 1) / Tối (Mẫu 3)">🌙 Tối</button>
+    </div>
   </aside>
 
   <main class="a1-main">
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 375</span>
+        <span>KHO PT SỈ NHƠN - Ver 376</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -5647,6 +5665,30 @@
     bc:{title:"Báo cáo", items:["tabBtnCongNo","tabBtnNxt","tabBtnHistory","tabBtnDailySummary","tabBtnInternal","tabBtnEditedVouchers"]}
   };
   const A1_TAB_GROUP = { congno:"bc",home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",hoadon:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",internal:"bc",edited_vouchers:"bc"};
+  // Ver 376: cảnh báo mất kết nối và dung lượng vượt 80% ở chân thanh bên
+  (function sbFootWatch() {
+    const $ = id => document.getElementById(id);
+    const conn = $("connBadge"), st = $("storageBadge"), eg = $("egressBadge");
+    if (!conn || !st || !eg) return;
+    const obs = new MutationObserver(() => update());
+    const watch = () => [conn, st, eg].forEach(el => obs.observe(el, { childList: true, characterData: true, subtree: true }));
+    function update() {
+      obs.disconnect();
+      if (!navigator.onLine) conn.textContent = "○ MẤT KẾT NỐI MẠNG";
+      else if (conn.textContent.includes("MẤT KẾT NỐI")) conn.textContent = "● Đã kết nối Supabase";
+      conn.classList.toggle("sb-off", /MẤT|Lỗi/.test(conn.textContent));
+      const s = st.textContent.match(/([\d.]+)\s*MB\s*\/\s*500/);
+      st.classList.toggle("sb-warn", !!s && Number(s[1]) >= 400);
+      const e = eg.textContent.match(/([\d.]+)\s*(GB|MB)\s*\//);
+      eg.classList.toggle("sb-warn", !!e && Number(e[1]) * (e[2] === "GB" ? 1024 : 1) >= 4096);
+      conn.title = conn.textContent + " | " + st.textContent + " | " + eg.textContent;
+      watch();
+    }
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    update();
+  })();
+
   function selectMainMenu(g) {
     const grp = A1_GROUPS[g];
     if (!grp) return;
