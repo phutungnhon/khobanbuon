@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 376</title>
+  <title>KHO PT SỈ NHƠN - Ver 380</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2494,7 +2494,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 376</span>
+        <span>KHO PT SỈ NHƠN - Ver 380</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -7980,7 +7980,7 @@
     ws.mergeCells(`E${r}:H${r}`); put(`E${r}`, "(Ký, ghi rõ họ tên)", { italic: true, h: "center", size: 10.5 });
     ws.pageSetup.printArea = `A1:H${r + 3}`;
 
-    const buf = await wb.xlsx.writeBuffer();
+    const buf = await xlPolish(wb).xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     const link = document.createElement("a");
     link.href = url;
@@ -10121,7 +10121,7 @@
       tot.getCell(11).font = { bold: true, color: { argb: "FFB91C1C" } };
       sum.autoFilter = { from: { row: 3, column: 1 }, to: { row: r - 1, column: 14 } };
 
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const d = new Date();
       const fileName = `BaoGia_ConHieuLuc_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}${d.getFullYear()}.xlsx`;
@@ -10147,7 +10147,7 @@
       const code = qState.code || qEl("qCode").value || "";
       const wb = new ExcelJS.Workbook();
       quoteFillSheet(wb, "Báo giá", base, code);
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const who = base.partner_name ? " " + sanitizeExcelFilename(base.partner_name) : "";
       const fileName = `${code || "BaoGia"}${who}.xlsx`;
@@ -10650,7 +10650,7 @@
       if (k === 5) vals.push(fmtNum(total));
       col.width = Math.min(60, vals.reduce((m, v) => Math.max(m, len(v)), len(head[k])) + 4);
     });
-    const buf = await wb.xlsx.writeBuffer();
+    const buf = await xlPolish(wb).xlsx.writeBuffer();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([buf]));
     const safeName = (hdEl("hdName").value || hdPartner.name || hdPartner.mskh || "CH").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() || "CH";
@@ -11427,7 +11427,7 @@
     ws["!cols"] = [{ wch: 14 }, ...Array(nc - 1).fill(0).map((_, i) => ({ wch: i % 2 === 0 ? 18 : 10 }))];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "NXT_TheoNgay");
-    XLSX.writeFile(wb, `NXT_Theo_Ngay_${r.fromVal.split("-").reverse().join("")}_${r.toVal.split("-").reverse().join("")}.xlsx`);
+    xlsxFinish(wb, `NXT_Theo_Ngay_${r.fromVal.split("-").reverse().join("")}_${r.toVal.split("-").reverse().join("")}.xlsx`).catch(e => showToast("Lỗi xuất Excel: " + e.message, true));
     showToast("Đã xuất Excel NXT theo ngày!", false);
   }
 
@@ -11825,7 +11825,7 @@
     ws.autoFilter = { from: { row: HEAD, column: 1 }, to: { row: LAST, column: 9 } };
     ws.pageSetup.printArea = `A1:I${LAST}`;
 
-    const buf = await wb.xlsx.writeBuffer();
+    const buf = await xlPolish(wb).xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     const link = document.createElement("a");
     link.href = url;
@@ -12486,7 +12486,7 @@ async function loadPartnersDebtSummary() {
         row.getCell(6).numFmt = "@";
       });
       ws.autoFilter = { from: { row: 3, column: 1 }, to: { row: 3 + rows.length, column: 9 } };
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const d = new Date();
       const fileName = `Danh_ba_cua_hang_${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}${d.getFullYear()}.xlsx`;
@@ -12724,7 +12724,7 @@ async function loadPartnersDebtSummary() {
       });
 
       ws.columns = [6, 11, 26, 15, 13, 12, 12, 14, 12, 12, 12, 14, 13, 12, 12, 14, 13, 13, 12, 12, 14, 12, 13, 13, 14, 15].map(w => ({ width: w }));
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const fileName = `Cong_no_tong_hop_${fromVn.replace(/\//g, "")}-${toVn.replace(/\//g, "")}.xlsx`;
       const a = document.createElement("a");
@@ -13056,7 +13056,7 @@ async function loadPartnersDebtSummary() {
         for (const it of all) {
           const wb = new ExcelJS.Workbook();
           debtAddCustomerSheet(wb, it, debtSafeSheetName(it, new Set()), meta);
-          const buf = await wb.xlsx.writeBuffer();
+          const buf = await xlPolish(wb).xlsx.writeBuffer();
           let fn = `Cong_no_${safe(it.p.mskh)}_${safe(it.p.name)}_${range}`, n = 2, base = fn;
           while (usedFiles.has(fn)) fn = `${base}_${n++}`;
           usedFiles.add(fn);
@@ -13073,7 +13073,7 @@ async function loadPartnersDebtSummary() {
       const used = new Set(["tổng hợp"]);
       if (items.length > 1) debtAddSummarySheet(wb, items, meta);
       items.forEach(it => debtAddCustomerSheet(wb, it, debtSafeSheetName(it, used), meta));
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const blob = new Blob([buf], { type: xlsxMime });
       const fileName = items.length === 1
         ? `Cong_no_${safe(items[0].p.mskh)}_${safe(items[0].p.name)}_${range}.xlsx`
@@ -13908,7 +13908,7 @@ async function loadPartnersDebtSummary() {
       }
       const partnerObj = findPartnerByInputName(cleanName);
       const wb = buildPartnerDebtWorkbook(partnerObj, cleanName, list, ym);
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const fileName = `${sanitizeExcelFilename(cleanName)} T${ym.mm}.xlsx`;
       const a = document.createElement("a");
@@ -13971,7 +13971,7 @@ async function loadPartnersDebtSummary() {
       if (targets.length === 1) {
         const t = targets[0];
         const wb = buildPartnerDebtWorkbook(t.partnerObj, t.storeName, t.vouchers, ym);
-        const buf = await wb.xlsx.writeBuffer();
+        const buf = await xlPolish(wb).xlsx.writeBuffer();
         const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
         const fileName = `${sanitizeExcelFilename(t.storeName)} T${ym.mm}.xlsx`;
         const a = document.createElement("a");
@@ -13993,7 +13993,7 @@ async function loadPartnersDebtSummary() {
           const t = targets[i];
           showUpdatingOverlay(true, `⏳ Đang tạo file (${i + 1}/${targets.length}): ${t.storeName}...`);
           const wb = buildPartnerDebtWorkbook(t.partnerObj, t.storeName, t.vouchers, ym);
-          const buf = await wb.xlsx.writeBuffer();
+          const buf = await xlPolish(wb).xlsx.writeBuffer();
           let fname = `${sanitizeExcelFilename(t.storeName)} T${ym.mm}.xlsx`;
           let dup = 2;
           while (usedNames.has(fname.toLowerCase())) {
@@ -14020,7 +14020,7 @@ async function loadPartnersDebtSummary() {
           const t = targets[i];
           showUpdatingOverlay(true, `⏳ Đang tải (${i + 1}/${targets.length}): ${t.storeName}...`);
           const wb = buildPartnerDebtWorkbook(t.partnerObj, t.storeName, t.vouchers, ym);
-          const buf = await wb.xlsx.writeBuffer();
+          const buf = await xlPolish(wb).xlsx.writeBuffer();
           const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
           const fileName = `${sanitizeExcelFilename(t.storeName)} T${ym.mm}.xlsx`;
           const a = document.createElement("a");
@@ -15811,7 +15811,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     ws["!cols"] = [{ wch: 20 }, { wch: 22 }, { wch: 20 }, { wch: 28 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "The kho");
-    XLSX.writeFile(wb, `The_kho_${stcCurrentCode}_${toInputDate(new Date())}.xlsx`);
+    xlsxFinish(wb, `The_kho_${stcCurrentCode}_${toInputDate(new Date())}.xlsx`).catch(e => showToast("Lỗi xuất Excel: " + e.message, true));
   }
 
   function clearInvSearch() {
@@ -16164,7 +16164,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (fillBy[r.g]) for (let ci = 1; ci <= 19; ci++) row.getCell(ci).fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBy[r.g] } };
     });
     ws.autoFilter = { from: { row: 7, column: 1 }, to: { row: 7 + _dl.rows.length, column: 19 } };
-    const buf = await wb.xlsx.writeBuffer();
+    const buf = await xlPolish(wb).xlsx.writeBuffer();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     a.download = `So_Cong_No_Ban_Buon_${_dl.fromVal.split("-").reverse().join("")}_${_dl.toVal.split("-").reverse().join("")}.xlsx`;
@@ -16985,7 +16985,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     });
     ws.autoFilter = `A2:G${rows.length + 2}`;
 
-    const buf = await wb.xlsx.writeBuffer();
+    const buf = await xlPolish(wb).xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     const link = document.createElement("a");
     link.href = url;
@@ -17708,7 +17708,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     await mxFillPartTypes(byDay);
     mxBuildOkSheet(wb, byDay, kind);                         // sheet "OK" nằm ngay sau sheet tổng hợp, trước sheet "1"
     for (let d = 1; d <= 31; d++) mxBuildDaySheet(wb, d, byDay[d] || [], kind, { y, m });
-    const buf = await wb.xlsx.writeBuffer();
+    const buf = await xlPolish(wb).xlsx.writeBuffer();
     return { buf, total };
   }
 
@@ -18565,7 +18565,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (nInt) totLine(`Xuất nội bộ (${nInt} đơn) — chỉ có doanh thu:`, iRev, "", "", false);
       sum.autoFilter = { from: { row: 4, column: 1 }, to: { row: lastData, column: NC } };
 
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       const tag = x => x ? x.split("-").reverse().join("") : "";
       const fileName = `Danh_muc_don_hang${fromVal ? "_" + tag(fromVal) : ""}${toVal ? "_" + tag(toVal) : ""}.xlsx`;
@@ -20185,7 +20185,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       }
       ws.autoFilter = `A1:E${data.length + 1}`;
 
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const vn = iso => soanIsoToVn(iso).replace(/\//g, "-");
       const f = vn(soanMeta.from), t = vn(soanMeta.to);
       const fname = `SoanHang_${f === t ? f : f + "_" + t}.xlsx`;
@@ -22455,7 +22455,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     XLSX.utils.book_append_sheet(wb, ws2, "ChiTietPhieu");
 
     const stamp = d.toVal.split("-").reverse().join("");
-    XLSX.writeFile(wb, `Bao_Cao_Tong_Hop_Phieu_${stamp}.xlsx`);
+    xlsxFinish(wb, `Bao_Cao_Tong_Hop_Phieu_${stamp}.xlsx`).catch(e => showToast("Lỗi xuất Excel: " + e.message, true));
     showToast("Đã xuất file Excel Báo cáo Tổng hợp Phiếu!", false);
   }
 
@@ -23779,7 +23779,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     XLSX.utils.book_append_sheet(wb, ws, "ThanhToan");
     const now = new Date();
     const stamp = `${String(now.getDate()).padStart(2, "0")}${String(now.getMonth() + 1).padStart(2, "0")}${now.getFullYear()}`;
-    XLSX.writeFile(wb, `Thanh_Toan_${stamp}.xlsx`);
+    xlsxFinish(wb, `Thanh_Toan_${stamp}.xlsx`).catch(e => showToast("Lỗi xuất Excel: " + e.message, true));
     showToast(`Đã xuất file Excel (${fmtNum(excelRows.length)} dòng)!`, false);
   }
 
@@ -25651,12 +25651,78 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     document.getElementById("cnCount").textContent = `${list.length} dòng${list.length > LIM ? ` (màn hình hiện ${LIM} dòng đầu, file Excel đủ)` : ""} · ${red} dòng đỏ · ${yel} dòng vàng`;
   }
 
+  // Ver 378: định dạng chung cho mọi file Excel tải về (màu tiêu đề, cố định tiêu đề, nút lọc)
+  // Ver 380: bỏ toàn bộ gộp ô trong mọi file để sắp xếp được (tiêu đề bảng 2 tầng: tên cột dồn xuống dòng lọc)
+  function xlUnmerge(ws, top = 0, bottom = 0) {
+    [...(ws.model.merges || [])].forEach(range => {
+      const [a, b] = range.split(":").map(x => ws.getCell(x));
+      const r1 = a.row, c1 = a.col, r2 = b.row, c2 = b.col;
+      const value = a.value, style = { ...a.style };
+      ws.unMergeCells(range);
+      for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) ws.getCell(r, c).style = { ...style, alignment: { ...(style.alignment || {}), ...(c2 > c1 ? { horizontal: "centerContinuous" } : {}) } };
+      if (r2 > r1 && top && r1 >= top && r2 <= bottom) { ws.getCell(r1, c1).value = null; ws.getCell(r2, c1).value = value; }
+    });
+  }
+
+  function xlPolish(wb) {
+    const text = c => String((c.value && c.value.richText ? c.value.richText.map(t => t.text).join("") : c.value) ?? "").trim();
+    const white = { style: "thin", color: { argb: "FFFFFFFF" } };
+    wb.eachSheet(ws => {
+      if (ws.name === "Cần kiểm tra" || ws.name === "Sổ công nợ") return xlUnmerge(ws);
+      let top = 0, cols = 0;
+      for (let r = 1; r <= Math.min(20, ws.rowCount) && !top; r++) {
+        const cells = [];
+        ws.getRow(r).eachCell((c, i) => { if (text(c)) cells.push([i, text(c)]); });
+        if (cells.length >= 4 && cells.some(([, t]) => /^(STT|TT|NGÀY|NGÀY GIỜ)$/i.test(t))) top = r;
+      }
+      if (!top) return xlUnmerge(ws);
+      let bottom = top;
+      ws.getRow(top).eachCell((c, i) => {
+        cols = Math.max(cols, i);
+        for (let r = top + 1; r <= top + 2; r++) if (ws.getCell(r, i).isMerged && ws.getCell(r, i).master.address === c.address) bottom = Math.max(bottom, r);
+      });
+      for (let r = top; r <= bottom; r++) {
+        ws.getRow(r).eachCell((c, i) => { cols = Math.max(cols, i); });
+        for (let i = 1; i <= cols; i++) {
+          const c = ws.getCell(r, i);
+          c.style = { ...c.style, font: { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } }, fill: { type: "pattern", pattern: "solid", fgColor: { argb: "FF1F3A5F" } }, border: { top: white, bottom: white, left: white, right: white }, alignment: { horizontal: "center", vertical: "middle", wrapText: true } };
+        }
+      }
+      xlUnmerge(ws, top, bottom);
+      const view = ws.views?.[0] || {};
+      if (view.state !== "frozen") ws.views = [{ ...view, state: "frozen", xSplit: 0, ySplit: bottom, topLeftCell: "A" + (bottom + 1) }];
+      if (!ws.autoFilter && ws.rowCount > bottom) ws.autoFilter = { from: { row: bottom, column: 1 }, to: { row: ws.rowCount, column: cols } };
+    });
+    return wb;
+  }
+
+  // Ver 378: các báo cáo dựng bằng SheetJS được chuyển sang ExcelJS để tô màu, cố định và lọc
+  async function xlsxFinish(src, filename) {
+    const wb = new ExcelJS.Workbook();
+    const thin = { style: "thin", color: { argb: "FFCBD5E1" } };
+    src.SheetNames.forEach(name => {
+      const s = src.Sheets[name], ws = wb.addWorksheet(name);
+      XLSX.utils.sheet_to_json(s, { header: 1, defval: "", raw: true }).forEach(row => ws.addRow(row));
+      (s["!cols"] || []).forEach((c, i) => { ws.getColumn(i + 1).width = c.wch; });
+      ws.eachRow(row => row.eachCell({ includeEmpty: true }, c => {
+        c.style = { font: { name: "Arial", size: 10 }, border: { top: thin, bottom: thin, left: thin, right: thin }, numFmt: typeof c.value === "number" ? (Number.isInteger(c.value) ? "#,##0" : "#,##0.00") : "General" };
+      }));
+      (s["!merges"] || []).forEach(m => ws.mergeCells(m.s.r + 1, m.s.c + 1, m.e.r + 1, m.e.c + 1));
+    });
+    const buf = await xlPolish(wb).xlsx.writeBuffer();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
   function cnWorkbook(rows, from, to) {
     const wb = new ExcelJS.Workbook();
     wb.calcProperties.fullCalcOnLoad = true;
     const ws = wb.addWorksheet("Sổ công nợ", { views: [{ state: "frozen", ySplit: 7, xSplit: 4 }], pageSetup: { orientation: "landscape", paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "6:7" } });
-    [6, 12, 12, 24, 10, 28, 8, 14, 7, 12, 12, 15, 14, 14, 15, 14, 14, 14, 46].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
-    const NUM = "#,##0;[Red]-#,##0", thin = { style: "thin", color: { argb: "FF94A3B8" } }, box = { top: thin, bottom: thin, left: thin, right: thin };
+    [7, 13, 23, 24, 12, 28, 11, 15, 9, 14, 14, 17, 15, 14, 17, 15, 16, 16, 46].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    const NUM = "#,##0;[Red]-#,##0", thin = { style: "thin", color: { argb: "FFCBD5E1" } }, box = { top: thin, bottom: thin, left: thin, right: thin };
     const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
     const last = Math.max(8, 7 + rows.length);
     const put = (addr, value, extra) => { const c = ws.getCell(addr); c.value = value; Object.assign(c, extra || {}); return c; };
@@ -25670,20 +25736,27 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     [["L", "PT"], ["M", "N"], ["N", "HC"], ["O", "TT"], ["P", "TT"], ["Q", "NHTL"]].forEach(([col, g]) => {
       put(col + "1", g, { font: { bold: true }, alignment: { horizontal: "center" }, fill: fill("FFDBEAFE"), border: box });
       const tt = col === "O" ? "Q" : (col === "P" ? "R" : null);
+      if (tt) ws.getCell(col + "1").value = col === "O" ? "TT CK" : "TT TM";
       const st = { numFmt: NUM, font: { bold: true }, border: box };
-      put(col + "2", F(sif(col, tt || "L"), sum(g, tt || "L")), st);
+      put(col + "2", F(tt ? `SUMIF(${range("E")},"TT",${range(tt)})` : sif(col, "L"), sum(g, tt || "L")), st);
       put(col + "3", F(`${sif(col, "M")}+${sif(col, "N")}`, sum(g, "M") + sum(g, "N")), st);
       put(col + "4", F(sif(col, "O"), sum(g, "O")), st);
     });
     [["K2", "D.THU"], ["K3", "CK"], ["K4", "C.NỢ"]].forEach(([a, v]) => put(a, v, { font: { bold: true } }));
     ["I", "L", "M", "N", "O", "P", "Q", "R"].forEach(c => put(c + "5", F(`SUBTOTAL(9,${c}8:${c}${last})`, sum("", c === "I" ? "qty" : c)), { numFmt: NUM, font: { bold: true }, fill: fill("FFFEF9C3"), border: box }));
-    const top = { A: "STT", B: "SỐ HIỆU", D: "CỬA HÀNG", E: "PHÂN LOẠI", F: "DIỄN GIẢI", G: "CK THEO %", I: "CK THEO Đ.GIÁ", L: "DOANH THU", M: "GIẢM GIÁ", O: "CÔNG NỢ", P: "THANH TOÁN KHÁC", Q: "THANH TOÁN CK", R: "THANH TOÁN TM", S: "GHI CHÚ" };
-    const sub = { B: "NGÀY HĐ", C: "SỐ ĐH", G: "TỈ LỆ CK", H: "CK THEO %", I: "SL", J: "ĐƠN GIÁ DMS", K: "ĐƠN GIÁ CK", M: "% CHIẾT KHẤU", N: "% Đ.GIÁ" };
-    Object.entries(top).forEach(([c, v]) => put(c + "6", v));
-    Object.entries(sub).forEach(([c, v]) => put(c + "7", v));
-    ["A6:A7", "B6:C6", "D6:D7", "E6:E7", "F6:F7", "G6:H6", "I6:K6", "L6:L7", "M6:N6", "O6:O7", "P6:P7", "Q6:Q7", "R6:R7", "S6:S7"].forEach(m => ws.mergeCells(m));
-    for (let r = 6; r <= 7; r++) for (let c = 1; c <= 19; c++) Object.assign(ws.getCell(r, c), { font: { bold: true, color: { argb: "FFFFFFFF" } }, fill: fill("FF1F3A5F"), border: box, alignment: { horizontal: "center", vertical: "middle", wrapText: true } });
-    ws.getRow(7).height = 30;
+    put("H5", "TỔNG (theo lọc)", { font: { bold: true }, alignment: { horizontal: "right" } });
+    [["A6:F6", "CHỨNG TỪ", "FF1F3A5F"], ["G6:H6", "CK THEO %", "FF1F3A5F"], ["I6:K6", "CK THEO ĐƠN GIÁ", "FF1F3A5F"], ["L6", "BÁN HÀNG", "FF1F3A5F"], ["M6:N6", "GIẢM GIÁ", "FF1F3A5F"], ["O6", "PHẢI THU", "FF9F1D1D"], ["P6:R6", "THANH TOÁN", "FF065F46"], ["S6", "KHÁC", "FF1F3A5F"]].forEach(([m, v, color]) => {
+      if (m.includes(":")) ws.mergeCells(m);
+      put(m.split(":")[0], v, { fill: fill(color) });
+    });
+    const names = ["STT", "NGÀY HĐ", "SỐ ĐH", "CỬA HÀNG", "PHÂN LOẠI", "DIỄN GIẢI", "TỈ LỆ CK", "THÀNH TIỀN", "SL", "GIÁ DMS", "GIÁ CK", "DOANH THU", "% CHIẾT KHẤU", "% Đ.GIÁ", "CÔNG NỢ", "KHÁC", "CHUYỂN KHOẢN", "TIỀN MẶT", "GHI CHÚ"];
+    const white = { style: "thin", color: { argb: "FFFFFFFF" } };
+    names.forEach((name, i) => {
+      const c = i + 1, color = c === 15 ? "FF9F1D1D" : (c >= 16 && c <= 18 ? "FF065F46" : "FF1F3A5F");
+      ws.getCell(7, c).value = name;
+      [6, 7].forEach(r => Object.assign(ws.getCell(r, c), { style: { font: { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } }, fill: fill(color), border: { top: white, bottom: white, left: white, right: white }, alignment: { horizontal: "center", vertical: "middle", wrapText: true } } }));
+    });
+    ws.getRow(6).height = 22; ws.getRow(7).height = 32;
     rows.forEach((r, i) => {
       const n = 8 + i, row = ws.getRow(n);
       const vals = [i + 1, cnDay(r.date), r.code, r.store, r.g, r.desc, r.rate || null, r.H ?? null, r.qty ?? null, r.dms ?? null, r.ck ?? null,
@@ -25693,22 +25766,26 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
         r.g === "TT" ? null : F(`IF(L${n}<>0,L${n}-M${n}-N${n},0)`, r.O),
         r.P || null, r.Q || null, r.R || null, cnNote(r)];
       vals.forEach((v, c) => { row.getCell(c + 1).value = v; });
-      const color = r.red.length ? "FFFCA5A5" : (r.yellow.length ? "FFFDE047" : null);
+      const color = r.red.length ? "FFFCA5A5" : (r.yellow.length ? "FFFDE047" : (r.g === "TT" ? "FFE7F6EE" : (i % 2 ? "FFF5F7FA" : null)));
       for (let c = 1; c <= 19; c++) {
         const cell = row.getCell(c);
-        cell.style = { border: box, numFmt: c === 2 ? "dd/mm/yyyy" : (c === 7 ? "0%" : (c >= 8 && c <= 18 ? NUM : "General")), ...(color ? { fill: fill(color) } : {}) };
+        cell.style = { border: box, font: { name: "Arial", size: 10, bold: c === 15 }, alignment: { vertical: "middle", horizontal: c === 1 || c === 2 || c === 5 ? "center" : undefined }, numFmt: c === 2 ? "dd/mm/yyyy" : (c === 7 ? "0%" : (c >= 8 && c <= 18 ? NUM : "General")), ...(color ? { fill: fill(color) } : {}) };
       }
     });
     ws.autoFilter = { from: "A7", to: "S" + last };
+    for (let r = 1; r <= 5; r++) ws.getRow(r).eachCell(c => { c.font = { ...(c.font || {}), name: "Arial" }; });
     const chk = wb.addWorksheet("Cần kiểm tra", { views: [{ state: "frozen", ySplit: 1 }] });
     [10, 10, 12, 12, 24, 8, 30, 14, 90].forEach((w, i) => { chk.getColumn(i + 1).width = w; });
-    chk.addRow(["MỨC", "DÒNG", "NGÀY", "SỐ ĐH", "CỬA HÀNG", "PL", "DIỄN GIẢI", "CÔNG NỢ", "LÝ DO"]).font = { bold: true };
+    chk.addRow(["MỨC", "DÒNG", "NGÀY", "SỐ ĐH", "CỬA HÀNG", "PL", "DIỄN GIẢI", "CÔNG NỢ", "LÝ DO"]);
+    chk.getRow(1).eachCell(c => { c.style = { font: { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } }, fill: fill("FF1F3A5F"), border: box, alignment: { horizontal: "center", vertical: "middle" } }; });
+    chk.getRow(1).height = 24;
     rows.forEach((r, i) => {
       if (!r.red.length && !r.yellow.length) return;
       const row = chk.addRow([r.red.length ? "ĐỎ" : "VÀNG", 8 + i, cnDay(r.date), r.code, r.store, r.g, r.desc, r.O, cnNote(r)]);
       row.getCell(3).numFmt = "dd/mm/yyyy"; row.getCell(8).numFmt = NUM;
       row.getCell(1).fill = fill(r.red.length ? "FFFCA5A5" : "FFFDE047");
     });
+    chk.autoFilter = { from: "A1", to: "I" + chk.rowCount };
     return wb;
   }
 
@@ -25716,7 +25793,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     const rows = cnRows();
     if (!rows.length) return showToast("Chưa có dữ liệu — hãy bấm Truy xuất trước!", true);
     try {
-      const buf = await cnWorkbook(rows, _cn.from, _cn.to).xlsx.writeBuffer();
+      const buf = await xlPolish(cnWorkbook(rows, _cn.from, _cn.to)).xlsx.writeBuffer();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       a.download = `CONG_NO_${_cn.from}_${_cn.to}.xlsx`;
@@ -25877,7 +25954,7 @@ document.addEventListener("click", function (e) {
       for (let c = 1; c <= 7; c++) { const cell = tr.getCell(c); cell.border = border; cell.font = { bold: true }; if (c === 5) cell.numFmt = "#,##0"; }
       tr.getCell(1).alignment = { horizontal: "right" };
       th.autoFilter = { from: { row: 4, column: 1 }, to: { row: r - 1, column: 7 } };
-      const buf = await wb.xlsx.writeBuffer();
+      const buf = await xlPolish(wb).xlsx.writeBuffer();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       a.download = `Xuat_noi_bo_${f.replace(/\//g, "")}_${t.replace(/\//g, "")}.xlsx`;
