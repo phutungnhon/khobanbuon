@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 380</title>
+  <title>KHO PT SỈ NHƠN - Ver 384</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2463,6 +2463,7 @@
     <button class="sb-item" id="tabBtnPhanQuyen" data-pq-hidden="1" style="display:none;" onclick="switchTab('phanquyen')">
       <span class="sb-left"><span class="sb-icon">🔐</span><span class="sb-text">Phân quyền nhân viên</span></span>
     </button>
+    <button class="sb-item" id="tabBtnBangGia" onclick="switchTab('banggia')" title="Bảng giá"><svg class="hx-i"><use href="#hx-book"/></svg><span>Bảng giá</span></button>
     <button class="sb-item" id="tabBtnStockCard" onclick="switchTab('stockcard')">
       <span class="sb-left"><span class="sb-icon">📇</span><span class="sb-text">Thẻ kho</span></span>
     </button>
@@ -2494,7 +2495,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 380</span>
+        <span>KHO PT SỈ NHƠN - Ver 384</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -2682,6 +2683,7 @@
           <div class="hx-row" onclick="switchTab('partners')"><svg class="hx-i"><use href="#hx-users"/></svg><span>Khách sỉ &amp; Công nợ</span></div>
           <div class="hx-row" onclick="switchTab('inventory')"><svg class="hx-i"><use href="#hx-box"/></svg><span>Tồn kho</span></div>
           <div class="hx-row" onclick="switchTab('stockcard')"><svg class="hx-i"><use href="#hx-book"/></svg><span>Thẻ kho</span></div>
+          <div class="hx-row" data-tab="banggia" onclick="switchTab('banggia')"><svg class="hx-i"><use href="#hx-book"/></svg><span>Bảng giá</span></div>
           <div class="hx-row" data-tab="kiemke" style="display:none;" onclick="switchTab('kiemke')"><svg class="hx-i"><use href="#hx-box"/></svg><span>Kiểm kê</span></div>
           <div class="hx-row" data-tab="phanquyen" style="display:none;" onclick="switchTab('phanquyen')"><svg class="hx-i"><use href="#hx-users"/></svg><span>Phân quyền nhân viên</span></div>
         </div>
@@ -4003,6 +4005,34 @@
         <table id="cnTable"><thead><tr class="cn-h1"><th colspan="6" class="">Chứng từ</th><th colspan="2" class="g">CK theo %</th><th colspan="3" class="g">CK theo đơn giá</th><th colspan="1" class="g">Doanh thu</th><th colspan="2" class="g">Giảm giá</th><th colspan="1" class="g cn-h-no">Công nợ</th><th colspan="3" class="g cn-h-tt">Thanh toán</th><th colspan="1" class="g"></th></tr><tr class="cn-h2"><th class="">STT</th><th class="">Ngày HĐ</th><th class="">Số ĐH</th><th class="">Cửa hàng</th><th class="">PL</th><th class="">Diễn giải</th><th class="g">Tỉ lệ</th><th class="">Thành tiền</th><th class="g">SL</th><th class="">Giá DMS</th><th class="">Giá CK</th><th class="g">Số tiền</th><th class="g">Theo %</th><th class="">Theo đ.giá</th><th class="g">Số tiền</th><th class="g">Khác</th><th class="">CK</th><th class="">TM</th><th class="g">Ghi chú</th></tr></thead>
         <tbody id="cnBody"><tr><td colspan="19" class="cn-empty">Chọn khoảng ngày rồi bấm Truy xuất.</td></tr></tbody></table>
       </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="pane-banggia">
+    <style>
+      #pane-banggia .bg-bar{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow-x:auto}
+      #pane-banggia .bg-bar>*{flex:none;margin:0} #pane-banggia #bgQuery{flex:1 1 180px;min-width:160px;height:32px;resize:none}
+      #pane-banggia .bg-l{display:flex;gap:4px;align-items:center;font-size:12px}
+      #pane-banggia .bg-date{position:relative;display:inline-block} #pane-banggia .bg-date input[type=text]{width:125px;height:32px;padding-right:28px}
+      #pane-banggia .bg-date input[type=date]{position:absolute;right:0;top:0;width:30px;height:32px;padding:0;opacity:0;z-index:2;cursor:pointer}
+      #pane-banggia .bg-date i{position:absolute;right:7px;top:7px;font-style:normal;pointer-events:none}
+      #pane-banggia table{min-width:1700px} #pane-banggia td input{height:28px}
+    </style>
+    <div class="card">
+      <div class="bg-bar">
+        <textarea id="bgQuery" rows="1" placeholder="Mã, tên hoặc dán nhiều mã"></textarea>
+        <button type="button" class="btn btn-primary btn-sm " onclick="bgSearch()">Tìm</button><button type="button" class="btn btn-outline btn-sm " onclick="bgSearch(true)">Vừa đổi giá</button>
+        <label class="bg-l">Giá ngày<span class="bg-date"><input type="text" id="bgAtText" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" oninput="bgDateTyped('bgAt',this)"><input type="date" id="bgAt" title="Chọn từ lịch" onchange="bgDatePicked('bgAt')"><i>📅</i></span></label>
+        <span id="bgEditBar" class="bg-bar"><label class="bg-l">Áp dụng<span class="bg-date"><input type="text" id="bgEffText" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" oninput="bgDateTyped('bgEff',this)"><input type="date" id="bgEff" title="Chọn từ lịch" onchange="bgDatePicked('bgEff')"><i>📅</i></span></label><button type="button" class="btn btn-primary btn-sm " onclick="bgSave()">Lưu giá</button><button type="button" class="btn btn-outline btn-sm " onclick="bgEdit.clear(); bgRender()">Bỏ sửa</button><button type="button" class="btn btn-outline btn-sm " onclick="bgTogglePaste()">Dán giá</button><button type="button" class="btn btn-outline btn-sm " onclick="openPriceListPopup()">Nạp file</button></span>
+        <button type="button" class="btn btn-success btn-sm " onclick="bgExport()">Xuất Excel</button>
+      </div>
+      <div id="bgPasteWrap" style="display:none;margin-top:8px">
+        <textarea id="bgPasteBox" rows="5" style="width:100%" placeholder="Mã [tab] Giá bán lẻ [tab] Giá nhập"></textarea><button type="button" class="btn btn-outline btn-sm " onclick="bgPaste()">Xem trước</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="bgCount"></div>
+      <div style="overflow:auto;max-height:70vh"><table><thead id="bgHead"></thead><tbody id="bgBody"></tbody></table></div>
     </div>
   </div>
 
@@ -5611,7 +5641,7 @@
 
 
   // ==================== THANH TAB: mỗi chức năng mở ra 1 tab riêng ====================
-  const A1_TAB_TITLES = { congno: "Sổ công nợ Excel",
+  const A1_TAB_TITLES = { banggia: "Bảng giá", congno: "Sổ công nợ Excel",
     home: "Trang chủ", voucher: "Lập Phiếu Xuất", orders: "Danh mục đơn hàng", import_voucher: "Nhập Kho", soanhang: "Soạn Hàng", payment: "Thanh toán",
     nxt: "Báo cáo NXT", partners: "Khách sỉ & Công nợ", inventory: "Tồn Kho", stockcard: "Thẻ kho",
     history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", internal: "Xuất nội bộ", edited_vouchers: "Phiếu đã sửa", quote: "Báo giá", phanquyen: "Phân quyền", kiemke: "Kiểm kê", hoadon: "Hóa đơn"
@@ -5661,10 +5691,10 @@
   const A1_GROUPS = {
     home:{title:"Cổng thông tin", items:["tabBtnHome"]},
     nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnQuote","tabBtnHoaDon","tabBtnPayment"]},
-    dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnKiemKe","tabBtnStockCard","tabBtnPartners","tabBtnPhanQuyen"]},
+    dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnBangGia","tabBtnKiemKe","tabBtnStockCard","tabBtnPartners","tabBtnPhanQuyen"]},
     bc:{title:"Báo cáo", items:["tabBtnCongNo","tabBtnNxt","tabBtnHistory","tabBtnDailySummary","tabBtnInternal","tabBtnEditedVouchers"]}
   };
-  const A1_TAB_GROUP = { congno:"bc",home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",hoadon:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",internal:"bc",edited_vouchers:"bc"};
+  const A1_TAB_GROUP = { banggia:"dm", congno:"bc",home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",hoadon:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",internal:"bc",edited_vouchers:"bc"};
   // Ver 376: cảnh báo mất kết nối và dung lượng vượt 80% ở chân thanh bên
   (function sbFootWatch() {
     const $ = id => document.getElementById(id);
@@ -5713,7 +5743,7 @@
   }
 
   // ===== Mỗi tính năng một đường link riêng (…/#ton-kho) =====
-  const TAB_SLUGS = { congno: "so-cong-no",
+  const TAB_SLUGS = { banggia: "bang-gia", congno: "so-cong-no",
     home: "trang-chu", voucher: "xuat-kho", orders: "don-hang", import_voucher: "nhap-kho",
     soanhang: "soan-hang", quote: "bao-gia", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
     inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop", internal: "xuat-noi-bo", edited_vouchers: "phieu-da-sua", phanquyen: "phan-quyen", kiemke: "kiem-ke", hoadon: "hoa-don"
@@ -5728,7 +5758,13 @@
   });
 
   function switchTab(name) {
+    // Ver 381: phiếu vừa thêm/sửa/hủy thì mở lại tab NXT sẽ tự truy xuất lại
+    setTimeout(() => {
+      const pane = document.getElementById("nxtBody")?.closest(".tab-pane");
+      if (window._nxtStale && window._nxtDailySrc && pane?.classList.contains("active")) loadNxtReport();
+    }, 0);
     if (name === "congno") setTimeout(cnInit, 0);
+    if (name === "banggia") setTimeout(() => { const d = bgEl("bgEff"); if (!d.value) { d.value = _plTodayIso(); bgEl("bgEffText").value = bgDmy(d.value); } bgEl("bgEditBar").style.display = bgCanEdit() ? "" : "none"; }, 0);
     if (name === "voucher") setTimeout(refreshVoucherStatus, 0);
     if (name === "edited_vouchers" && !isAdminUser()) { showToast("Chỉ tài khoản admin mới được xem phiếu đã chỉnh sửa.", true); return; }
     if (currentUser && !can(name, "xem")) { showToast("Bạn không có quyền vào mục này.", true); return; }
@@ -5748,6 +5784,7 @@
 
     const mapBtn = {
       congno: "tabBtnCongNo",
+      banggia: "tabBtnBangGia",
       home: "tabBtnHome",
       voucher: "tabBtnVoucher",
       orders: "tabBtnOrders",
@@ -5979,6 +6016,7 @@
     return { xem: 1, them: w, sua: w, xoa: 0, in: w };
   }
   function can(tab, act) {
+    if (tab === "banggia") tab = "inventory"; // xem bảng giá đi theo quyền Tồn kho
     if (tab === "congno") tab = "partners";
     if (!currentUser) return false;
     if (isAdminUser() || tab === "home") return true;
@@ -7359,11 +7397,13 @@
   }
 
   function invalidateVoucherStockCache() {
+    window._nxtStale = true;
     window._sugGen = (window._sugGen || 0) + 1;
     _voucherStockCache = { key: "", at: 0, map: new Map(), loaded: new Set(), all: false };
   }
   // Sau khi lưu phiếu: cập nhật thẳng vào bản tồn đang cache (khỏi phải tải lại toàn bộ sổ cái)
   function patchVoucherStockCache(txType, txIso, items) {
+    window._nxtStale = true;
     window._sugGen = (window._sugGen || 0) + 1;
     const c = _voucherStockCache;
     if (!c.key) return;
@@ -10987,6 +11027,7 @@
 
   async function loadNxtReport() {
     if (!sb) return;
+    window._nxtStale = false;
     const fromVal = document.getElementById("nxtFromDate").value;
     const toVal = document.getElementById("nxtToDate").value;
     if (!fromVal || !toVal) return showToast("Vui lòng chọn Từ ngày và Đến ngày!", true);
@@ -21167,7 +21208,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         }
         const autoPrice = pickImportMasterPrice(part);
         const hasCustomPrice = typeof extra.unit_price === "number" && !isNaN(extra.unit_price) && extra.unit_price > 0;
-        const finalPrice = hasCustomPrice ? Math.round(extra.unit_price) : autoPrice;
+        // Ver 383: phiếu nhập lấy giá bán lẻ trong phần mềm; giá dán kèm chỉ dùng khi mã chưa có giá
+        const finalPrice = autoPrice > 0 ? autoPrice : (hasCustomPrice ? Math.round(extra.unit_price) : 0);
         const newImpObj = {
           part_code: part.part_code,
           part_name: part.part_name,
@@ -25715,6 +25757,185 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
+  // Ver 382: tab Bảng giá (xem, lịch sử, sửa)
+  let bgRows = [], bgEdit = new Map();
+  const BG_COLS = "part_code, part_name, vat, product_group, model_year, superseded_by, part_type, retail_price, wholesale_price, inventory ( bin_location )";
+  const BG_TEXT = ["part_name", "product_group", "model_year", "part_type", "superseded_by"];
+  const BG_KEYS = [...BG_TEXT, "vat", "retail_price", "wholesale_price"];
+  const bgBin = r => (Array.isArray(r.inventory) ? r.inventory[0] : r.inventory)?.bin_location || "";
+  const bgOrig = r => ({ ...Object.fromEntries(BG_TEXT.map(k => [k, String(r[k] ?? "")])), vat: Number(r.vat || 0), retail_price: Number(r.retail_price || 0), wholesale_price: Number(r.wholesale_price || 0) });
+  function bgDateTyped(id, el) {
+    const d = el.value.replace(/\D/g, "").slice(0, 8);
+    el.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join("/");
+    const iso = d.length === 8 ? `${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}` : "";
+    bgEl(id).value = iso;
+    if (id === "bgAt" && (iso || !d)) { bgEdit.clear(); bgRender(); }
+  }
+  function bgDatePicked(id) {
+    bgEl(id + "Text").value = bgDmy(bgEl(id).value);
+    if (id === "bgAt") { bgEdit.clear(); bgRender(); }
+  }
+  function bgTogglePaste() { const w = bgEl("bgPasteWrap"); w.style.display = w.style.display === "none" ? "" : "none"; }
+  const bgEl = id => document.getElementById(id);
+  const bgCanEdit = () => !!currentUser && (isAdminUser() || canSp("chot_ton"));
+  const bgNum = v => Number(String(v ?? "").replace(/[^\d]/g, "")) || 0;
+  const bgDmy = iso => iso ? iso.split("-").reverse().join("/") : "";
+
+  async function bgFetch(codes) {
+    const out = [];
+    for (let i = 0; i < codes.length; i += 200) {
+      const { data, error } = await sb.from("parts_master").select(BG_COLS).in("part_code", codes.slice(i, i + 200));
+      if (error) throw new Error(error.message);
+      out.push(...(data || []));
+    }
+    return out.sort((a, b) => a.part_code.localeCompare(b.part_code));
+  }
+
+  async function bgSearch(recent) {
+    if (!sb) return;
+    try {
+      await ensurePriceLogLoaded(true);
+      const q = bgEl("bgQuery").value.trim();
+      const tokens = q.toUpperCase().split(/[\s,;]+/).filter(Boolean);
+      if (recent) {
+        const list = [..._priceLog.map].map(([c, h]) => [c, h[h.length - 1].d]).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 300);
+        bgRows = await bgFetch(list.map(x => x[0]));
+      } else if (tokens.length > 1 && tokens.every(t => /\d/.test(t) && t.length >= 6)) {
+        bgRows = await bgFetch(tokens);
+      } else {
+        const k = q.replace(/[%,()*]/g, " ").trim();
+        if (k.length < 2) return showToast("Nhập ít nhất 2 ký tự mã hoặc tên.", true);
+        const { data, error } = await sb.from("parts_master").select(BG_COLS)
+          .or(`part_code.ilike.%${k}%,part_name.ilike.%${k}%`).order("part_code").limit(200);
+        if (error) throw new Error(error.message);
+        bgRows = data || [];
+      }
+      bgRender();
+    } catch (e) { showToast("Lỗi tải bảng giá: " + e.message, true); }
+  }
+
+  function bgRender() {
+    const edit = bgCanEdit(), at = bgEl("bgAt").value;
+    bgEl("bgEditBar").style.display = edit ? "" : "none";
+    bgEl("bgHead").innerHTML = `<tr><th>STT</th><th>Mã</th><th>Tên phụ tùng</th><th>Nhóm</th><th>Đời xe</th><th>Loại</th><th>Mã thay thế</th><th>Vị trí</th><th class="num">VAT %</th><th class="num">Giá bán lẻ</th>${edit ? '<th class="num">Giá nhập</th>' : ""}<th>Đổi giá gần nhất</th><th></th></tr>`;
+    bgEl("bgBody").innerHTML = bgRows.map((r, i) => {
+      const hist = _priceLog.map.get(r.part_code.toUpperCase()) || [];
+      const p = at ? priceAtDate(r.part_code.toUpperCase(), at, r.retail_price, r.wholesale_price) : { retail: r.retail_price, wholesale: r.wholesale_price };
+      const chg = bgEdit.get(r.part_code), orig = bgOrig(r);
+      const cell = (key, val) => {
+        const isText = BG_TEXT.includes(key), show = v => isText ? String(v || "") : fmtNum(v || 0);
+        if (!edit || at) return `<td class="${isText ? "" : "num"}">${escapeHtml(show(val))}</td>`;
+        const nv = chg ? chg[key] : val, old = orig[key];
+        const bg = chg && nv !== old ? (!isText && old && Math.abs(nv - old) / old > 0.3 ? "#fecaca" : "#fef08a") : "";
+        const w = key === "part_name" ? "width:260px" : isText ? "width:110px" : (key === "vat" ? "width:60px;text-align:right" : "width:105px;text-align:right");
+        return `<td class="${isText ? "" : "num"}"><input style="${w};${bg ? "background:" + bg + ";color:#111" : ""}" value="${escapeHtml(show(nv))}" onchange="bgSet(${i},'${key}',this.value)"></td>`;
+      };
+      const t = v => `<td>${escapeHtml(String(v ?? ""))}</td>`;
+      return `<tr><td>${i + 1}</td><td><b>${escapeHtml(r.part_code)}</b></td>${cell("part_name", r.part_name)}${["product_group", "model_year", "part_type", "superseded_by"].map(k => cell(k, r[k] ?? "")).join("")}${t(bgBin(r))}${cell("vat", Number(r.vat || 0))}${cell("retail_price", p.retail)}${edit ? cell("wholesale_price", p.wholesale) : ""}<td>${hist.length ? bgDmy(hist[hist.length - 1].d) : ""}</td><td>${hist.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="bgHistory(${i})">Lịch sử</button>` : ""}</td></tr>`;
+    }).join("") || `<tr><td colspan="13" style="text-align:center;padding:20px">Không tìm thấy mã nào.</td></tr>`;
+    bgEl("bgCount").textContent = `${fmtNum(bgRows.length)} mã · ${fmtNum(bgEdit.size)} mã đang chờ lưu` + (at ? ` · đang xem giá ngày ${bgDmy(at)} (chỉ xem)` : "");
+  }
+
+  function bgSet(i, key, value) {
+    const r = bgRows[i], old = bgOrig(r);
+    const c = bgEdit.get(r.part_code) || { ...old, old };
+    c[key] = BG_TEXT.includes(key) ? (String(value).trim() || (key === "part_name" ? old.part_name : "")) : (key === "vat" ? Number(String(value).replace(",", ".")) || 0 : bgNum(value));
+    if (BG_KEYS.every(k => c[k] === old[k])) bgEdit.delete(r.part_code); else bgEdit.set(r.part_code, c);
+    bgRender();
+  }
+
+  function bgHistory(i) {
+    const r = bgRows[i], edit = bgCanEdit();
+    const lines = (_priceLog.map.get(r.part_code.toUpperCase()) || []).map(h => `${bgDmy(h.d)}: bán lẻ ${fmtNum(h.oR)} → ${fmtNum(h.nR)}` + (edit ? `, nhập ${fmtNum(h.oW)} → ${fmtNum(h.nW)}` : ""));
+    uiAlert(lines.join("\n"), "Lịch sử giá " + r.part_code);
+  }
+
+  // Dán từ Excel: Mã [tab] Giá bán lẻ [tab] Giá nhập (ô trống = giữ nguyên)
+  async function bgPaste() {
+    if (!bgCanEdit()) return;
+    const lines = bgEl("bgPasteBox").value.split(/\r?\n/).map(l => l.split("\t").map(x => x.trim())).filter(l => l[0]);
+    if (!lines.length) return showToast("Chưa dán dữ liệu.", true);
+    try {
+      await ensurePriceLogLoaded(true);
+      bgEl("bgAt").value = "";
+      bgRows = await bgFetch(lines.map(l => l[0].toUpperCase()));
+      bgEdit.clear();
+      let missing = 0;
+      lines.forEach(([code, retail, dealer]) => {
+        const i = bgRows.findIndex(r => r.part_code.toUpperCase() === code.toUpperCase());
+        if (i < 0) return void missing++;
+        if (bgNum(retail)) bgSet(i, "retail_price", retail);
+        if (bgNum(dealer)) bgSet(i, "wholesale_price", dealer);
+      });
+      bgRender();
+      if (missing) showToast(`${missing} mã không có trong danh mục, đã bỏ qua.`, true);
+    } catch (e) { showToast("Lỗi đọc dữ liệu dán: " + e.message, true); }
+  }
+
+  async function bgSave() {
+    if (!bgCanEdit()) return showToast("Bạn không có quyền sửa bảng giá.", true);
+    const eff = bgEl("bgEff").value, list = [...bgEdit];
+    if (!list.length) return showToast("Chưa có dữ liệu nào thay đổi.", true);
+    if (!eff || eff > _plTodayIso()) return showToast("Chọn ngày áp dụng (không lớn hơn hôm nay).", true);
+    const big = list.filter(([, c]) => ["retail_price", "wholesale_price"].some(k => c.old[k] && Math.abs(c[k] - c.old[k]) / c.old[k] > 0.3));
+    if (!await uiConfirm(`Lưu giá mới cho ${list.length} mã, áp dụng từ ${bgDmy(eff)}?` + (big.length ? `\n\n⚠ ${big.length} mã lệch trên 30% (ô đỏ): ${big.slice(0, 5).map(x => x[0]).join(", ")}` : ""))) return;
+    let done = 0;
+    try {
+      showUpdatingOverlay(true, "⏳ Đang lưu bảng giá...");
+      await ensurePriceLogLoaded(true);
+      if (_priceLog.missing) throw new Error("Chưa có bảng parts_price_log trên Supabase.");
+      const priced = c => c.retail_price !== c.old.retail_price || c.wholesale_price !== c.old.wholesale_price;
+      const logs = list.map(([code, c]) => {
+        if (!priced(c)) return { part_code: code, log: null, c };
+        const hist = _priceLog.map.get(code.toUpperCase()) || [];
+        if (hist.length && hist[hist.length - 1].d > eff) throw new Error(`Mã ${code} đã đổi giá ngày ${bgDmy(hist[hist.length - 1].d)}, hãy chọn ngày áp dụng từ ngày đó.`);
+        const same = hist.find(h => h.d === eff);
+        return { part_code: code, c, log: { part_code: code, effective_date: eff, old_retail_price: same ? same.oR : c.old.retail_price, old_wholesale_price: same ? same.oW : c.old.wholesale_price, new_retail_price: c.retail_price, new_wholesale_price: c.wholesale_price } };
+      });
+      for (const row of logs) {
+        if (row.log) {
+          const a = await sb.from("parts_price_log").upsert(row.log, { onConflict: "part_code,effective_date" });
+          if (a.error) throw new Error(a.error.message);
+        }
+        const patch = Object.fromEntries(BG_KEYS.filter(k => row.c[k] !== row.c.old[k]).map(k => [k, row.c[k] === "" ? null : row.c[k]]));
+        const b = await sb.from("parts_master").update(patch).eq("part_code", row.part_code);
+        if (b.error) throw new Error(b.error.message);
+        bgEdit.delete(row.part_code); done++;
+        const r = bgRows.find(x => x.part_code === row.part_code);
+        if (r) Object.assign(r, patch);
+      }
+      logAuditEvent("UPDATE_PRICE_LIST", `Sửa giá ${done} mã, áp dụng từ ${bgDmy(eff)}: ${list.slice(0, 20).map(x => x[0]).join(", ")}`);
+      showToast(`✔ Đã lưu giá mới cho ${done} mã.`, false);
+    } catch (e) {
+      showToast(`Lỗi lưu giá (đã lưu ${done}/${list.length} mã): ${e.message}`, true);
+    } finally {
+      partsCacheMap.clear();
+      try { partsIdxRefresh(); } catch (_) {}
+      window._invFullMetaCache?.clear(); window._nxtPmMetaCache?.clear(); window._nxtDailyCache = null; window._nxtStale = true;
+      _priceLog.loaded = false;
+      await ensurePriceLogLoaded(true);
+      bgRender();
+      showUpdatingOverlay(false);
+    }
+  }
+
+  async function bgExport() {
+    if (!bgRows.length) return showToast("Chưa có dữ liệu để xuất.", true);
+    const edit = bgCanEdit(), at = bgEl("bgAt").value;
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Bảng giá");
+    ws.addRow(["STT", "Mã phụ tùng", "Tên phụ tùng", "Nhóm", "Đời xe", "Loại", "Mã thay thế", "Vị trí", "VAT %", "Giá bán lẻ", ...(edit ? ["Giá nhập"] : [])]);
+    bgRows.forEach((r, i) => {
+      const p = at ? priceAtDate(r.part_code.toUpperCase(), at, r.retail_price, r.wholesale_price) : { retail: r.retail_price, wholesale: r.wholesale_price };
+      ws.addRow([i + 1, r.part_code, r.part_name || "", r.product_group || "", r.model_year || "", r.part_type || "", r.superseded_by || "", bgBin(r), Number(r.vat || 0), Number(p.retail || 0), ...(edit ? [Number(p.wholesale || 0)] : [])]);
+    });
+    [7, 20, 45, 16, 14, 14, 18, 16, 8, 15, 15].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    ws.getColumn(10).numFmt = ws.getColumn(11).numFmt = "#,##0";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([await xlPolish(wb).xlsx.writeBuffer()]));
+    a.download = `Bang_gia_${at || _plTodayIso()}.xlsx`;
+    a.click();
   }
 
   function cnWorkbook(rows, from, to) {
