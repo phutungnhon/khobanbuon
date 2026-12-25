@@ -8749,12 +8749,14 @@
 
     // v256: đơn xuất mới / đơn đang ở trạng thái Đã lưu -> lưu ở trạng thái SV_* (chưa tính công nợ). Sửa đơn ĐÃ chuyển hàng -> giữ nguyên trạng thái.
     let _keepPicked = false;
+    let _oldCreatedAt = null;
     if (editingOldVoucherCode) {
       const { data: _cur, error: _curErr } = await sb.from("stock_vouchers").select("*").eq("voucher_code", editingOldVoucherCode).neq("status", "CANCELLED").limit(1);
       if (_curErr) return showToast("Lỗi kiểm tra trạng thái đơn: " + _curErr.message, true);
       if (!_cur || !_cur[0]) return showToast("Đơn này đã bị xóa/hủy ở nơi khác. Bấm Tạo phiếu mới.", true);
       if (originalEditingVoucherObj) originalEditingVoucherObj.payment_status = _cur[0].payment_status;
       _keepPicked = !!_cur[0].da_soan;
+      _oldCreatedAt = _cur[0].created_at;
     }
     const _restore = window._restoreRow;
     if (_restore) {
@@ -8799,7 +8801,6 @@
 
     // v256: sửa đơn -> cảnh báo nếu đơn nằm trước mốc chốt tồn; sửa đơn đã chuyển hàng -> bắt buộc ghi lý do
     const _editedExportBeforeSnapshot = editingOldVoucherCode ? (originalEditingVoucherObj ? JSON.parse(JSON.stringify(originalEditingVoucherObj)) : { voucher_code: editingOldVoucherCode, tx_type: txType }) : null;
-    const _editedExportReasonText = _editReason || "";
     if (editingOldVoucherCode) {
       try {
         const chotTs = await getLatestStockChotTs();
@@ -8882,40 +8883,17 @@
     voucherCode = _codeRes.dbCode;
     let _codeNoteExtra = _codeRes.bumped ? ` (tự chuyển sang số ${cleanCode(voucherCode)} do máy khác vừa dùng ${rawVoucherInput})` : "";
 
-    if (editingOldVoucherCode) {
-      const _wasSameBaseEdit = cleanCode(editingOldVoucherCode).toUpperCase() === rawVoucherInput.toUpperCase();
-      const _prevEditDbCode = editingOldVoucherCode;
-      const { error: cancelErr } = await cancelVoucherTx({
-        p_voucher_code: editingOldVoucherCode,
-        p_reason: "Cập nhật sửa phiếu",
-        p_cancelled_by: createdBy
-      });
-      if (cancelErr) {
+    // Sửa phiếu: hủy + lưu trữ + ghi mới nằm trong MỘT giao dịch (edit_voucher_tx)
+    const _editOld = editingOldVoucherCode;
+    if (_editOld) {
+      if (isPeriodLocked(_oldCreatedAt)) {
         btn1.disabled = false;
         btn1.textContent = origBtnText;
         showUpdatingOverlay(false);
-        return showToast(vnErr(cancelErr, "Lỗi hoàn kho phiếu cũ khi sửa"), true);
+        return showToast(periodLockMsg(), true);
       }
-      // Hoàn kho phiếu cũ thành công -> cộng/trừ ngược vào bộ nhớ tạm tồn để không lệch cho lần mở sau
-      try {
-        const _oldT = String((originalEditingVoucherObj && originalEditingVoucherObj.tx_type) || "").toUpperCase();
-        const _oldSign = _oldT.startsWith("EXPORT_") ? 1 : ((_oldT === "RETURN_CUSTOMER" || _oldT === "IMPORT") ? -1 : 0);
-        const _oldItems = (originalEditingVoucherObj && Array.isArray(originalEditingVoucherObj.items)) ? originalEditingVoucherObj.items : [];
-        if (_oldSign) {
-          _oldItems.forEach(it => {
-            const k = String((it && it.part_code) || "").trim().toUpperCase();
-            const q = Math.abs(Number((it && it.qty) || 0));
-            if (k && q && partsCacheMap.has(k)) {
-              const cObj = partsCacheMap.get(k);
-              cObj.qty_on_hand = Number(cObj.qty_on_hand || 0) + _oldSign * q;
-            }
-          });
-        }
-      } catch (_) {}
-      await archiveAndDeleteVoucher(editingOldVoucherCode, _editReason ? ("EDIT: " + _editReason) : "EDIT");
-      if (_wasSameBaseEdit) voucherCode = _prevEditDbCode; // giữ đúng mã khóa DB của phiếu đang sửa
-      editingOldVoucherCode = null;
-      originalEditingVoucherObj = null; updateTransferBtn();
+      if (cleanCode(_editOld).toUpperCase() === rawVoucherInput.toUpperCase()) voucherCode = _editOld; // giữ đúng mã khóa DB
+      ordCacheClear();
     }
 
     // Tính chính xác số Công nợ tổng (Xuất nội bộ không tính doanh thu, chỉ tính tiền xuất phụ tùng ra khỏi kho)
@@ -8937,7 +8915,7 @@
     const _tDisc = _isInternalSave ? 0 : _r1k(_pDisc + _mDisc + _eDisc);
     const expectedGrandTotal = _isInternalSave ? _r1k(_rawOutSum) : Math.max(0, _revSum - _tDisc);
 
-    const _callRecordRpc = () => sb.rpc("record_voucher_tx", {
+    const _recordArgs = () => ({
       p_voucher_code: voucherCode,
       p_tx_type: txType,
       p_partner_name: partnerName || null,
@@ -8949,6 +8927,15 @@
       p_payment_status: paymentStatus,
       p_tx_date: txDateIso
     });
+    const _callRecordRpc = () => _editOld
+      ? sb.rpc("edit_voucher_tx", {
+          p_old_code: _editOld,
+          p_reason: _editReason || "Cập nhật sửa phiếu",
+          p_total: expectedGrandTotal,
+          p_partner_mskh: partnerMskh || null,
+          p_new: _recordArgs()
+        })
+      : sb.rpc("record_voucher_tx", _recordArgs());
     let { data, error } = await _callRecordRpc();
 
     // v296: Nếu 2 máy bấm Lưu đúng cùng 1 tích tắc dẫn tới trùng khóa -> tự động cấp mã kế tiếp / gắn hậu tố và lưu lại ngay
@@ -8964,35 +8951,6 @@
         voucherCode = `${rawVoucherInput}~${pTag}#${_try + 2}`;
       }
       ({ data, error } = await _callRecordRpc());
-    }
-
-    // Hàm SQL kiểm tra tồn bằng inventory.qty_on_hand (có thể bị ép về 0 sai).
-    // Nếu tồn thật (tính theo sổ cái) đủ thì đồng bộ lại cột này rồi lưu lại 1 lần.
-    if (error && String(error.message || "").includes("Không đủ tồn") && txType.startsWith("EXPORT_")) {
-      try {
-        invalidateVoucherStockCache();
-        const trueMap = await getVoucherStockMap(undefined, itemsPayload.map(it => it.part_code));
-        if (trueMap) {
-          const need = new Map();
-          itemsPayload.forEach(it => {
-            const k = String(it.part_code || "").trim().toUpperCase();
-            if (k) need.set(k, (need.get(k) || 0) + Math.abs(Number(it.qty || 0)));
-          });
-          let synced = 0;
-          for (const [k, q] of need) {
-            const real = Math.round(Number(trueMap.get(k) || 0));
-            if (q > 0 && real >= q) {
-              const pc = itemsPayload.find(it => String(it.part_code || "").trim().toUpperCase() === k).part_code;
-              const { error: upErr } = await sb.from("inventory").upsert(
-                { part_code: pc, qty_on_hand: real, updated_at: new Date().toISOString() },
-                { onConflict: "part_code" }
-              );
-              if (!upErr) synced++;
-            }
-          }
-          if (synced > 0) ({ data, error } = await _callRecordRpc());
-        }
-      } catch (_) { /* giữ nguyên lỗi gốc */ }
     }
 
     if (!error) {
@@ -9035,85 +8993,29 @@
       data = { ...(data || {}), voucher_code: voucherCode, total_amount: expectedGrandTotal };
     }
 
-    if (error && (String(error.message || "").includes("Số lượng không hợp lệ cho mã") || String(error.message || "").includes("Không đủ tồn"))) {
-      // Fallback lưu trực tiếp khi hàm SQL cũ trên Supabase chặn xuất vượt tồn (cho phép ghi nhận tồn âm) hoặc số lượng = 0
-      const calcTot = expectedGrandTotal;
-      const deltaByCode = new Map();
-      const origCodeByKey = new Map();
-      for (const it of itemsPayload) {
-        const qNum = Number(it.qty || 0);
-        if (qNum !== 0) {
-          const delta = txType.startsWith("EXPORT_") ? -qNum : qNum;
-          const k = String(it.part_code || "").trim().toUpperCase();
-          deltaByCode.set(k, (deltaByCode.get(k) || 0) + delta);
-          origCodeByKey.set(k, it.part_code);
-        }
-      }
-      const fallbackCodes = Array.from(origCodeByKey.values());
-      const curInvMap = new Map();
-      if (fallbackCodes.length > 0) {
-        const { data: curRows } = await sb.from("inventory").select("part_code, qty_on_hand").in("part_code", fallbackCodes);
-        (curRows || []).forEach(r => curInvMap.set(String(r.part_code || "").trim().toUpperCase(), Number(r.qty_on_hand || 0)));
-      }
-      for (const [k, delta] of deltaByCode.entries()) {
-        const pc = origCodeByKey.get(k);
-        const baseQty = curInvMap.has(k) ? curInvMap.get(k) : Number(itemsPayload.find(x => String(x.part_code || "").trim().toUpperCase() === k)?.qty_on_hand || 0);
-        const nextQty = Math.round(baseQty + delta); // Cho phép ghi nhận số âm
-        await sb.from("inventory").upsert(
-          { part_code: pc, qty_on_hand: nextQty, updated_at: txDateIso },
-          { onConflict: "part_code" }
-        );
-        if (partsCacheMap.has(k)) {
-          partsCacheMap.get(k).qty_on_hand = nextQty;
-        }
-      }
-      const ledgerRows = itemsPayload
-        .filter(it => Number(it.qty || 0) !== 0)
-        .map(it => ({
-          part_code: it.part_code,
-          tx_type: txType,
-          qty_change: txType.startsWith("EXPORT_") ? -Math.abs(Number(it.qty || 0)) : Math.abs(Number(it.qty || 0)),
-          unit_price: Number(it.unit_price || 0),
-          ref_doc_code: voucherCode,
-          note: note || null,
-          created_by: createdBy,
-          created_at: txDateIso
-        }));
-      if (ledgerRows.length > 0) {
-        await sb.from("stock_ledger").insert(ledgerRows);
-      }
-      const { error: insErr } = await sb.from("stock_vouchers").insert({
-        voucher_code: voucherCode,
-        tx_type: txType,
-        partner_mskh: partnerMskh || null,
-        partner_name: partnerName || null,
-        partner_phone: partnerPhone || null,
-        note: note || null,
-        discount_amount: _tDisc,
-        total_amount: calcTot,
-        items: itemsPayload,
-        payment_status: _finalPay,
-        status: "ACTIVE",
-        created_by: createdBy,
-        created_at: txDateIso
-      });
-      if (!insErr) {
-        if (shouldUpdatePartnerCk) {
-          matchedPartner.default_discount_pct = curCk;
-          await sb.from("partners").update({ default_discount_pct: curCk }).eq("id", matchedPartner.id);
-        }
-        error = null;
-        data = { voucher_code: voucherCode, total_amount: calcTot };
-      } else {
-        error = insErr;
-      }
-    }
-
     btn1.disabled = false;
     btn1.textContent = origBtnText;
     showUpdatingOverlay(false);
 
     if (error) return showToast(vnErr(error, "Lỗi lưu phiếu"), true);
+
+    if (_editOld) {
+      invalidateVoucherStockCache();
+      try {
+        const _oldT = String(originalEditingVoucherObj?.tx_type || "").toUpperCase();
+        const _oldSign = _oldT.startsWith("EXPORT_") ? 1 : ((_oldT === "RETURN_CUSTOMER" || _oldT === "IMPORT") ? -1 : 0);
+        (originalEditingVoucherObj?.items || []).forEach(it => {
+          const k = String(it?.part_code || "").trim().toUpperCase();
+          const q = Math.abs(Number(it?.qty || 0));
+          if (_oldSign && k && q && partsCacheMap.has(k)) {
+            const cObj = partsCacheMap.get(k);
+            cObj.qty_on_hand = Number(cObj.qty_on_hand || 0) + _oldSign * q;
+          }
+        });
+      } catch (_) {}
+      editingOldVoucherCode = null;
+      originalEditingVoucherObj = null; updateTransferBtn();
+    }
 
     const savedVoucherObj = {
       voucher_code: voucherCode,
@@ -9135,7 +9037,7 @@
         voucherCode,
         txType,
         partnerName,
-        editReason: _editedExportReasonText,
+        editReason: _editReason,
         beforeObj: _editedExportBeforeSnapshot,
         afterObj: savedVoucherObj
       });
