@@ -2135,9 +2135,12 @@
 #partnerSearchWrap>button{flex:0 0 auto}
 #vHeadGrid>div{min-width:0}
 #vHeadGrid label{white-space:nowrap}
-#vHeadGrid>div:nth-child(1){flex:0 0 250px}
+#vHeadGrid>div:nth-child(1){flex:0 0 160px}
 #vHeadGrid>div:nth-child(2){flex:0 0 165px}
 #vHeadGrid>div:nth-child(3){flex:0 0 130px}
+/* Ngày + Số phiếu đứng đầu dòng, trước Cửa hàng */
+#vHeadGrid>div:nth-child(2){order:-2}
+#vHeadGrid>div:nth-child(3){order:-1}
 #vHeadGrid>#vNoteWrap{flex:0 1 210px}
 #vHeadGrid>div:nth-child(5){display:none}
 #vHeadGrid>div:nth-child(6){flex:0 0 100px}
@@ -2723,17 +2726,17 @@
             <label style="white-space:nowrap;">CK KH (%)</label>
             <input type="number" id="vHeaderDiscountPct" min="0" max="100" step="0.5" value="0" style="width:100%; min-width:0; font-weight:700; color:var(--primary);" oninput="onHeaderDiscountInput()" />
           </div>
-          <button type="button" class="btn btn-soft" style="flex:0 0 auto; white-space:nowrap; height:34px;" id="btnSavePartnerCk" onclick="saveHeaderDiscountToPartner()" title="Lưu mức chiết khấu này vào thông tin khách hàng (không lưu phiếu)">Lưu CK cho khách</button>
+          <button type="button" class="btn btn-soft" style="flex:0 0 auto; white-space:nowrap; height:34px;" id="btnSavePartnerCk" onclick="saveHeaderDiscountToPartner()" title="Lưu mức chiết khấu này vào thông tin khách hàng (không lưu phiếu)">Lưu CK</button>
         </div>
 
         <div id="vHeadGrid" style="display:grid; grid-template-columns: 1.6fr 1.2fr 1.1fr 1.4fr 1fr; gap:8px; margin-bottom:8px;">
           <div>
             <label>Loại phiếu</label>
             <select id="vType" onchange="this.dataset.autoInternal=''; onVoucherTypeChange()">
-              <option value="EXPORT_WHOLESALE" selected>Xuất bán buôn / sỉ (PX)</option>
-              <option value="EXPORT_RETAIL">Xuất bán lẻ (PX)</option>
-              <option value="EXPORT_SERVICE">Xuất nội bộ (PX)</option>
-              <option value="RETURN_CUSTOMER">Nhập hàng trả lại (NHTL)</option>
+              <option value="EXPORT_WHOLESALE" selected>Bán buôn (PX)</option>
+              <option value="EXPORT_RETAIL">Bán lẻ (PX)</option>
+              <option value="EXPORT_SERVICE">Nội bộ (PX)</option>
+              <option value="RETURN_CUSTOMER">Trả hàng (NHTL)</option>
             </select>
           </div>
           <div>
