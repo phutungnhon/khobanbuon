@@ -6836,7 +6836,45 @@
     return list;
   }
 
+  // Gợi ý mã thay thế (cột superseded_by của bảng giá)
+  const _supCache = new Map(); // mã -> mã thay thế ("" nếu không có)
+  async function addReplacements(list, kw, findPart) {
+    if (!sb || !Array.isArray(list) || !list.length) return list;
+    const up = v => String(v || "").replace(/[\s-]+/g, "").toUpperCase();
+    const exact = list.filter(p => up(p.part_code) === up(kw));
+    const base = exact.length ? exact : list.slice(0, 5);
+    const load = async codes => {
+      const need = codes.filter(c => !_supCache.has(c));
+      if (!need.length) return;
+      const { data, error } = await sb.from("parts_master").select("part_code, superseded_by").in("part_code", need);
+      if (error) return;
+      need.forEach(c => _supCache.set(c, ""));
+      (data || []).forEach(r => _supCache.set(r.part_code, String(r.superseded_by || "").trim()));
+    };
+    try {
+      await load(base.map(p => p.part_code));
+      const out = list.slice();
+      for (const p of base) {
+        const reps = String(_supCache.get(p.part_code) || "").split(/[,;\/\s]+/).map(up).filter(c => c.length >= 5 && c !== up(p.part_code));
+        let at = out.indexOf(p) + 1;
+        for (const code of reps) {
+          const found = (await findPart(code)).find(x => up(x.part_code) === code);
+          if (!found) continue;
+          const old = out.findIndex(x => up(x.part_code) === code);
+          if (old >= 0) { if (old < at) at--; out.splice(old, 1); }
+          out.splice(at++, 0, { ...found, _replaces: p.part_code });
+        }
+      }
+      return out;
+    } catch (_) { return list; }
+  }
+  const replTag = p => p._replaces ? `<div style="color:#b45309; font-weight:700; font-size:11.5px;">↪ Mã thay thế cho ${escapeHtml(p._replaces)}</div>` : "";
   async function fetchMatchingParts(kw, onEarly, targetDateIso) {
+    const list = await fetchMatchingPartsBase(kw, onEarly, targetDateIso);
+    return addReplacements(list, kw, code => fetchMatchingPartsBase(code, null, targetDateIso));
+  }
+
+  async function fetchMatchingPartsBase(kw, onEarly, targetDateIso) {
     // Đúng mã đứng đầu, rồi đến mã còn tồn (nhiều trước), lấy tối đa 12 mã
     const rankByStock = arr => {
       const k = String(kw || "").trim().toUpperCase();
@@ -7040,7 +7078,7 @@
         onmousedown="pickInlineMatch(${idx}, '${field}', ${mIdx})">
         <div class="quick-info">
           <div class="quick-code">${escapeHtml(p.part_code)} <span style="font-weight:400; color:var(--muted); font-size:11px;">${p.bin_location ? '[' + escapeHtml(p.bin_location) + ']' : ''}</span></div>
-          <div class="quick-name">${escapeHtml(p.part_name)}</div>
+          ${replTag(p)}<div class="quick-name">${escapeHtml(p.part_name)}</div>
           <div class="quick-meta">
             <span class="badge ${p.qty_on_hand > 0 ? 'badge-ok' : 'badge-low'}">Tồn: ${p._stockPending ? "…" : fmtNum(p.qty_on_hand)}</span>
             <span>Giá lẻ: <strong>${fmtNum(p.retail_price)} đ</strong></span>
@@ -7610,7 +7648,7 @@
 
   function addToCart(part) {
     const disc = getHeaderDiscountPct();
-    const existing = cart.find(x => !x.is_draft && x.part_code === part.part_code);
+    const existing = null; // một mã được nằm nhiều dòng, không cộng dồn
     if (existing) {
       existing.qty += 1;
     } else {
@@ -9333,6 +9371,9 @@
     return arr.slice().sort((x, y) => (exact(y) - exact(x)) || (stk(y) - stk(x)) || (starts(y) - starts(x)) || String(x.part_code).localeCompare(String(y.part_code))).slice(0, 12);
   }
   async function quoteFetchParts(kw) {
+    return addReplacements(await quoteFetchPartsBase(kw), kw, quoteFetchPartsBase);
+  }
+  async function quoteFetchPartsBase(kw) {
     const k = String(kw || "").trim();
     if (!sb || k.length < 2) return [];
     const up = k.toUpperCase();
@@ -9466,7 +9507,7 @@
         <div class="quick-item ${k === 0 ? "active-suggest" : ""}" onmouseenter="quoteSetSugActive(${i}, '${f}', ${k})" onmousedown="event.preventDefault(); quotePickPart(${i}, '${f}', ${k})">
           <div class="quick-info">
             <div class="quick-code">${escapeHtml(p.part_code)}</div>
-            <div class="quick-name">${escapeHtml(p.part_name)}</div>
+            ${replTag(p)}<div class="quick-name">${escapeHtml(p.part_name)}</div>
             <div class="quick-meta">${qStockHtml(p.part_code)}<span>Giá lẻ: <strong>${fmtNum(p.retail_price)} đ</strong></span></div>
           </div>
         </div>`).join("");
@@ -9599,26 +9640,12 @@
     if (!r || !p) return;
     clearTimeout(qSugTimer); qSugSeq++;
     const key = String(p.part_code).toUpperCase();
-    const dup = qState.rows.findIndex((x, n) => n !== i && String(x.part_code).toUpperCase() === key);
-    if (dup >= 0) {   // mã mới đã có ở dòng khác -> gộp SL vào dòng đó (giống thêm mã trùng)
-      qState.rows[dup].qty = (Number(qState.rows[dup].qty) || 0) + (Number(r.qty) || 0);
-      qState.rows.splice(i, 1);
-      quoteRenderRows();
-      quoteFocusDraft(0);
-      return showToast(`Mã ${p.part_code} đã có trong báo giá — đã gộp số lượng`, false);
-    }
     const retail = Number(p.retail_price || 0);
     qState.rows[i] = { part_code: p.part_code, part_name: p.part_name || "", qty: r.qty, retail_price: retail, unit_price: calcDiscountedPrice(retail, qCk()), manual_price: false, custom: !!p.custom, flag: r.flag };
     quoteRenderRows();
     quoteFocusDraft(0);
   }
   function quotePushPart(p, qty) {
-    const key = String(p.part_code).toUpperCase();
-    const idx = qState.rows.findIndex(r => String(r.part_code).toUpperCase() === key);
-    if (idx >= 0) {
-      qState.rows[idx].qty = (Number(qState.rows[idx].qty) || 0) + qty;
-      return idx;
-    }
     const retail = Number(p.retail_price || 0);
     qState.rows.push({ part_code: p.part_code, part_name: p.part_name || "", qty, retail_price: retail, unit_price: calcDiscountedPrice(retail, qCk()), manual_price: false, custom: !!p.custom });
     return qState.rows.length - 1;
@@ -9901,7 +9928,7 @@
 
   // v297: dựng 1 sheet báo giá (dùng chung cho xuất 1 báo giá và xuất tất cả)
   function quoteFillSheet(wb, sheetName, base, code) {
-      const items = [...getVoucherItemsSafe({ items: base.items })].sort((a, b) => (getItemPriorityRank(a) - getItemPriorityRank(b)) || compareExcelCode(a.part_code, b.part_code));
+      const items = getVoucherItemsSafe({ items: base.items }); // giữ đúng thứ tự gõ
       const qt = qCalcTotals(items, base.discount_amount);
       const ws = wb.addWorksheet(sheetName, { pageSetup: { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } } });
       ws.columns = [{ width: 6 }, { width: 18 }, { width: 38 }, { width: 7 }, { width: 13 }, { width: 14 }, { width: 13 }, { width: 14 }];
@@ -10355,12 +10382,8 @@
   }
 
   function quotePrint(q, keepPaper) {
-    // Sắp xếp giống phiếu xuất: giá nhập tay lên đầu, rồi hàng đặt, rồi hàng thường; trong nhóm theo mã
-    const items = [...getVoucherItemsSafe({ items: q.items })].sort((a, b) => {
-      const rankDiff = getItemPriorityRank(a) - getItemPriorityRank(b);
-      if (rankDiff !== 0) return rankDiff;
-      return compareExcelCode(a.part_code, b.part_code);
-    });
+    // In đúng thứ tự dòng trên màn soạn báo giá (thứ tự gõ), không tự sắp theo mã
+    const items = getVoucherItemsSafe({ items: q.items });
     if (!items.length) return showToast("Báo giá không có mã hàng để in.", true);
     const paper = (keepPaper && { a4landscape: "A4 landscape", landscape: "A5 landscape", portrait: "A5 portrait" }[qEl("paperOrientation")?.value]) || "A4 portrait";
     const isA4 = paper.startsWith("A4");
@@ -20745,7 +20768,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           onmousedown="pickImportInlineMatch(${idx}, '${field}', ${mIdx})">
           <div class="quick-info">
             <div class="quick-code">${escapeHtml(p.part_code)} <span style="font-weight:400; color:var(--muted); font-size:11px;">${p.bin_location ? '[' + escapeHtml(p.bin_location) + ']' : ''}</span></div>
-            <div class="quick-name">${escapeHtml(p.part_name)}</div>
+            ${replTag(p)}<div class="quick-name">${escapeHtml(p.part_name)}</div>
             <div class="quick-meta">
               <span class="badge ${p.qty_on_hand > 0 ? 'badge-ok' : 'badge-low'}">Tồn: ${p._stockPending ? "…" : fmtNum(p.qty_on_hand)}</span>
               <span>Giá bảng giá: <strong>${fmtNum(pVal)} đ</strong></span>
@@ -26766,6 +26789,68 @@ document.addEventListener("click", function (e) {
   function sched() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; placeAll(); }); }
   window.addEventListener("resize", sched);
   window.addEventListener("scroll", sched, true);
+})();
+</script>
+<script>
+/* Tự nới cột trên mọi mẫu in để số tiền / mã không đè ra ngoài khung */
+(function () {
+  const sheet = document.getElementById("printSheet"), modal = document.getElementById("printModal");
+  if (!sheet || !modal) return;
+  const range = document.createRange();
+  function need(cell) { // bề rộng cần để nội dung nằm trọn trên 1 dòng
+    const old = cell.style.whiteSpace;
+    cell.style.setProperty("white-space", "nowrap", "important");
+    range.selectNodeContents(cell);
+    const w = range.getBoundingClientRect().width, cs = getComputedStyle(cell);
+    cell.style.whiteSpace = old;
+    return Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 3);
+  }
+  function fitTable(t) {
+    const head = t.tHead && t.tHead.rows[0];
+    if (!head || getComputedStyle(t).tableLayout !== "fixed") return;
+    const ths = Array.from(head.cells);
+    ths.forEach(th => { if (th.dataset.w0 === undefined) th.dataset.w0 = th.style.width; th.style.width = th.dataset.w0; });
+    t.querySelectorAll("[data-fit]").forEach(c => { c.style.fontSize = c.dataset.fit; delete c.dataset.fit; });
+    const measure = () => {
+      const max = ths.map(th => th.textContent.trim() === "STT" ? need(th) : 0);
+      Array.from(t.rows).forEach(tr => {
+        if (tr.parentNode === t.tHead) return;
+        let col = 0;
+        Array.from(tr.cells).forEach(td => {
+          if (td.colSpan === 1 && ths[col] && ths[col].style.width) max[col] = Math.max(max[col], need(td));
+          col += td.colSpan;
+        });
+      });
+      return max;
+    };
+    const free = ths.filter(th => !th.style.width).length; // cột co giãn (Tên phụ tùng)
+    for (let step = 0; step < 6; step++) {
+      const max = measure();
+      let total = 0;
+      ths.forEach((th, i) => {
+        if (!th.dataset.w0) return;
+        const w = Math.max(th.getBoundingClientRect().width / zoom(), max[i]);
+        if (max[i] > th.getBoundingClientRect().width / zoom()) th.style.width = Math.ceil(w) + "px";
+        total += w;
+      });
+      if (!free || t.getBoundingClientRect().width / zoom() - total >= 150 * free) return;
+      // Cột tên còn quá hẹp: thu nhỏ chữ rồi tính lại
+      ths.forEach(th => { th.style.width = th.dataset.w0; });
+      t.querySelectorAll("tbody td").forEach(td => {
+        if (td.dataset.fit === undefined) td.dataset.fit = td.style.fontSize;
+        td.style.setProperty("font-size", (parseFloat(getComputedStyle(td).fontSize) - 0.75) + "px", "important");
+      });
+    }
+    const max = measure();
+    ths.forEach((th, i) => { if (th.dataset.w0 && max[i] > parseFloat(th.dataset.w0)) th.style.width = max[i] + "px"; });
+  }
+  const zoom = () => parseFloat(sheet.style.zoom) || 1;
+  function fitAll() { if (sheet.offsetWidth) sheet.querySelectorAll("table").forEach(fitTable); }
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; fitAll(); }, 0); };
+  new MutationObserver(later).observe(sheet, { childList: true, attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(later).observe(modal, { attributes: true, attributeFilter: ["style"] });
+  window.addEventListener("beforeprint", fitAll);
 })();
 </script>
 </body>
