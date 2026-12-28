@@ -2136,14 +2136,11 @@
 #vHeadGrid>div{min-width:0}
 #vHeadGrid label{white-space:nowrap}
 #vHeadGrid>div:nth-child(1){flex:0 0 160px}
-#vHeadGrid>div:nth-child(2){flex:0 0 165px}
-#vHeadGrid>div:nth-child(3){flex:0 0 130px}
-/* Ngày + Số phiếu đứng đầu dòng, trước Cửa hàng */
-#vHeadGrid>div:nth-child(2){order:-2}
-#vHeadGrid>div:nth-child(3){order:-1}
+#vHeadRow>.v-head-date{flex:0 0 165px; min-width:0}
+#vHeadRow>.v-head-code{flex:0 0 130px; min-width:0}
 #vHeadGrid>#vNoteWrap{flex:0 1 210px}
-#vHeadGrid>div:nth-child(5){display:none}
-#vHeadGrid>div:nth-child(6){flex:0 0 100px}
+#vHeadGrid>div:nth-child(3){display:none}
+#vHeadGrid>div:nth-child(4){flex:0 0 100px}
 </style>
 <style id="themeProEnterprise">
 /* THEME "Enterprise Navy" - chỉ đổi màu/viền/bóng/chữ, giữ nguyên bố cục. Chỉ áp dụng màn hình, không ảnh hưởng bản in. */
@@ -2712,6 +2709,24 @@
         </div>
 
         <div id="vHeadRow">
+        <div class="v-head-date">
+            <label>Ngày Nhập / Xuất</label>
+            <div style="display:flex; align-items:center; gap:4px; position:relative;">
+              <input type="text" id="vDateDisplay" placeholder="dd/mm/yyyy" maxlength="10"
+                style="font-variant-numeric:tabular-nums; flex:1; min-width:0;"
+                oninput="onManualDateDisplayInput(this.value)"
+                onblur="syncDateDisplayFromIso()"
+                onkeydown="handleDateTextKeydown(event, 'vDate', 'vDateDisplay', (iso) => { if(iso) persistLastExportVoucherDate(iso); if(iso) onExportDateChanged(); })" />
+              <button type="button" class="v-date-btn" tabindex="-1" onclick="openDatePickerFor('vDate')" title="Mở lịch chọn ngày"
+                style="padding:0 9px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; cursor:pointer; font-size:15px; line-height:1; flex-shrink:0; color:#475467;">📅</button>
+              <input type="date" id="vDate" onchange="onNativeDatePicked(this.value)"
+                style="position:absolute; right:30px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
+            </div>
+          </div>
+        <div class="v-head-code">
+            <label>Số Phiếu</label>
+            <input type="text" id="vCode" style="font-weight:500;" oninput="onVCodeManualInput(this)" onblur="onVCodeManualBlur(this)" />
+          </div>
         <div class="partner-search-wrap" id="partnerSearchWrap" style="margin-bottom:8px; display:flex; gap:8px; align-items:flex-end;">
           <div style="flex:1; min-width:0; position:relative;">
             <label id="lblPartner">Cửa hàng / Khách hàng</label>
@@ -2739,24 +2754,8 @@
               <option value="RETURN_CUSTOMER">Trả hàng (NHTL)</option>
             </select>
           </div>
-          <div>
-            <label>Ngày Nhập / Xuất</label>
-            <div style="display:flex; align-items:center; gap:4px; position:relative;">
-              <input type="text" id="vDateDisplay" placeholder="dd/mm/yyyy" maxlength="10"
-                style="font-variant-numeric:tabular-nums; flex:1; min-width:0;"
-                oninput="onManualDateDisplayInput(this.value)"
-                onblur="syncDateDisplayFromIso()"
-                onkeydown="handleDateTextKeydown(event, 'vDate', 'vDateDisplay', (iso) => { if(iso) persistLastExportVoucherDate(iso); if(iso) onExportDateChanged(); })" />
-              <button type="button" class="v-date-btn" onclick="openDatePickerFor('vDate')" title="Mở lịch chọn ngày"
-                style="padding:0 9px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; cursor:pointer; font-size:15px; line-height:1; flex-shrink:0; color:#475467;">📅</button>
-              <input type="date" id="vDate" onchange="onNativeDatePicked(this.value)"
-                style="position:absolute; right:30px; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none;" tabindex="-1" />
-            </div>
-          </div>
-          <div>
-            <label>Số Phiếu</label>
-            <input type="text" id="vCode" style="font-weight:500;" oninput="onVCodeManualInput(this)" onblur="onVCodeManualBlur(this)" />
-          </div>
+          
+          
           <div id="vNoteWrap">
             <label>Ghi chú</label>
             <input type="text" id="vNote" placeholder="Ghi chú phiếu..." autocomplete="off" oninput="this.title=this.value" />
@@ -6066,6 +6065,47 @@
     }
   }
 
+  // ===== Cài đặt thao tác nhớ theo từng tài khoản nhân viên (đi theo sang máy khác) =====
+  const PREF_KEYS = ["ui_theme_mode", "quote_paper_v276", "print_col_prefs_v1", "pay_entry_panel_hidden_v1", "a1_last_tab"];
+  const PREF_COLS = { retail: "pColRetail", rev: "pColRev", sell: "pColSell", note: "pColNote", discount: "pColDiscount" };
+  let prefsSaved = "", prefsTimer = 0, prefsReady = false;
+  function prefsSnapshot() {
+    const o = {};
+    PREF_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v !== null) o[k] = v; });
+    o.v_info_hidden = document.getElementById("vStickyHead")?.classList.contains("v-info-hidden") ? "1" : "0";
+    return o;
+  }
+  function prefsLoad(user) {
+    try {
+      const remote = user.user_metadata?.app_prefs;
+      const owner = localStorage.getItem("prefs_owner");
+      // Máy dùng chung: không lấy cài đặt của người đăng nhập trước
+      if (remote || (owner && owner !== user.id)) PREF_KEYS.forEach(k => localStorage.removeItem(k));
+      localStorage.setItem("prefs_owner", user.id);
+      Object.entries(remote || {}).forEach(([k, v]) => { if (PREF_KEYS.includes(k)) localStorage.setItem(k, v); });
+      applyThemeMode(localStorage.getItem("ui_theme_mode") || "light");
+      const cols = JSON.parse(localStorage.getItem("print_col_prefs_v1") || "{}");
+      Object.entries(PREF_COLS).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.checked = cols[k] !== false; });
+      const head = document.getElementById("vStickyHead");
+      if (head && remote && head.classList.contains("v-info-hidden") !== (remote.v_info_hidden === "1")) toggleVoucherInfo();
+      prefsSaved = remote ? JSON.stringify(remote) : "";
+      prefsReady = true;
+      prefsQueue();
+    } catch (e) { console.warn("Không tải được cài đặt cá nhân", e); }
+  }
+  async function prefsSave() {
+    if (!prefsReady || !sb || !currentUser) return;
+    try {
+      const snap = prefsSnapshot(), json = JSON.stringify(snap);
+      if (json === prefsSaved) return;
+      const { error } = await sb.auth.updateUser({ data: { app_prefs: snap } });
+      if (!error) prefsSaved = json;
+    } catch (_) {}
+  }
+  function prefsQueue() { clearTimeout(prefsTimer); prefsTimer = setTimeout(prefsSave, 2500); }
+  document.addEventListener("click", prefsQueue, true);
+  document.addEventListener("change", prefsQueue, true);
+
   async function authLoadMe() {
     const { data: ud, error: ue } = await sb.auth.getUser();
     if (ue || !ud?.user) { try { await sb.auth.signOut(); } catch (_) {} authShow(""); return false; }
@@ -6077,6 +6117,7 @@
       return false;
     }
     currentUser = data;
+    prefsLoad(ud.user);
     return true;
   }
 
