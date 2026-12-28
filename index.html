@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 384</title>
+  <title>KHO PT SỈ NHƠN - Ver 386</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1507,7 +1507,8 @@
   th[data-dir="desc"]::after { content:" ▼"; font-size:10px; }
   .partner-dropdown-item.kb-active { background:#dbeafe !important; box-shadow:inset 3px 0 0 #2563eb; }
   body.dark-mode .partner-dropdown-item.kb-active { background:#1e3a8a !important; }
-  #printSheet.a4portrait tr.p-total-row td.num { font-size:12px !important; padding-left:2px !important; padding-right:2px !important; }
+  #printSheet.a4portrait tr.p-total-row td.num { padding-left:2px !important; padding-right:2px !important; }
+  #printSheet .p-table-main td.num, #printSheet .p-table-ret td.num { padding-left:3px !important; padding-right:3px !important; }
 </style>
   <style id="dynamicPageSize">@page { size: A4 portrait; margin: 8mm; }</style>
   <style id="uiDialogCss">
@@ -2495,7 +2496,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 384</span>
+        <span>KHO PT SỈ NHƠN - Ver 386</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -4803,7 +4804,7 @@
         <button class="btn btn-outline btn-sm" id="btnSwitchPrintDebt" onclick="switchPrintMode('DEBT')">🖨 In công nợ</button>
         <button class="btn btn-soft btn-sm" id="btnSwitchPrintPick" onclick="switchPrintMode('PICKING')">📦 In soạn hàng</button>
         <select id="paperOrientation" style="width:auto; padding:5px 8px; font-size:12.5px;" onchange="changePaperSize()">
-          <option value="a4portrait" selected>Khổ A4 Dọc (210 x 297 mm) — Mặc định</option>
+          <option value="a4portrait">Khổ A4 Dọc (210 x 297 mm)</option>
           <option value="a4landscape">Khổ A4 Ngang (297 x 210 mm)</option>
           <option value="landscape">Khổ A5 Ngang (210 x 148 mm)</option>
           <option value="portrait">Khổ A5 Dọc (148 x 210 mm)</option>
@@ -14648,7 +14649,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       </div>
     `;
 
-    document.getElementById("paperOrientation").value = "a4portrait";
+    document.getElementById("paperOrientation").value = "a4landscape";
     changePaperSize();
     const pm = document.getElementById("printModal");
     pm.style.display = "flex"; fitPrintPreview();
@@ -14730,6 +14731,13 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       created_by: document.getElementById("vUser").value.trim() || "thukho",
       created_at: getSelectedVoucherIso()
     }, mode);
+  }
+
+  function setDefaultPaper(mode, paper) {
+    const sel = document.getElementById("paperOrientation"), pm = document.getElementById("printModal");
+    if (!sel || !pm) return;
+    if (pm.style.display !== "flex" || pm.dataset.pmode !== mode || !sel.value) sel.value = paper;
+    pm.dataset.pmode = mode;
   }
 
   function switchPrintMode(mode) {
@@ -14865,7 +14873,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const widths = [`<col style="width:32px;">`, `<col style="width:128px;">`, `<col>`, `<col style="width:64px;">`]
       .concat(f.retail ? [`<col style="width:92px;">`] : [], f.rev ? [`<col style="width:92px;">`] : [], f.sell ? [`<col style="width:92px;">`] : [], f.debt ? [`<col style="width:92px;">`] : []).join("");
     return `
-      <table class="p-table" style="width:100%; table-layout:fixed; margin-top:8px;">
+      <table class="p-table p-table-ret" style="width:100%; table-layout:fixed; margin-top:8px;">
         <colgroup>${widths}</colgroup>
         <tbody>
           ${body}
@@ -15058,7 +15066,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
 
       `;
 
-      if (!document.getElementById("paperOrientation").value) document.getElementById("paperOrientation").value = "a4portrait";
+      // v386: soạn hàng mặc định A4 dọc; đang xem cùng mẫu thì giữ khổ người dùng đã chọn
+      setDefaultPaper("PICKING", "a4portrait");
       changePaperSize();
       const pm = document.getElementById("printModal");
     pm.style.display = "flex"; fitPrintPreview();
@@ -15266,12 +15275,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       </div>
     `;
 
-    const paperSelEl = document.getElementById("paperOrientation");
-    if (paperSelEl) {
-      // Mở mới: mặc định A4 dọc. Đang mở (đổi mẫu, ẩn/hiện cột): giữ khổ người dùng đã chọn
-      const isOpen = document.getElementById("printModal").style.display === "flex";
-      if (!isOpen || !paperSelEl.value) paperSelEl.value = "a4portrait";
-    }
+    // v386: công nợ mặc định A4 ngang; đang xem cùng mẫu (ẩn/hiện cột) thì giữ khổ người dùng đã chọn
+    setDefaultPaper("DEBT", "a4landscape");
     changePaperSize();
     const pm = document.getElementById("printModal");
     pm.style.display = "flex"; fitPrintPreview();
@@ -26841,14 +26846,15 @@ document.addEventListener("click", function (e) {
   const sheet = document.getElementById("printSheet"), modal = document.getElementById("printModal");
   if (!sheet || !modal) return;
   const range = document.createRange();
-  function need(cell) { // bề rộng cần để nội dung nằm trọn trên 1 dòng
-    const old = cell.style.whiteSpace;
-    cell.style.setProperty("white-space", "nowrap", "important");
-    range.selectNodeContents(cell);
-    const w = range.getBoundingClientRect().width, cs = getComputedStyle(cell);
-    cell.style.whiteSpace = old;
-    return Math.ceil(w / zoom() + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 3);
+  // v385: đo chữ bằng canvas (không phụ thuộc zoom trình duyệt / khung xem trước) để cột vừa khít
+  const ctx = document.createElement("canvas").getContext("2d");
+  function textW(cell, byWord) {
+    const cs = getComputedStyle(cell), text = cell.textContent.trim();
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const w = Math.max(...(byWord ? text.split(/\s+/) : [text]).map(x => ctx.measureText(x).width));
+    return Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 3);
   }
+  const need = cell => textW(cell, false);
   function fitTable(t) {
     const head = t.tHead && t.tHead.rows[0];
     if (!head || getComputedStyle(t).tableLayout !== "fixed") return;
@@ -26856,23 +26862,11 @@ document.addEventListener("click", function (e) {
     ths.forEach(th => { if (th.dataset.w0 === undefined) th.dataset.w0 = th.style.width; th.style.width = th.dataset.w0; });
     t.querySelectorAll("[data-fit]").forEach(c => { c.style.fontSize = c.dataset.fit; delete c.dataset.fit; });
     const free = ths.filter(th => !th.style.width).length; // cột co giãn (Tên phụ tùng)
-    const headNeed = th => { // tiêu đề được xuống dòng: chỉ cần vừa từ dài nhất
-      const node = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
-      let w = 0, n;
-      while ((n = node.nextNode())) {
-        for (const m of n.data.matchAll(/\S+/g)) {
-          range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
-          w = Math.max(w, range.getBoundingClientRect().width);
-        }
-      }
-      const cs = getComputedStyle(th);
-      return Math.ceil(w / zoom() + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 3);
-    };
+    const headNeed = th => textW(th, true); // tiêu đề được xuống dòng: chỉ cần vừa từ dài nhất
     const apply = () => {
       ths.forEach((th, i) => {
         if (!th.dataset.w0) return;
         const name = th.textContent.trim();
-        if (name === "SL") { th.style.width = "46px"; return; } // SL cố định
         let w = name === "STT" ? need(th) : headNeed(th), col;
         Array.from(t.rows).forEach(tr => {
           if (tr.parentNode === t.tHead) return;
@@ -26886,25 +26880,29 @@ document.addEventListener("click", function (e) {
       });
     };
     if (!free) return;
-    for (let step = 0; step < 6; step++) {
+    for (let step = 0; step < 7; step++) {
       apply();
+      // Chỉ A5 dọc (giấy hẹp nhất) mới được thu chữ để giữ mỗi mã 1 dòng; các khổ khác giữ nguyên cỡ
+      if (!sheet.classList.contains("portrait")) return;
       const used = ths.filter(th => th.dataset.w0).reduce((sum, th) => sum + parseFloat(th.style.width), 0);
-      if (t.getBoundingClientRect().width / zoom() - used >= 150 * free) return;
-      // Cột tên còn quá hẹp: thu nhỏ chữ rồi tính lại
+      if (t.offsetWidth - used >= 110 * free || step === 6) return;
       t.querySelectorAll("tbody td").forEach(td => {
         if (td.dataset.fit === undefined) td.dataset.fit = td.style.fontSize;
         td.style.setProperty("font-size", (parseFloat(getComputedStyle(td).fontSize) - 0.75) + "px", "important");
       });
     }
-    apply();
   }
-  const scale = el => el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1;
-  const zoom = () => scale(sheet);
+  const zoom = () => sheet.offsetWidth ? sheet.getBoundingClientRect().width / sheet.offsetWidth : 1;
   function fitAll() {
     if (!sheet.offsetWidth) return;
     const z = sheet.style.zoom;
     sheet.style.zoom = "1"; // đo ở cỡ 100% để trình duyệt nào cũng ra đúng bề rộng
-    try { sheet.querySelectorAll("table").forEach(fitTable); } finally { sheet.style.zoom = z; }
+    try {
+      sheet.querySelectorAll("table").forEach(fitTable);
+      // bảng hàng trả lại dùng đúng bề rộng cột của bảng chính
+      const main = sheet.querySelector("table.p-table-main");
+      if (main) sheet.querySelectorAll("table.p-table-ret col").forEach((c, i) => { c.style.width = main.tHead.rows[0].cells[i].style.width; });
+    } finally { sheet.style.zoom = z; }
   }
   let queued = false;
   const later = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; fitAll(); }, 0); };
