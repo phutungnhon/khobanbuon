@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 387</title>
+  <title>KHO PT SỈ NHƠN - Ver 390</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2464,6 +2464,7 @@
     <button class="sb-item" id="tabBtnPhanQuyen" data-pq-hidden="1" style="display:none;" onclick="switchTab('phanquyen')">
       <span class="sb-left"><span class="sb-icon">🔐</span><span class="sb-text">Phân quyền nhân viên</span></span>
     </button>
+    <button class="sb-item" id="tabBtnHangNo" onclick="switchTab('hangno')" title="Danh mục hàng nợ"><span class="sb-left"><span class="sb-icon">📑</span><span class="sb-text">Danh mục hàng nợ</span></span></button>
     <button class="sb-item" id="tabBtnBangGia" onclick="switchTab('banggia')" title="Bảng giá"><svg class="hx-i"><use href="#hx-book"/></svg><span>Bảng giá</span></button>
     <button class="sb-item" id="tabBtnStockCard" onclick="switchTab('stockcard')">
       <span class="sb-left"><span class="sb-icon">📇</span><span class="sb-text">Thẻ kho</span></span>
@@ -2496,7 +2497,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 387</span>
+        <span>KHO PT SỈ NHƠN - Ver 390</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -2669,6 +2670,7 @@
           <div class="hx-row" onclick="switchTab('quote')"><svg class="hx-i"><use href="#hx-file"/></svg><span>Báo giá</span></div>
           <div class="hx-row" onclick="switchTab('hoadon')"><svg class="hx-i"><use href="#hx-receipt"/></svg><span>Hóa đơn</span></div>
           <div class="hx-row" onclick="switchTab('payment')"><svg class="hx-i"><use href="#hx-card"/></svg><span>Thanh toán</span></div>
+          <div class="hx-row" data-tab="hangno" onclick="switchTab('hangno')"><svg class="hx-i"><use href="#hx-clip"/></svg><span>Danh mục hàng nợ</span></div>
         </div>
         <div class="hx-grp">
           <div class="hx-gh"><span class="hx-gt">Báo cáo &amp; đối chiếu</span><span class="hx-gc">4</span></div>
@@ -4008,6 +4010,64 @@
         <table id="cnTable"><thead><tr class="cn-h1"><th colspan="6" class="">Chứng từ</th><th colspan="2" class="g">CK theo %</th><th colspan="3" class="g">CK theo đơn giá</th><th colspan="1" class="g">Doanh thu</th><th colspan="2" class="g">Giảm giá</th><th colspan="1" class="g cn-h-no">Công nợ</th><th colspan="3" class="g cn-h-tt">Thanh toán</th><th colspan="1" class="g"></th></tr><tr class="cn-h2"><th class="">STT</th><th class="">Ngày HĐ</th><th class="">Số ĐH</th><th class="">Cửa hàng</th><th class="">PL</th><th class="">Diễn giải</th><th class="g">Tỉ lệ</th><th class="">Thành tiền</th><th class="g">SL</th><th class="">Giá DMS</th><th class="">Giá CK</th><th class="g">Số tiền</th><th class="g">Theo %</th><th class="">Theo đ.giá</th><th class="g">Số tiền</th><th class="g">Khác</th><th class="">CK</th><th class="">TM</th><th class="g">Ghi chú</th></tr></thead>
         <tbody id="cnBody"><tr><td colspan="19" class="cn-empty">Chọn khoảng ngày rồi bấm Truy xuất.</td></tr></tbody></table>
       </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="pane-hangno">
+    <style>
+      #pane-hangno .hn-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+      #pane-hangno .hn-bar>*{width:auto;margin:0}
+      #pane-hangno table{width:100%;border-collapse:collapse;table-layout:fixed}
+      #pane-hangno th,#pane-hangno td{border:1px solid var(--border);padding:6px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #pane-hangno td.num{text-align:right} #pane-hangno .hn-row{cursor:pointer}
+      #pane-hangno .hn-owe{color:#dc2626;font-weight:700}
+      #pane-hangno #hnTable{max-width:1040px} #pane-hangno #hnDTable{max-width:1250px}
+      #pane-hangno .hn-date{position:relative;display:inline-block}
+      #pane-hangno .hn-date input[type=text]{width:140px;padding-right:30px;margin:0}
+      #pane-hangno .hn-date input[type=date]{position:absolute;right:0;top:0;width:32px;height:100%;padding:0;margin:0;opacity:0;z-index:2;cursor:pointer}
+      #pane-hangno .hn-date i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;pointer-events:none}
+      #pane-hangno .hn-qty{width:100%;margin:0;padding:2px 6px;height:28px;text-align:right}
+    </style>
+    <div class="card" id="hnList">
+      <div class="hn-bar" style="justify-content:space-between">
+        <b>Danh Mục Hàng Nợ</b>
+        <span>
+          <input type="file" id="hnFile" accept=".xlsx,.xls,.xlsb" style="display:none" onchange="hnImport(this)">
+          <button type="button" class="btn btn-primary btn-sm" onclick="hnPickFile()">📂 Nhập từ Excel</button>
+          <button type="button" class="btn btn-success btn-sm" onclick="hnExport()">Xuất dữ liệu</button>
+        </span>
+      </div>
+      <div class="hn-bar">
+        <label>Ngày đặt</label><span class="hn-date"><input type="text" id="hnFromText" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" aria-label="Từ ngày" oninput="hnDateTyped('hnFrom')"><input type="date" id="hnFrom" aria-label="Chọn từ ngày" onclick="try{this.showPicker()}catch(_){}" onchange="hnDatePicked('hnFrom')"><i>📅</i></span> – <span class="hn-date"><input type="text" id="hnToText" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" aria-label="Đến ngày" oninput="hnDateTyped('hnTo')"><input type="date" id="hnTo" aria-label="Chọn đến ngày" onclick="try{this.showPicker()}catch(_){}" onchange="hnDatePicked('hnTo')"><i>📅</i></span>
+        <select id="hnStore" onchange="hnSearch()"><option value="">Tất cả cửa hàng</option></select>
+        <input type="text" id="hnNo" placeholder="Số đơn hàng" oninput="hnSearch()">
+        <input type="text" id="hnPart" placeholder="Mã / tên phụ tùng" oninput="hnSearch()">
+        <label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" id="hnDone" style="width:auto" onchange="hnSearch()"> Hiện đơn đã đủ hàng</label>
+        <button type="button" class="btn btn-outline btn-sm" onclick="hnInit()">Truy xuất</button>
+      </div>
+      <div style="overflow:auto">
+        <table id="hnTable" style="min-width:920px">
+          <thead><tr><th style="width:50px">#</th><th style="width:160px">SỐ ĐƠN HÀNG</th><th style="width:140px">NGÀY ĐẶT</th><th>CỬA HÀNG</th><th style="width:100px">MÃ ĐẶT</th><th style="width:100px">MÃ NỢ</th><th style="width:100px">SL ĐẶT</th><th style="width:100px">SL NỢ</th></tr></thead>
+          <tbody id="hnBody"></tbody>
+        </table>
+      </div>
+      <div class="hn-bar" style="justify-content:space-between;margin:8px 0 0"><span id="hnInfo"></span></div>
+    </div>
+    <div class="card" id="hnDetail" style="display:none">
+      <div class="hn-bar" style="justify-content:space-between">
+        <span class="hn-bar" style="margin:0">
+          <button type="button" class="btn btn-outline btn-sm" onclick="hnBack()">← Quay lại</button>
+          <b id="hnDTitle"></b>
+        </span>
+        <button type="button" class="btn btn-primary btn-sm" id="hnAddBtn" onclick="hnAddToVoucher()">📤 Thêm vào phiếu xuất</button>
+      </div>
+      <div style="overflow:auto">
+        <table id="hnDTable" style="min-width:960px">
+          <thead><tr><th style="width:44px;text-align:center"><input type="checkbox" id="hnAll" style="width:auto" aria-label="Chọn tất cả" onchange="hnCheckAll(this.checked)"></th><th style="width:50px">#</th><th style="width:160px">MÃ PHỤ TÙNG</th><th>TÊN PHỤ TÙNG</th><th style="width:90px">SL ĐẶT</th><th style="width:90px">ĐÃ VỀ</th><th style="width:90px">CÒN NỢ</th><th style="width:140px">SL TỒN KHO</th><th style="width:100px">SL XUẤT</th></tr></thead>
+          <tbody id="hnDBody"></tbody>
+        </table>
+      </div>
+      <div id="hnDInfo" style="margin-top:8px"></div>
     </div>
   </div>
 
@@ -5644,7 +5704,7 @@
 
 
   // ==================== THANH TAB: mỗi chức năng mở ra 1 tab riêng ====================
-  const A1_TAB_TITLES = { banggia: "Bảng giá", congno: "Sổ công nợ Excel",
+  const A1_TAB_TITLES = { hangno: "Hàng nợ", banggia: "Bảng giá", congno: "Sổ công nợ Excel",
     home: "Trang chủ", voucher: "Lập Phiếu Xuất", orders: "Danh mục đơn hàng", import_voucher: "Nhập Kho", soanhang: "Soạn Hàng", payment: "Thanh toán",
     nxt: "Báo cáo NXT", partners: "Khách sỉ & Công nợ", inventory: "Tồn Kho", stockcard: "Thẻ kho",
     history: "Lịch sử Phiếu", daily_summary: "Tổng hợp Phiếu", internal: "Xuất nội bộ", edited_vouchers: "Phiếu đã sửa", quote: "Báo giá", phanquyen: "Phân quyền", kiemke: "Kiểm kê", hoadon: "Hóa đơn"
@@ -5693,11 +5753,11 @@
 
   const A1_GROUPS = {
     home:{title:"Cổng thông tin", items:["tabBtnHome"]},
-    nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnQuote","tabBtnHoaDon","tabBtnPayment"]},
+    nv:{title:"Nghiệp vụ", items:["tabBtnVoucher","tabBtnOrders","tabBtnImportVoucher","tabBtnSoanHang","tabBtnHangNo","tabBtnQuote","tabBtnHoaDon","tabBtnPayment"]},
     dm:{title:"Danh mục", items:["tabBtnInventory","tabBtnBangGia","tabBtnKiemKe","tabBtnStockCard","tabBtnPartners","tabBtnPhanQuyen"]},
     bc:{title:"Báo cáo", items:["tabBtnCongNo","tabBtnNxt","tabBtnHistory","tabBtnDailySummary","tabBtnInternal","tabBtnEditedVouchers"]}
   };
-  const A1_TAB_GROUP = { banggia:"dm", congno:"bc",home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",hoadon:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",internal:"bc",edited_vouchers:"bc"};
+  const A1_TAB_GROUP = { hangno:"nv", banggia:"dm", congno:"bc",home:"home",voucher:"nv",orders:"nv",import_voucher:"nv",soanhang:"nv",quote:"nv",payment:"nv",hoadon:"nv",inventory:"dm",stockcard:"dm",partners:"dm",phanquyen:"dm",kiemke:"dm",nxt:"bc",history:"bc",daily_summary:"bc",internal:"bc",edited_vouchers:"bc"};
   // Ver 376: cảnh báo mất kết nối và dung lượng vượt 80% ở chân thanh bên
   (function sbFootWatch() {
     const $ = id => document.getElementById(id);
@@ -5746,7 +5806,7 @@
   }
 
   // ===== Mỗi tính năng một đường link riêng (…/#ton-kho) =====
-  const TAB_SLUGS = { banggia: "bang-gia", congno: "so-cong-no",
+  const TAB_SLUGS = { hangno: "hang-no", banggia: "bang-gia", congno: "so-cong-no",
     home: "trang-chu", voucher: "xuat-kho", orders: "don-hang", import_voucher: "nhap-kho",
     soanhang: "soan-hang", quote: "bao-gia", payment: "thanh-toan", nxt: "nhap-xuat-ton", partners: "khach-si",
     inventory: "ton-kho", stockcard: "the-kho", history: "lich-su", daily_summary: "tong-hop", internal: "xuat-noi-bo", edited_vouchers: "phieu-da-sua", phanquyen: "phan-quyen", kiemke: "kiem-ke", hoadon: "hoa-don"
@@ -5788,6 +5848,7 @@
     const mapBtn = {
       congno: "tabBtnCongNo",
       banggia: "tabBtnBangGia",
+      hangno: "tabBtnHangNo",
       home: "tabBtnHome",
       voucher: "tabBtnVoucher",
       orders: "tabBtnOrders",
@@ -5810,6 +5871,7 @@
     const mapBreadcrumb = {
       congno: "Sổ công nợ (xuất Excel)",
       home: "Trang chủ Kho Sỉ",
+      hangno: "Danh mục hàng nợ",
       voucher: "Lập Phiếu Xuất Kho",
       orders: "Danh mục đơn hàng",
       import_voucher: "Nhập Kho",
@@ -5871,6 +5933,7 @@
     if (name === "voucher") prewarmVoucherStock();
     if (name === "orders") initOrdersTab();
     if (name === "soanhang") soanInit();
+    if (name === "hangno") hnInit();
     if (name === "quote") quoteInit();
     if (name === "phanquyen") pqInit();
     if (name === "kiemke") kkInit();
@@ -5957,7 +6020,7 @@
   let authFirstMode = false;
   const PQ_TABS = [
     ["voucher", "Lập phiếu xuất"], ["orders", "Danh mục đơn hàng"], ["import_voucher", "Nhập kho"],
-    ["soanhang", "Soạn hàng"], ["quote", "Báo giá"], ["payment", "Thanh toán"], ["hoadon", "Hóa đơn"],
+    ["soanhang", "Soạn hàng"], ["hangno", "Danh mục hàng nợ"], ["quote", "Báo giá"], ["payment", "Thanh toán"], ["hoadon", "Hóa đơn"],
     ["nxt", "Báo cáo NXT & Excel"], ["partners", "Khách sỉ & Công nợ"], ["inventory", "Tồn kho"],
     ["stockcard", "Thẻ kho"], ["history", "Lịch sử phiếu"], ["daily_summary", "Tổng hợp phiếu"], ["internal", "Xuất nội bộ"]
   ];
@@ -5977,6 +6040,7 @@
     import_voucher: { them: ["saveImportVoucher"] },
     soanhang: { in: ["soanExportExcel", "soanPrint"] },
     hoadon: { in: ["hdExport"] },
+    hangno: { them: ["hnImport"], in: ["hnExport"] },
     quote: { them: ["quoteSave"], sua: ["quoteEditFromList"], xoa: ["quoteDelete"], in: ["quoteExportExcel", "quotePrintCurrent", "quotePrintFromList"] },
     payment: { them: ["addPaymentEntry", "importFromPaymentPasteBox", "deductPaymentFromStoreDebt"], sua: ["saveStoreDiscountFromModal"], xoa: ["deletePaymentRow", "deleteSelectedPaymentRows"], in: ["exportPaymentTableToExcel"] },
     nxt: { sua: ["saveBinInfo"], in: ["exportNxtToExcel", "exportNxtDailyToExcel", "exportMonthlyWorkbook"] },
@@ -6185,7 +6249,7 @@
       if (isAdminUser()) { delete evMenuBtn.dataset.pqHidden; }
       else { evMenuBtn.dataset.pqHidden = "1"; evMenuBtn.style.display = "none"; }
     }
-    const btnOf = { voucher: "tabBtnVoucher", orders: "tabBtnOrders", import_voucher: "tabBtnImportVoucher", soanhang: "tabBtnSoanHang",
+    const btnOf = { voucher: "tabBtnVoucher", orders: "tabBtnOrders", import_voucher: "tabBtnImportVoucher", soanhang: "tabBtnSoanHang", hangno: "tabBtnHangNo",
       quote: "tabBtnQuote", payment: "tabBtnPayment", nxt: "tabBtnNxt", partners: "tabBtnPartners", congno: "tabBtnCongNo", inventory: "tabBtnInventory",
       stockcard: "tabBtnStockCard", history: "tabBtnHistory", daily_summary: "tabBtnDailySummary", internal: "tabBtnInternal", phanquyen: "tabBtnPhanQuyen", kiemke: "tabBtnKiemKe", hoadon: "tabBtnHoaDon" };
     Object.entries(btnOf).forEach(([tab, id]) => {
@@ -15545,7 +15609,12 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   function openStockCard(code, src) {
     initStockCardTab();
     let fromIso = "", toIso = "";
-    if (src === "nxt") {
+    if (src === "hangno") {
+      const now = new Date(), from = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
+      if (from.getDate() !== now.getDate()) from.setDate(0); // tháng trước ít ngày hơn
+      fromIso = toInputDate(from);
+      toIso = toInputDate(now);
+    } else if (src === "nxt") {
       fromIso = document.getElementById("nxtFromDate")?.value || "";
       toIso = document.getElementById("nxtToDate")?.value || "";
     } else {
@@ -25058,6 +25127,314 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (m) m.style.display = "none";
   }
 
+  // ==================== v388: DANH MỤC HÀNG NỢ ====================
+  // Dữ liệu từ file Excel đơn hàng (Order No., Parts No., Order/Register/Cancel Qty), lưu bảng hang_no. Cửa hàng tra theo Order No. trong SĐH.
+  let hnOrders = [], hnImportedAt = "", hnSeq = 0, hnCur = null, hnStock = null;
+  const hnEl = id => document.getElementById(id);
+  const hnDmy = iso => iso ? iso.split("-").reverse().join("/") : "";
+
+  async function hnInit() {
+    hnLoad();
+    try { await loadSdhFromSupabase(true); } catch (_) {}
+    hnRender(true);
+  }
+
+  async function hnLoad() {
+    if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    const seq = ++hnSeq;
+    hnEl("hnInfo").textContent = "Đang tải...";
+    const rows = [];
+    for (let off = 0; ; off += 1000) {
+      const { data, error } = await sb.from("hang_no")
+        .select("order_no, order_date, part_code, part_name, order_qty, register_qty, cancel_qty, imported_at")
+        .order("id").range(off, off + 999);
+      if (seq !== hnSeq) return;
+      if (error) {
+        hnEl("hnInfo").textContent = /hang_no|schema cache|does not exist/i.test(error.message)
+          ? "Chưa tạo bảng hang_no: chạy file hang-no-supabase.sql trong Supabase > SQL Editor."
+          : "Lỗi tải dữ liệu: " + error.message;
+        return;
+      }
+      rows.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
+    const map = new Map();
+    hnImportedAt = rows[0]?.imported_at || "";
+    rows.forEach(r => {
+      if (!map.has(r.order_no)) map.set(r.order_no, { no: r.order_no, date: r.order_date || "", lines: [] });
+      const q = Number(r.order_qty || 0), got = Number(r.register_qty || 0), cancel = Number(r.cancel_qty || 0);
+      map.get(r.order_no).lines.push({ code: r.part_code, name: r.part_name, q, got, owe: Math.max(0, q - got - cancel) });
+    });
+    hnOrders = [...map.values()].sort((a, b) => a.date.localeCompare(b.date) || a.no.localeCompare(b.no));
+    hnRender();
+  }
+
+  function hnStoreName(no) {
+    const s = soanStoreOf({ order: no, invoice: "" });
+    return s.label;
+  }
+
+  function hnView() {
+    const store = hnEl("hnStore").value, from = hnEl("hnFrom").value, to = hnEl("hnTo").value;
+    const no = sdhKey(hnEl("hnNo").value), part = hnEl("hnPart").value.trim().toLowerCase();
+    const all = hnEl("hnDone").checked;
+    return hnOrders.map(o => ({ ...o, store: hnStoreName(o.no) })).filter(o =>
+      (all || o.lines.some(l => l.owe > 0)) &&
+      (!store || o.store === store) &&
+      (!from || o.date >= from) && (!to || o.date <= to) &&
+      (!no || sdhKey(o.no).includes(no)) &&
+      // tìm theo phụ tùng: khi chưa hiện đơn đủ hàng thì chỉ khớp mã đang còn nợ
+      (!part || o.lines.some(l => (all || l.owe > 0) && (l.code + " " + l.name).toLowerCase().includes(part))));
+  }
+
+  function hnFillStores() {
+    const sel = hnEl("hnStore"), cur = sel.value;
+    const names = [...new Set(hnOrders.map(o => hnStoreName(o.no)))].sort((a, b) => a.localeCompare(b, "vi"));
+    sel.innerHTML = `<option value="">Tất cả cửa hàng</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+    sel.value = names.includes(cur) ? cur : "";
+  }
+
+  function hnSearch() { hnRender(); }
+
+  function hnDatePicked(k) {
+    hnEl(k + "Text").value = hnDmy(hnEl(k).value);
+    hnSearch();
+  }
+
+  // Gõ tay DD/MM/YYYY (tự chèn dấu /)
+  function hnDateTyped(k) {
+    const box = hnEl(k + "Text"), d = box.value.replace(/\D/g, "").slice(0, 8);
+    box.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join("/");
+    const iso = d.length === 8 ? `${d.slice(4)}-${d.slice(2, 4)}-${d.slice(0, 2)}` : "";
+    hnEl(k).value = iso;
+    if (!d.length || hnEl(k).value) hnSearch();
+  }
+
+  function hnRender() {
+    hnFillStores();
+    const view = hnView(), sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+    hnEl("hnBody").innerHTML = view.map((o, i) => {
+      const owed = o.lines.filter(l => l.owe > 0);
+      return `<tr class="hn-row" tabindex="0" data-no="${escapeHtml(o.no)}" onclick="hnShow(this.dataset.no)" onkeydown="if(event.key==='Enter')hnShow(this.dataset.no)">
+        <td style="text-align:center">${i + 1}</td>
+        <td><b>${escapeHtml(o.no)}</b></td><td style="text-align:center">${hnDmy(o.date)}</td>
+        <td title="${escapeHtml(o.store)}">${escapeHtml(o.store)}</td>
+        <td class="num">${fmtNum(o.lines.length)}</td><td class="num">${fmtNum(owed.length)}</td>
+        <td class="num">${fmtNum(sum(o.lines, l => l.q))}</td><td class="num hn-owe">${fmtNum(sum(o.lines, l => l.owe))}</td></tr>`;
+    }).join("") || `<tr><td colspan="8" style="text-align:center;padding:18px"><i>Không có dữ liệu</i></td></tr>`;
+    const t = hnImportedAt ? " · nhập lúc " + fmtSdhUpdatedTime(hnImportedAt) : "";
+    hnEl("hnInfo").textContent = `${fmtNum(view.length)} đơn · ${fmtNum(sum(view, o => o.lines.filter(l => l.owe > 0).length))} dòng mã nợ${t}`;
+    if (hnCur && !hnOrders.some(o => o.no === hnCur.no)) hnBack();
+  }
+
+  // ---------- Màn hình chi tiết 1 đơn ----------
+  function hnBack() {
+    hnCur = null;
+    hnEl("hnDetail").style.display = "none";
+    hnEl("hnList").style.display = "";
+  }
+
+  async function hnShow(no) {
+    const o = hnOrders.find(x => x.no === no);
+    if (!o) return;
+    hnCur = o; hnStock = null;
+    hnEl("hnList").style.display = "none";
+    hnEl("hnDetail").style.display = "";
+    hnEl("hnAll").checked = false;
+    hnEl("hnDTitle").textContent = `Đơn ${o.no} · ${hnDmy(o.date)} · ${hnStoreName(o.no)}`;
+    hnRenderDetail();
+    try {
+      const codes = [...new Set(o.lines.map(l => l.code))];
+      const res = await _fetchStockForCodes(codes, toInputDate(new Date()));
+      if (hnCur !== o) return;
+      hnStock = res.map;
+    } catch (e) {
+      if (hnCur !== o) return;
+      return showToast("Lỗi tải tồn kho: " + (e?.message || e), true);
+    }
+    hnRenderDetail();
+  }
+
+  // Bấm mã phụ tùng -> thẻ kho 1 tháng gần nhất; quay lại tab Hàng nợ thì đơn đang xem vẫn còn
+  function hnStockCard(code) {
+    if (currentUser && !can("stockcard", "xem")) return showToast("Bạn không có quyền xem thẻ kho.", true);
+    openStockCard(code, "hangno");
+  }
+
+  function hnRenderDetail() {
+    const o = hnCur;
+    // cùng 1 mã nằm nhiều dòng thì chia tồn lần lượt, không tính trùng
+    const left = new Map();
+    hnEl("hnDBody").innerHTML = o.lines.map((l, i) => {
+      const stock = hnStock ? Number(hnStock.get(l.code) || 0) : null;
+      let qty = 0;
+      if (hnStock) {
+        const rest = left.has(l.code) ? left.get(l.code) : Math.max(0, stock);
+        qty = Math.min(l.got, rest);
+        left.set(l.code, rest - qty);
+      }
+      return `<tr>
+        <td style="text-align:center"><input type="checkbox" class="hn-pick" data-i="${i}" style="width:auto" aria-label="Chọn ${escapeHtml(l.code)}" onchange="hnCount()"${qty > 0 ? " checked" : ""}></td>
+        <td style="text-align:center">${i + 1}</td>
+        <td style="font-family:Consolas,monospace"><a href="javascript:void(0)" data-code="${escapeHtml(l.code)}" onclick="hnStockCard(this.dataset.code)" title="Xem thẻ kho 1 tháng gần nhất" style="color:var(--primary);text-decoration:underline;font-weight:700">${escapeHtml(l.code)}</a></td><td title="${escapeHtml(l.name)}">${escapeHtml(l.name)}</td>
+        <td class="num">${fmtNum(l.q)}</td><td class="num">${fmtNum(l.got)}</td><td class="num${l.owe ? " hn-owe" : ""}">${fmtNum(l.owe)}</td>
+        <td class="num${stock !== null && stock <= 0 ? " hn-owe" : ""}">${stock === null ? "…" : fmtNum(stock)}</td>
+        <td><input type="number" min="0" step="1" class="hn-qty" id="hnQty${i}" value="${qty || ""}" aria-label="Số lượng xuất ${escapeHtml(l.code)}" oninput="hnQtyTyped(${i})"></td></tr>`;
+    }).join("");
+    hnCount();
+  }
+
+  function hnQtyTyped(i) {
+    const box = hnEl("hnDBody").querySelector(`.hn-pick[data-i="${i}"]`);
+    box.checked = Number(hnEl("hnQty" + i).value) > 0;
+    hnCount();
+  }
+
+  function hnCheckAll(on) {
+    hnEl("hnDBody").querySelectorAll(".hn-pick").forEach(c => { c.checked = on && Number(hnEl("hnQty" + c.dataset.i).value) > 0; });
+    hnCount();
+  }
+
+  function hnPicked() {
+    return [...hnEl("hnDBody").querySelectorAll(".hn-pick:checked")]
+      .map(c => ({ line: hnCur.lines[c.dataset.i], qty: Math.floor(Number(hnEl("hnQty" + c.dataset.i).value) || 0) }))
+      .filter(x => x.qty > 0);
+  }
+
+  function hnCount() {
+    const p = hnPicked();
+    hnEl("hnDInfo").textContent = hnStock
+      ? `${fmtNum(hnCur.lines.length)} dòng · đã chọn ${fmtNum(p.length)} mã, SL xuất ${fmtNum(p.reduce((a, x) => a + x.qty, 0))}`
+      : `${fmtNum(hnCur.lines.length)} dòng · đang tải tồn kho...`;
+  }
+
+  let hnAdding = false;
+  async function hnAddToVoucher() {
+    if (hnAdding) return;
+    if (currentUser && !can("voucher", "them")) return showToast("Bạn không có quyền lập phiếu xuất.", true);
+    if (!hnStock) return showToast("Đang tải tồn kho, chờ một chút.", true);
+    const order = hnCur, picked = hnPicked();
+    if (!picked.length) return showToast("Chưa chọn mã nào (cần SL xuất > 0).", true);
+    const over = picked.filter(x => x.qty > Number(hnStock.get(x.line.code) || 0)).length;
+    if (over && !await uiConfirm(`${over} dòng có SL xuất lớn hơn tồn kho. Vẫn thêm vào phiếu?`)) return;
+    const hasData = _cartHasData() || !!editingOldVoucherCode;
+    if (hasData) {
+      const dup = picked.filter(x => cart.some(r => !r.is_draft && r.part_code === x.line.code)).length;
+      const what = editingOldVoucherCode ? `đang SỬA phiếu ${editingOldVoucherCode}` : "đang có mã hàng chưa lưu";
+      if (!await uiConfirm(`Tab Lập Phiếu Xuất ${what}.\nThêm ${picked.length} dòng vào CUỐI phiếu này?${dup ? `\n⚠ ${dup} mã đã có sẵn trên phiếu.` : ""}`)) return;
+    }
+    hnAdding = true;
+    showUpdatingOverlay(true, "⏳ Đang lấy giá...");
+    let partMap;
+    try {
+      if (partnersList.length === 0) await loadPartners(false);
+      partMap = await batchFetchPartsByCodes(picked.map(x => x.line.code));
+    } catch (e) {
+      return showToast("Lỗi lấy giá: " + (e?.message || e), true);
+    } finally {
+      showUpdatingOverlay(false);
+      hnAdding = false;
+    }
+
+    const stock = hnStock, store = hnStoreName(order.no);
+    switchTab("voucher");
+    if (!hasData) {
+      resetVoucherForm();
+      // điền khách nếu tên cửa hàng trong SĐH khớp danh bạ khách sỉ
+      const found = findPartnerByInputName(store);
+      if (found) {
+        document.getElementById("vPartnerSelect").value = store;
+        document.getElementById("vPartner").value = store;
+        document.getElementById("vPhone").value = found.phone || "";
+        document.getElementById("vHeaderDiscountPct").value = Number(found.default_discount_pct || 0);
+      }
+    }
+    const disc = getHeaderDiscountPct(), rows = [], missing = [];
+    picked.forEach(({ line, qty }) => {
+      const part = partMap && partMap.get(line.code);
+      if (!part) return missing.push(line.code);
+      const retail = Number(part.retail_price || 0);
+      rows.push({
+        part_code: part.part_code, part_name: part.part_name, bin_location: part.bin_location,
+        qty_on_hand: Number(stock.get(line.code) || 0), avg_cost: part.avg_cost, retail_price: retail,
+        wholesale_price: part.wholesale_price, import_price: Number(part.import_price || 0),
+        qty, unit_price: calcDiscountedPrice(retail, disc), discount_pct: disc, manual_price: false, is_draft: false
+      });
+    });
+    cart = cart.filter(r => !r.is_draft).concat(rows);
+    ensureDraftRowExists();
+    const note = document.getElementById("vNote");
+    if (note && !note.value.includes(order.no)) note.value = [note.value, "Đơn " + order.no].filter(Boolean).join("; ");
+    renderCart();
+    updateCustomerHeaderMeta();
+    showToast(`Đã thêm ${rows.length} dòng từ đơn ${order.no}. Kiểm tra lại trước khi lưu.` + (missing.length ? ` ⚠ Không có trong danh mục: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? "…" : ""}` : ""), missing.length > 0);
+  }
+
+  function hnParseRows(sheetRows) {
+    const norm = v => String(v ?? "").toLowerCase().replace(/[^a-z]/g, "");
+    const need = { no: "orderno", date: "orderdate", code: "partsno", name: "partsname", q: "orderqty", got: "registerqty", cancel: "cancelqty" };
+    const hi = sheetRows.findIndex(r => r.some(c => norm(c) === need.no) && r.some(c => norm(c) === need.code));
+    if (hi < 0) throw new Error('Không thấy dòng tiêu đề có "Order No." và "Parts No."');
+    const col = {};
+    Object.entries(need).forEach(([k, n]) => col[k] = sheetRows[hi].findIndex(c => norm(c) === n));
+    const miss = Object.keys(need).filter(k => col[k] < 0).map(k => need[k]);
+    if (miss.length) throw new Error("File thiếu cột: " + miss.join(", "));
+    const toIso = v => {
+      const s = String(v ?? "").trim();
+      let m = s.match(/^(\d{4})(\d{2})(\d{2})$/) || s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : null;
+    };
+    const num = v => Number(String(v ?? "").replace(/,/g, "")) || 0;
+    const text = v => String(v ?? "").replace(/^'+/, "").trim();
+    return sheetRows.slice(hi + 1).map(r => ({
+      order_no: text(r[col.no]).toUpperCase(), order_date: toIso(r[col.date]),
+      part_code: text(r[col.code]).toUpperCase(), part_name: text(r[col.name]),
+      order_qty: num(r[col.q]), register_qty: num(r[col.got]), cancel_qty: num(r[col.cancel])
+    })).filter(r => r.order_no && r.part_code);
+  }
+
+  async function hnImport(input) {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    try {
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const rows = hnParseRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }));
+      if (!rows.length) return showToast("File không có dòng dữ liệu nào.", true);
+      const orders = new Set(rows.map(r => r.order_no)).size;
+      if (!(await uiConfirm(`Xóa toàn bộ hàng nợ cũ và nạp lại ${fmtNum(orders)} đơn (${fmtNum(rows.length)} dòng) từ file "${file.name}"?`, "Nhập hàng nợ", false))) return;
+      showUpdatingOverlay(true, "⏳ Đang lưu hàng nợ...");
+      const { data, error } = await sb.rpc("replace_hang_no", { p_rows: rows, p_user: getActorName() });
+      if (error) throw new Error(/replace_hang_no|schema cache/i.test(error.message) ? "Chưa chạy file hang-no-supabase.sql trong Supabase." : error.message);
+      hnBack();
+      await hnLoad();
+      showToast(`✔ Đã nạp ${fmtNum(data)} dòng hàng nợ.`, false);
+    } catch (e) {
+      showToast("Lỗi nhập file: " + e.message, true);
+    } finally {
+      showUpdatingOverlay(false);
+    }
+  }
+
+  function hnExport() {
+    const all = hnEl("hnDone").checked, out = [["STT", "SỐ ĐƠN HÀNG", "NGÀY ĐẶT", "CỬA HÀNG", "MÃ PHỤ TÙNG", "TÊN PHỤ TÙNG", "SL ĐẶT", "ĐÃ VỀ", "CÒN NỢ"]];
+    hnView().forEach(o => o.lines.filter(l => all || l.owe > 0).forEach(l => out.push([out.length, o.no, hnDmy(o.date), o.store, l.code, l.name, l.q, l.got, l.owe])));
+    if (out.length < 2) return showToast("Không có dữ liệu để xuất.", true);
+    const ws = XLSX.utils.aoa_to_sheet(out);
+    ws["!cols"] = [6, 16, 12, 30, 18, 40, 9, 9, 9].map(wch => ({ wch }));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Hang no");
+    XLSX.writeFile(wb, `Hang_no_${toInputDate(new Date())}.xlsx`);
+  }
+
+  function hnPickFile() {
+    if (currentUser && !can("hangno", "them")) return showToast("Bạn không có quyền nhập dữ liệu.", true);
+    document.getElementById("hnFile").click();
+  }
+
   // ==================== v267: CẬP NHẬT BẢNG GIÁ + LỊCH SỬ GIÁ THEO NGÀY HIỆU LỰC ====================
   // Bảng parts_price_log: mỗi lần đổi giá ghi (mã, ngày hiệu lực, giá CŨ, giá MỚI).
   // Giá tại ngày D = nếu mã có lần đổi giá sau D -> lấy giá cũ của lần đổi sớm nhất sau D; ngược lại = giá hiện hành trong parts_master.
@@ -26379,6 +26756,7 @@ document.addEventListener("click", function (e) {
       { kind: "RPC", name: "get_vouchers_summary", desc: "Tải danh sách phiếu gọn (không JSONB)", fn: () => sb.rpc("get_vouchers_summary", { p_from: null, p_to: null, p_limit: 1 }) },
       { kind: "TABLE", name: "parts_price_log", desc: "Lịch sử thay đổi bảng giá theo ngày hiệu lực", fn: () => sb.from("parts_price_log").select("part_code", { count: "exact", head: true }) },
       { kind: "TABLE", name: "sdh_sync_cache", desc: "Bộ nhớ đồng bộ SĐH Online", fn: () => sb.from("sdh_sync_cache").select("id", { count: "exact", head: true }) },
+      { kind: "TABLE", name: "hang_no", desc: "Danh mục hàng nợ", fn: () => sb.from("hang_no").select("id", { count: "exact", head: true }) },
       { kind: "TABLE", name: "period_lock", desc: "Chốt kỳ & khóa sổ cuối tháng", fn: () => sb.from("period_lock").select("id", { count: "exact", head: true }) },
       { kind: "TABLE", name: "system_audit_logs", desc: "Nhật ký thao tác quan trọng (Audit Log)", fn: () => sb.from("system_audit_logs").select("id", { count: "exact", head: true }) }
     ];
