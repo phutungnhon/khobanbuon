@@ -2785,7 +2785,7 @@
               <span><span class="cust-meta-lbl" style="display:inline; min-width:0;">TỈNH:</span> <span id="metaCustProv">—</span></span>
             </div>
             <div class="cust-meta-row"><span class="cust-meta-lbl">Đ.C:</span><span id="metaCustAddr">—</span></div>
-            <div class="cust-meta-row" style="justify-content:space-between; align-items:center;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span><input type="text" id="vBoxManual" maxlength="12" autocomplete="off" placeholder="" oninput="onBoxManualInput()" title="Gõ số thùng khi cần (để trống = tự lấy theo mã thùng của hàng)" style="width:58px; height:24px; padding:1px 6px; font-size:13px; font-weight:700; text-align:center; margin:0 4px 0 0;" /><span id="metaBoxSummary" style="white-space:pre;">Thùng</span></span><span><span class="cust-meta-lbl" style="display:inline-block; min-width:auto; margin-right:4px;">Mức CK:</span><strong id="metaCustCk" style="color:var(--primary);">0%</strong></span></div>
+            <div class="cust-meta-row" style="justify-content:space-between; align-items:center;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span><input type="text" id="vBoxManual" maxlength="12" autocomplete="off" placeholder="" oninput="onBoxManualInput()" title="Gõ số thùng khi cần (để trống = tự lấy theo mã thùng của hàng)" style="width:180px; height:24px; padding:1px 6px; font-size:13px; font-weight:700; text-align:center; margin:0 4px 0 0;" /><span id="metaBoxSummary" style="white-space:pre;">Thùng</span></span><span><span class="cust-meta-lbl" style="display:inline-block; min-width:auto; margin-right:4px;">Mức CK:</span><strong id="metaCustCk" style="color:var(--primary);">0%</strong></span></div>
           </div>
 
           <div>
@@ -10496,7 +10496,7 @@
             ${showRetail ? `<td></td>` : ""}
             ${showRev ? `<td class="num p-full-val" style="font-weight:bold;">${fmtNum(totRev)}</td>` : ""}
             ${showSell ? `<td></td>` : ""}
-            ${showCk ? `<td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(extra > 0 ? totDebt : grand)} đ</td>` : ""}
+            ${showCk ? `<td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(extra > 0 ? totDebt : grand)}</td>` : ""}
           </tr>
         </tbody>
       </table>
@@ -14873,9 +14873,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             <td colspan="3" style="text-align:right; font-weight:bold; ${red}">TỔNG TRẢ LẠI:</td>
             <td style="text-align:left; font-weight:bold; ${red}">${fmtNum(ctx.qty)}</td>
             ${f.retail ? `<td></td>` : ""}
-            ${f.rev ? `<td class="num p-full-val" style="font-weight:bold; ${red}">${neg(ctx.rev)} đ</td>` : ""}
+            ${f.rev ? `<td class="num p-full-val" style="font-weight:bold; ${red}">${neg(ctx.rev)}</td>` : ""}
             ${f.sell ? `<td></td>` : ""}
-            ${f.debt ? `<td class="num p-full-val" style="font-weight:bold; ${red}">${neg(ctx.debt)} đ</td>` : ""}
+            ${f.debt ? `<td class="num p-full-val" style="font-weight:bold; ${red}">${neg(ctx.debt)}</td>` : ""}
           </tr>
         </tbody>
       </table>`;
@@ -14983,9 +14983,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             <td class="ctr p-one-line">${idx + 1}</td>
             <td class="p-full-val p-code" style="font-family:Consolas,monospace; font-weight:normal;${dupPrint(it)}">${escapeHtml(it.part_code)}</td>
             <td class="p-one-line" title="${escapeHtml(it.part_name || "")}">${escapeHtml(it.part_name || "")}${it.box_no ? ` <em>(Thùng: ${escapeHtml(it.box_no)})</em>` : ""}</td>
-            <td class="p-one-line" style="text-align:left; font-weight:bold; font-size:12.5px;">${fmtNum(q)}</td>
+            <td class="p-one-line" style="text-align:left; font-weight:normal; font-size:12.5px;">${fmtNum(q)}</td>
             <td class="ctr p-one-line">${fmtNum(it.tk_qty)}</td>
-            <td class="ctr p-one-line" style="font-weight:bold;">${escapeHtml(it.bin_location || "—")}</td>
+            <td class="ctr p-one-line" style="font-weight:normal;">${escapeHtml(it.bin_location || "—")}</td>
           </tr>
         `;
       }).join("");
@@ -15230,9 +15230,9 @@ Hiện tại: ${fmtNum(curVal)} đ`,
             <td colspan="3" style="text-align:right; font-weight:bold;">TỔNG CỘNG:</td>
             <td style="text-align:left; font-weight:bold;">${fmtNum(totalQty)}</td>
             ${showRetailCol ? `<td></td>` : ""}
-            ${effRevCol ? `<td class="num p-full-val" style="font-weight:bold; ${!showDiscountMode ? 'font-size:13.5px;' : ''}">${fmtNum(totalRev)} đ</td>` : ""}
+            ${effRevCol ? `<td class="num p-full-val" style="font-weight:bold; ${!showDiscountMode ? 'font-size:13.5px;' : ''}">${fmtNum(totalRev)}</td>` : ""}
             ${effSellCol ? `<td></td>` : ""}
-            ${showDebtCol ? `<td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(grandTotal)} đ</td>` : ""}
+            ${showDebtCol ? `<td class="num p-full-val" style="font-weight:bold; font-size:13.5px;">${fmtNum(grandTotal)}</td>` : ""}
           </tr>
         </tbody>
       </table>
@@ -26847,7 +26847,7 @@ document.addEventListener("click", function (e) {
     range.selectNodeContents(cell);
     const w = range.getBoundingClientRect().width, cs = getComputedStyle(cell);
     cell.style.whiteSpace = old;
-    return Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 3);
+    return Math.ceil(w / zoom() + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 3);
   }
   function fitTable(t) {
     const head = t.tHead && t.tHead.rows[0];
@@ -26855,41 +26855,57 @@ document.addEventListener("click", function (e) {
     const ths = Array.from(head.cells);
     ths.forEach(th => { if (th.dataset.w0 === undefined) th.dataset.w0 = th.style.width; th.style.width = th.dataset.w0; });
     t.querySelectorAll("[data-fit]").forEach(c => { c.style.fontSize = c.dataset.fit; delete c.dataset.fit; });
-    const measure = () => {
-      const max = ths.map(th => th.textContent.trim() === "STT" ? need(th) : 0);
-      Array.from(t.rows).forEach(tr => {
-        if (tr.parentNode === t.tHead) return;
-        let col = 0;
-        Array.from(tr.cells).forEach(td => {
-          if (td.colSpan === 1 && ths[col] && ths[col].style.width) max[col] = Math.max(max[col], need(td));
-          col += td.colSpan;
-        });
-      });
-      return max;
-    };
     const free = ths.filter(th => !th.style.width).length; // cột co giãn (Tên phụ tùng)
-    for (let step = 0; step < 6; step++) {
-      const max = measure();
-      let total = 0;
+    const headNeed = th => { // tiêu đề được xuống dòng: chỉ cần vừa từ dài nhất
+      const node = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
+      let w = 0, n;
+      while ((n = node.nextNode())) {
+        for (const m of n.data.matchAll(/\S+/g)) {
+          range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
+          w = Math.max(w, range.getBoundingClientRect().width);
+        }
+      }
+      const cs = getComputedStyle(th);
+      return Math.ceil(w / zoom() + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 3);
+    };
+    const apply = () => {
       ths.forEach((th, i) => {
         if (!th.dataset.w0) return;
-        const w = Math.max(th.getBoundingClientRect().width / zoom(), max[i]);
-        if (max[i] > th.getBoundingClientRect().width / zoom()) th.style.width = Math.ceil(w) + "px";
-        total += w;
+        const name = th.textContent.trim();
+        if (name === "SL") { th.style.width = "46px"; return; } // SL cố định
+        let w = name === "STT" ? need(th) : headNeed(th), col;
+        Array.from(t.rows).forEach(tr => {
+          if (tr.parentNode === t.tHead) return;
+          col = 0;
+          Array.from(tr.cells).forEach(td => {
+            if (col === i && td.colSpan === 1) w = Math.max(w, need(td));
+            col += td.colSpan;
+          });
+        });
+        th.style.width = w + "px";
       });
-      if (!free || t.getBoundingClientRect().width / zoom() - total >= 150 * free) return;
+    };
+    if (!free) return;
+    for (let step = 0; step < 6; step++) {
+      apply();
+      const used = ths.filter(th => th.dataset.w0).reduce((sum, th) => sum + parseFloat(th.style.width), 0);
+      if (t.getBoundingClientRect().width / zoom() - used >= 150 * free) return;
       // Cột tên còn quá hẹp: thu nhỏ chữ rồi tính lại
-      ths.forEach(th => { th.style.width = th.dataset.w0; });
       t.querySelectorAll("tbody td").forEach(td => {
         if (td.dataset.fit === undefined) td.dataset.fit = td.style.fontSize;
         td.style.setProperty("font-size", (parseFloat(getComputedStyle(td).fontSize) - 0.75) + "px", "important");
       });
     }
-    const max = measure();
-    ths.forEach((th, i) => { if (th.dataset.w0 && max[i] > parseFloat(th.dataset.w0)) th.style.width = max[i] + "px"; });
+    apply();
   }
-  const zoom = () => parseFloat(sheet.style.zoom) || 1;
-  function fitAll() { if (sheet.offsetWidth) sheet.querySelectorAll("table").forEach(fitTable); }
+  const scale = el => el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1;
+  const zoom = () => scale(sheet);
+  function fitAll() {
+    if (!sheet.offsetWidth) return;
+    const z = sheet.style.zoom;
+    sheet.style.zoom = "1"; // đo ở cỡ 100% để trình duyệt nào cũng ra đúng bề rộng
+    try { sheet.querySelectorAll("table").forEach(fitTable); } finally { sheet.style.zoom = z; }
+  }
   let queued = false;
   const later = () => { if (queued) return; queued = true; setTimeout(() => { queued = false; fitAll(); }, 0); };
   new MutationObserver(later).observe(sheet, { childList: true, attributes: true, attributeFilter: ["class"] });
