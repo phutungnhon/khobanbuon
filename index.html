@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 386</title>
+  <title>KHO PT SỈ NHƠN - Ver 387</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2496,7 +2496,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 386</span>
+        <span>KHO PT SỈ NHƠN - Ver 387</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -10430,7 +10430,8 @@
     // In đúng thứ tự dòng trên màn soạn báo giá (thứ tự gõ), không tự sắp theo mã
     const items = getVoucherItemsSafe({ items: q.items });
     if (!items.length) return showToast("Báo giá không có mã hàng để in.", true);
-    const paper = (keepPaper && { a4landscape: "A4 landscape", landscape: "A5 landscape", portrait: "A5 portrait" }[qEl("paperOrientation")?.value]) || "A4 portrait";
+    keepPaper = keepPaper && qEl("printModal")?.dataset.pmode === "QUOTE"; // v387: từ soạn hàng quay lại thì về A4 ngang
+    const paper = (keepPaper && { a4landscape: "A4 landscape", a4portrait: "A4 portrait", landscape: "A5 landscape", portrait: "A5 portrait" }[qEl("paperOrientation")?.value]) || "A4 landscape";
     const isA4 = paper.startsWith("A4");
     const ckTxt = v => String(Math.round(Number(v || 0) * 10) / 10).replace(".", ",") + "%";
     // v280: % chiết khấu của báo giá (báo giá cũ chưa lưu ck_pct thì lấy từ dòng không nhập giá tay)
@@ -10522,6 +10523,7 @@
     if (sel && !keepPaper) sel.value = paper === "A4 landscape" ? "a4landscape" : (paper === "A4 portrait" ? "a4portrait" : (paper === "A5 landscape" ? "landscape" : "portrait"));
     changePaperSize();
     const pm = qEl("printModal");
+    pm.dataset.pmode = "QUOTE";
     pm.style.display = "flex"; fitPrintPreview();
     const modalBox = pm.querySelector(".modal");
     if (modalBox) modalBox.scrollTop = 0;
