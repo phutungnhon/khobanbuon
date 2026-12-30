@@ -9761,7 +9761,7 @@
   }
   function quoteAddFromDraft(d, p) {
     clearTimeout(qSugTimer); qSugSeq++;
-    const idx = quotePushPart(p, Number(d.qty) || 1);
+    const idx = quotePushPart(p, Number(d.qty ?? 1) || 0);
     qState.drafts.splice(qState.drafts.indexOf(d), 1);
     if (!qState.drafts.length) qState.drafts.push(qNewDraft());
     quoteRenderRows();
@@ -9780,7 +9780,7 @@
       const qtyCol = rest.find(x => /^[0-9.,]+$/.test(x));
       const nameCol = rest.find(x => !/^[0-9.,]+$/.test(x)) || "";
       // v310: bỏ dấu nháy đầu mã (Excel); dòng không có mã mà có tên -> tìm theo tên
-      return { code: qCleanCode(c[0]), name: nameCol, qty: parseInt(String(qtyCol || "").replace(/[^0-9]/g, ""), 10) || 1 };
+      return { code: qCleanCode(c[0]), name: nameCol, qty: qtyCol ? (parseInt(qtyCol.replace(/[^0-9]/g, ""), 10) || 0) : 1 };
     }).filter(x => x.code || x.name);
     if (!items.length) return;
     if (!sb) return showToast("Chưa kết nối dữ liệu phụ tùng.", true);
@@ -9922,7 +9922,7 @@
       const idx = i + k;
       if (!qState.rows[idx]) { skipped++; return; }
       const v = parseInt(String(ln.split("\t")[0]).replace(/[.,\s]/g, ""), 10);
-      if (isNaN(v) || v <= 0) return;
+      if (isNaN(v) || v < 0) return;
       quoteRowInput(idx, "qty", String(v));
       const el = qEl("qQty_" + idx);
       if (el) el.value = v;
@@ -10003,7 +10003,6 @@
   function quoteCollect() {
     const rows = qState.rows.filter(r => r.part_code);
     if (!rows.length) return showToast("Báo giá chưa có phụ tùng nào!", true);
-    if (rows.some(r => !(Number(r.qty) > 0))) return showToast("Có dòng số lượng bằng 0 — hãy nhập SL hoặc xóa dòng đó.", true);
     const ck = qCk();
     const items = rows.map(r => ({
       part_code: r.part_code, part_name: r.part_name, qty: Number(r.qty),
@@ -10343,7 +10342,7 @@
     if (qState.rows.length && !await uiConfirm("Báo giá đang soạn có phụ tùng chưa lưu sẽ bị thay thế. Tiếp tục?")) return false;
     const st = { id: asCopy ? null : q.id, code: asCopy ? "" : q.quote_code, date: asCopy ? qToday() : (q.quote_date || qToday()), rows: [], drafts: [qNewDraft()] };
     getVoucherItemsSafe({ items: q.items }).forEach(it => {
-      st.rows.push({ part_code: it.part_code, part_name: it.part_name || "", qty: Number(it.qty) || 1, retail_price: Number(it.retail_price) || 0, unit_price: Number(it.unit_price) || 0, manual_price: !!it.manual_price, custom: !!it.custom, flag: !!it.flag });
+      st.rows.push({ part_code: it.part_code, part_name: it.part_name || "", qty: Number(it.qty) || 0, retail_price: Number(it.retail_price) || 0, unit_price: Number(it.unit_price) || 0, manual_price: !!it.manual_price, custom: !!it.custom, flag: !!it.flag });
     });
     qState = st;
     qEl("qCode").value = st.code;
@@ -10394,8 +10393,8 @@
     const q = quoteFind(code);
     if (!q) return;
     if (q.status !== "ACTIVE") return showToast("Báo giá này đã chuyển thành phiếu xuất rồi.", true);
-    const items = getVoucherItemsSafe({ items: q.items });
-    if (!items.length) return showToast("Báo giá không có mã hàng.", true);
+    const items = getVoucherItemsSafe({ items: q.items }).filter(it => Number(it.qty) > 0);
+    if (!items.length) return showToast("Báo giá không có mã nào có số lượng lớn hơn 0.", true);
     if (_cartHasData() && !await uiConfirm("Tab Lập Phiếu Xuất đang có mã hàng chưa lưu.\nChuyển báo giá sẽ THAY toàn bộ nội dung đó. Tiếp tục?")) return;
     if (!await uiConfirm(`Chuyển báo giá ${code} thành phiếu xuất?\n\nPortal điền sẵn khách và các mã hàng theo GIÁ & CHIẾT KHẤU HIỆN HÀNH.\nKho chỉ bị trừ khi bạn bấm "Lưu đơn hàng" ở tab Lập Phiếu Xuất.`, "Chuyển thành phiếu xuất", true)) return;
 
@@ -10432,7 +10431,7 @@
         part_code: part.part_code, part_name: part.part_name, bin_location: part.bin_location,
         qty_on_hand: part.qty_on_hand, avg_cost: part.avg_cost, retail_price: retail,
         wholesale_price: part.wholesale_price, import_price: Number(part.import_price || 0),
-        qty: Number(it.qty) || 1, unit_price: unit, discount_pct: disc, manual_price: false, is_draft: false
+        qty: Number(it.qty), unit_price: unit, discount_pct: disc, manual_price: false, is_draft: false
       });
     });
     cart = newCart;
