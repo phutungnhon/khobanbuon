@@ -5072,8 +5072,8 @@
       <label>Chọn file Excel (.xlsx, .xls, .csv)</label>
       <input type="file" id="resetStockExcelFile" accept=".xlsx,.xls,.csv" />
     </div>
-    <label style="display:flex; gap:8px; align-items:center; margin:4px 0 12px; cursor:pointer;">
-      <input type="checkbox" id="resetStockClearBin" /> Ô vị trí trống = xóa vị trí cũ (chỉ mã có trong file)
+    <label style="display:flex; flex-direction:row; gap:8px; align-items:center; margin:4px 0 12px; cursor:pointer; white-space:nowrap; font-size:13.5px;">
+      <input type="checkbox" id="resetStockClearBin" style="width:18px !important; height:18px !important; min-height:0 !important; flex:0 0 18px; margin:0; padding:0;" /> <span>Ô vị trí trống = xóa vị trí cũ (chỉ mã có trong file)</span>
     </label>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeResetStockFromExcelPopup()">Hủy</button>
