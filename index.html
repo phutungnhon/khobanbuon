@@ -2465,7 +2465,7 @@
       <span class="sb-left"><span class="sb-icon">🔐</span><span class="sb-text">Phân quyền nhân viên</span></span>
     </button>
     <button class="sb-item" id="tabBtnHangNo" onclick="switchTab('hangno')" title="Danh mục hàng nợ"><span class="sb-left"><span class="sb-icon">📑</span><span class="sb-text">Danh mục hàng nợ</span></span></button>
-    <button class="sb-item" id="tabBtnBangGia" onclick="switchTab('banggia')" title="Bảng giá"><svg class="hx-i"><use href="#hx-book"/></svg><span>Bảng giá</span></button>
+    <button class="sb-item" id="tabBtnBangGia" onclick="switchTab('banggia')" title="Bảng giá"><span class="sb-left"><span class="sb-icon">📕</span><span class="sb-text">Bảng giá</span></span></button>
     <button class="sb-item" id="tabBtnStockCard" onclick="switchTab('stockcard')">
       <span class="sb-left"><span class="sb-icon">📇</span><span class="sb-text">Thẻ kho</span></span>
     </button>
@@ -4084,7 +4084,7 @@
     <div class="card">
       <div class="bg-bar">
         <textarea id="bgQuery" rows="1" placeholder="Mã, tên hoặc dán nhiều mã"></textarea>
-        <button type="button" class="btn btn-primary btn-sm " onclick="bgSearch()">Tìm</button><button type="button" class="btn btn-outline btn-sm " onclick="bgSearch(true)">Vừa đổi giá</button>
+        <button type="button" class="btn btn-primary btn-sm " onclick="bgSearch()">Tìm</button><button type="button" class="btn btn-outline btn-sm " onclick="bgSearch(true)">Vừa đổi giá</button><button type="button" class="btn btn-primary btn-sm" id="bgBtnAdd" onclick="openBgAddPart()">＋ Thêm mã</button>
         <label class="bg-l">Giá ngày<span class="bg-date"><input type="text" id="bgAtText" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" oninput="bgDateTyped('bgAt',this)"><input type="date" id="bgAt" title="Chọn từ lịch" onchange="bgDatePicked('bgAt')"><i>📅</i></span></label>
         <span id="bgEditBar" class="bg-bar"><label class="bg-l">Áp dụng<span class="bg-date"><input type="text" id="bgEffText" placeholder="dd/mm/yyyy" maxlength="10" inputmode="numeric" oninput="bgDateTyped('bgEff',this)"><input type="date" id="bgEff" title="Chọn từ lịch" onchange="bgDatePicked('bgEff')"><i>📅</i></span></label><button type="button" class="btn btn-primary btn-sm " onclick="bgSave()">Lưu giá</button><button type="button" class="btn btn-outline btn-sm " onclick="bgEdit.clear(); bgRender()">Bỏ sửa</button><button type="button" class="btn btn-outline btn-sm " onclick="bgTogglePaste()">Dán giá</button><button type="button" class="btn btn-outline btn-sm " onclick="openPriceListPopup()">Nạp file</button></span>
         <button type="button" class="btn btn-success btn-sm " onclick="bgExport()">Xuất Excel</button>
@@ -5119,7 +5119,8 @@
       <div><label>Mã phụ tùng</label><input type="text" id="apCode" placeholder="Vd: 5D7-F3710-00" autocapitalize="characters" autocomplete="off" style="width:100%; text-transform:uppercase;" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('apName').focus();}" /></div>
       <div><label>Tên phụ tùng</label><input type="text" id="apName" placeholder="Tên phụ tùng" autocomplete="off" style="width:100%;" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('apRetail').focus();}" /></div>
       <div><label>Giá bán lẻ</label><input type="text" id="apRetail" inputmode="numeric" placeholder="0" autocomplete="off" style="width:100%; text-align:right;" oninput="apFmtMoney(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('apDealer').focus();}" /></div>
-      <div><label>Giá đại lý</label><input type="text" id="apDealer" inputmode="numeric" placeholder="0" autocomplete="off" style="width:100%; text-align:right;" oninput="apFmtMoney(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyAddPart();}" /></div>
+      <div><label>Giá nhập (đại lý)</label><input type="text" id="apDealer" inputmode="numeric" placeholder="0" autocomplete="off" style="width:100%; text-align:right;" oninput="apFmtMoney(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();applyAddPart();}" /></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><div><label>Nhóm</label><input type="text" id="apGroup" placeholder="Vd: KIT" autocomplete="off" style="width:100%;" /></div><div><label>Đời xe</label><input type="text" id="apModel" placeholder="Vd: BGYC" autocomplete="off" style="width:100%;" /></div><div><label>Loại</label><input type="text" id="apType" placeholder="Vd: YGP" autocomplete="off" style="width:100%;" /></div><div><label>Mã thay thế</label><input type="text" id="apSuper" placeholder="" autocomplete="off" style="width:100%;" /></div><div><label>Vị trí kệ</label><input type="text" id="apBin" placeholder="Vd: 104-02-20-00" autocomplete="off" style="width:100%;" /></div><div><label>VAT %</label><input type="text" id="apVat" placeholder="0" autocomplete="off" style="width:100%;" /></div></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeAddPartPopup()">Đóng</button>
@@ -5827,7 +5828,7 @@
       if (window._nxtStale && window._nxtDailySrc && pane?.classList.contains("active")) loadNxtReport();
     }, 0);
     if (name === "congno") setTimeout(cnInit, 0);
-    if (name === "banggia") setTimeout(() => { const d = bgEl("bgEff"); if (!d.value) { d.value = _plTodayIso(); bgEl("bgEffText").value = bgDmy(d.value); } bgEl("bgEditBar").style.display = bgCanEdit() ? "" : "none"; }, 0);
+    if (name === "banggia") setTimeout(() => { bgEl("bgBtnAdd").style.display = can("banggia", "them") ? "" : "none"; const d = bgEl("bgEff"); if (!d.value) { d.value = _plTodayIso(); bgEl("bgEffText").value = bgDmy(d.value); } bgEl("bgEditBar").style.display = bgCanEdit() ? "" : "none"; }, 0);
     if (name === "voucher") setTimeout(refreshVoucherStatus, 0);
     if (name === "edited_vouchers" && !isAdminUser()) { showToast("Chỉ tài khoản admin mới được xem phiếu đã chỉnh sửa.", true); return; }
     if (currentUser && !can(name, "xem")) { showToast("Bạn không có quyền vào mục này.", true); return; }
@@ -5876,6 +5877,8 @@
       orders: "Danh mục đơn hàng",
       import_voucher: "Nhập Kho",
       soanhang: "Soạn Hàng (theo phiếu nhập Yamaha)",
+      banggia: "Bảng giá",
+      congno: "Sổ công nợ Excel",
       quote: "Báo giá (không trừ kho)",
       nxt: "Báo cáo Nhập – Xuất – Tồn (NXT)",
       partners: "Danh bạ Khách sỉ & Công nợ",
@@ -6022,7 +6025,7 @@
     ["voucher", "Lập phiếu xuất"], ["orders", "Danh mục đơn hàng"], ["import_voucher", "Nhập kho"],
     ["soanhang", "Soạn hàng"], ["hangno", "Danh mục hàng nợ"], ["quote", "Báo giá"], ["payment", "Thanh toán"], ["hoadon", "Hóa đơn"],
     ["nxt", "Báo cáo NXT & Excel"], ["partners", "Khách sỉ & Công nợ"], ["inventory", "Tồn kho"],
-    ["stockcard", "Thẻ kho"], ["history", "Lịch sử phiếu"], ["daily_summary", "Tổng hợp phiếu"], ["internal", "Xuất nội bộ"]
+    ["stockcard", "Thẻ kho"], ["banggia", "Bảng giá"], ["history", "Lịch sử phiếu"], ["daily_summary", "Tổng hợp phiếu"], ["internal", "Xuất nội bộ"]
   ];
   const PQ_ACTS = [["xem", "Xem"], ["them", "Thêm"], ["sua", "Sửa"], ["xoa", "Xóa / Hủy"], ["in", "In, Excel"]];
   const PQ_SPECIALS = [
@@ -6046,6 +6049,7 @@
     nxt: { sua: ["saveBinInfo"], in: ["exportNxtToExcel", "exportNxtDailyToExcel", "exportMonthlyWorkbook"] },
     partners: { sua: ["savePartner"], xoa: ["deletePartner"], in: ["exportSinglePartnerDebtWorkbook", "exportAllActivePartnersDebtWorkbooks", "printDebtStatement"] },
     inventory: { in: ["exportInventoryToExcel"] },
+    banggia: { them: ["openBgAddPart"], sua: ["bgSave"], in: ["bgExport"] },
     stockcard: { in: ["exportStockCardToExcel"] },
     daily_summary: { in: ["printDailySummarySheet", "exportDailySummaryExcel"] },
     internal: { in: ["exportInternalExcel"] },
@@ -6083,7 +6087,6 @@
     return { xem: 1, them: w, sua: w, xoa: 0, in: w };
   }
   function can(tab, act) {
-    if (tab === "banggia") tab = "inventory"; // xem bảng giá đi theo quyền Tồn kho
     if (tab === "congno") tab = "partners";
     if (!currentUser) return false;
     if (isAdminUser() || tab === "home") return true;
@@ -6250,7 +6253,7 @@
       else { evMenuBtn.dataset.pqHidden = "1"; evMenuBtn.style.display = "none"; }
     }
     const btnOf = { voucher: "tabBtnVoucher", orders: "tabBtnOrders", import_voucher: "tabBtnImportVoucher", soanhang: "tabBtnSoanHang", hangno: "tabBtnHangNo",
-      quote: "tabBtnQuote", payment: "tabBtnPayment", nxt: "tabBtnNxt", partners: "tabBtnPartners", congno: "tabBtnCongNo", inventory: "tabBtnInventory",
+      banggia: "tabBtnBangGia", quote: "tabBtnQuote", payment: "tabBtnPayment", nxt: "tabBtnNxt", partners: "tabBtnPartners", congno: "tabBtnCongNo", inventory: "tabBtnInventory",
       stockcard: "tabBtnStockCard", history: "tabBtnHistory", daily_summary: "tabBtnDailySummary", internal: "tabBtnInternal", phanquyen: "tabBtnPhanQuyen", kiemke: "tabBtnKiemKe", hoadon: "tabBtnHoaDon" };
     Object.entries(btnOf).forEach(([tab, id]) => {
       const el = document.getElementById(id);
@@ -6292,8 +6295,8 @@
     const set = (tabs, arr) => tabs.forEach(t => { perms[t] = { xem: arr[0], them: arr[1], sua: arr[2], xoa: arr[3], in: arr[4] }; });
     const all = PQ_TABS.map(t => t[0]);
     if (role === "admin") { set(all, [1, 1, 1, 1, 1]); PQ_SPECIALS.forEach(([k]) => specials[k] = 1); }
-    else if (role === "kho") { set(all, [1, 0, 0, 0, 0]); set(["voucher", "import_voucher", "soanhang", "inventory", "stockcard"], [1, 1, 1, 0, 1]); set(["quote", "payment"], [0, 0, 0, 0, 0]); specials.chot_ton = 1; }
-    else if (role === "bh") { set(all, [0, 0, 0, 0, 0]); set(["voucher", "quote", "orders"], [1, 1, 1, 0, 1]); set(["inventory", "partners", "stockcard"], [1, 0, 0, 0, 0]); specials.sua_gia_tay = 1; }
+    else if (role === "kho") { set(all, [1, 0, 0, 0, 0]); set(["voucher", "import_voucher", "soanhang", "inventory", "stockcard", "banggia"], [1, 1, 1, 0, 1]); set(["quote", "payment"], [0, 0, 0, 0, 0]); specials.chot_ton = 1; }
+    else if (role === "bh") { set(all, [0, 0, 0, 0, 0]); set(["voucher", "quote", "orders"], [1, 1, 1, 0, 1]); set(["inventory", "partners", "stockcard", "banggia"], [1, 0, 0, 0, 0]); specials.sua_gia_tay = 1; }
     else if (role === "kt") { set(all, [1, 0, 0, 0, 1]); set(["hoadon", "payment", "partners", "nxt", "daily_summary", "internal", "history"], [1, 1, 1, 0, 1]); specials.sua_phieu_da_luu = 1; }
     else set(all, [1, 0, 0, 0, 0]);
     return { perms, specials };
@@ -25694,7 +25697,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     return Math.round(Number(String(document.getElementById(id)?.value || "").replace(/[^0-9]/g, "")) || 0);
   }
   function openAddPartPopup() {
-    ["apCode", "apName", "apRetail", "apDealer"].forEach(id => { const e = document.getElementById(id); if (e) e.value = ""; });
+    ["apCode", "apName", "apRetail", "apDealer", "apGroup", "apModel", "apType", "apSuper", "apBin", "apVat"].forEach(id => { const e = document.getElementById(id); if (e) e.value = ""; });
     const b = document.getElementById("btnApplyAddPart"); if (b) b.disabled = false;
     document.getElementById("addPartModal").style.display = "flex";
     setTimeout(() => document.getElementById("apCode")?.focus(), 50);
@@ -25702,6 +25705,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
   function closeAddPartPopup() {
     document.getElementById("addPartModal").style.display = "none";
   }
+  function openBgAddPart() { openAddPartPopup(); }
   async function applyAddPart() {
     if (!sb) return showToast("Chưa kết nối Supabase!", true);
     const code = String(document.getElementById("apCode").value || "").replace(/^'+/, "").trim().toUpperCase();
@@ -25711,7 +25715,11 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     if (!code) return showToast("Vui lòng nhập mã phụ tùng!", true);
     if (!name) return showToast("Vui lòng nhập tên phụ tùng!", true);
     if (retail <= 0) return showToast("Vui lòng nhập giá bán lẻ!", true);
-    if (dealer <= 0) return showToast("Vui lòng nhập giá đại lý!", true);
+    if (dealer <= 0) return showToast("Vui lòng nhập giá nhập (đại lý)!", true);
+    const txt = id => document.getElementById(id).value.trim();
+    const vatPct = parseFloat(txt("apVat").replace("%", "").replace(",", ".")) || 0, bin = txt("apBin");
+    if (vatPct < 0 || vatPct > 100) return showToast("VAT % phải từ 0 đến 100!", true);
+    const vat = vatPct / 100;   // DB lưu VAT dạng thập phân (8% = 0.08)
     const btn = document.getElementById("btnApplyAddPart");
     btn.disabled = true;
     try {
@@ -25724,10 +25732,14 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
       }
       const { error } = await sb.from("parts_master").insert([{
         part_code: code, part_name: name,
-        product_group: "", model_year: "", superseded_by: "", part_type: "",
-        vat: 0, retail_price: retail, wholesale_price: dealer
+        product_group: txt("apGroup"), model_year: txt("apModel"), superseded_by: txt("apSuper").toUpperCase(), part_type: txt("apType"),
+        vat, retail_price: retail, wholesale_price: dealer
       }]);
       if (error) throw new Error(error.message);
+      if (bin) {
+        const b = await sb.from("inventory").upsert({ part_code: code, bin_location: bin, updated_at: new Date().toISOString() }, { onConflict: "part_code" });
+        if (b.error) await uiConfirm(`Đã thêm mã ${code} nhưng CHƯA lưu được vị trí kệ: ${b.error.message}`);
+      }
       partsCacheMap.clear();
       try { partsIdxRefresh(); } catch (_) {}
       if (window._invFullMetaCache) window._invFullMetaCache.clear();
@@ -25736,6 +25748,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
       closeAddPartPopup();
       try { logAuditEvent("UPDATE_PRICE_LIST", `Thêm mã mới ${code} - ${name}: giá lẻ ${fmtNum(retail)}, giá đại lý ${fmtNum(dealer)}`); } catch (_) {}
       showToast(`✔ Đã thêm mã ${code} - ${name}`, false);
+      if (a1ActiveTab === "banggia") { document.getElementById("bgQuery").value = code; bgSearch(); }
     } catch (err) {
       btn.disabled = false;
       showToast("Lỗi thêm mã mới: " + err.message, true);
@@ -26117,7 +26130,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
   const BG_TEXT = ["part_name", "product_group", "model_year", "part_type", "superseded_by"];
   const BG_KEYS = [...BG_TEXT, "vat", "retail_price", "wholesale_price"];
   const bgBin = r => (Array.isArray(r.inventory) ? r.inventory[0] : r.inventory)?.bin_location || "";
-  const bgOrig = r => ({ ...Object.fromEntries(BG_TEXT.map(k => [k, String(r[k] ?? "")])), vat: Number(r.vat || 0), retail_price: Number(r.retail_price || 0), wholesale_price: Number(r.wholesale_price || 0) });
+  const bgOrig = r => ({ ...Object.fromEntries(BG_TEXT.map(k => [k, String(r[k] ?? "")])), vat: Math.round(Number(r.vat || 0) * 10000) / 100, retail_price: Number(r.retail_price || 0), wholesale_price: Number(r.wholesale_price || 0) });
   function bgDateTyped(id, el) {
     const d = el.value.replace(/\D/g, "").slice(0, 8);
     el.value = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join("/");
@@ -26185,7 +26198,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
         return `<td class="${isText ? "" : "num"}"><input style="${w};${bg ? "background:" + bg + ";color:#111" : ""}" value="${escapeHtml(show(nv))}" onchange="bgSet(${i},'${key}',this.value)"></td>`;
       };
       const t = v => `<td>${escapeHtml(String(v ?? ""))}</td>`;
-      return `<tr><td>${i + 1}</td><td><b>${escapeHtml(r.part_code)}</b></td>${cell("part_name", r.part_name)}${["product_group", "model_year", "part_type", "superseded_by"].map(k => cell(k, r[k] ?? "")).join("")}${t(bgBin(r))}${cell("vat", Number(r.vat || 0))}${cell("retail_price", p.retail)}${edit ? cell("wholesale_price", p.wholesale) : ""}<td>${hist.length ? bgDmy(hist[hist.length - 1].d) : ""}</td><td>${hist.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="bgHistory(${i})">Lịch sử</button>` : ""}</td></tr>`;
+      return `<tr><td>${i + 1}</td><td><b>${escapeHtml(r.part_code)}</b></td>${cell("part_name", r.part_name)}${["product_group", "model_year", "part_type", "superseded_by"].map(k => cell(k, r[k] ?? "")).join("")}${t(bgBin(r))}${cell("vat", bgOrig(r).vat)}${cell("retail_price", p.retail)}${edit ? cell("wholesale_price", p.wholesale) : ""}<td>${hist.length ? bgDmy(hist[hist.length - 1].d) : ""}</td><td>${hist.length ? `<button type="button" class="btn btn-outline btn-sm" onclick="bgHistory(${i})">Lịch sử</button>` : ""}</td></tr>`;
     }).join("") || `<tr><td colspan="13" style="text-align:center;padding:20px">Không tìm thấy mã nào.</td></tr>`;
     bgEl("bgCount").textContent = `${fmtNum(bgRows.length)} mã · ${fmtNum(bgEdit.size)} mã đang chờ lưu` + (at ? ` · đang xem giá ngày ${bgDmy(at)} (chỉ xem)` : "");
   }
@@ -26251,7 +26264,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
           const a = await sb.from("parts_price_log").upsert(row.log, { onConflict: "part_code,effective_date" });
           if (a.error) throw new Error(a.error.message);
         }
-        const patch = Object.fromEntries(BG_KEYS.filter(k => row.c[k] !== row.c.old[k]).map(k => [k, row.c[k] === "" ? null : row.c[k]]));
+        const patch = Object.fromEntries(BG_KEYS.filter(k => row.c[k] !== row.c.old[k]).map(k => [k, row.c[k] === "" ? null : k === "vat" ? row.c[k] / 100 : row.c[k]]));
         const b = await sb.from("parts_master").update(patch).eq("part_code", row.part_code);
         if (b.error) throw new Error(b.error.message);
         bgEdit.delete(row.part_code); done++;
@@ -26280,7 +26293,7 @@ create policy "parts_price_log_all" on parts_price_log for all using (true) with
     ws.addRow(["STT", "Mã phụ tùng", "Tên phụ tùng", "Nhóm", "Đời xe", "Loại", "Mã thay thế", "Vị trí", "VAT %", "Giá bán lẻ", ...(edit ? ["Giá nhập"] : [])]);
     bgRows.forEach((r, i) => {
       const p = at ? priceAtDate(r.part_code.toUpperCase(), at, r.retail_price, r.wholesale_price) : { retail: r.retail_price, wholesale: r.wholesale_price };
-      ws.addRow([i + 1, r.part_code, r.part_name || "", r.product_group || "", r.model_year || "", r.part_type || "", r.superseded_by || "", bgBin(r), Number(r.vat || 0), Number(p.retail || 0), ...(edit ? [Number(p.wholesale || 0)] : [])]);
+      ws.addRow([i + 1, r.part_code, r.part_name || "", r.product_group || "", r.model_year || "", r.part_type || "", r.superseded_by || "", bgBin(r), bgOrig(r).vat, Number(p.retail || 0), ...(edit ? [Number(p.wholesale || 0)] : [])]);
     });
     [7, 20, 45, 16, 14, 14, 18, 16, 8, 15, 15].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
     ws.getColumn(10).numFmt = ws.getColumn(11).numFmt = "#,##0";
