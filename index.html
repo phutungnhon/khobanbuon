@@ -8040,26 +8040,12 @@
     };
     const rich = (parts) => ({ richText: parts.map(([text, bold]) => ({ text, font: { name: FONT, size: 11, bold: !!bold } })) });
 
-    // 1-3: đầu phiếu (trái: kho, phải: số phiếu / ngày / thanh toán, QR ở cột H)
-    ws.mergeCells("A1:E1"); put("A1", shopName, { bold: true, size: 14 });
-    ws.mergeCells("A2:E2"); put("A2", shopAddr);
-    ws.mergeCells("A3:E3"); put("A3", shopPhone);
-    ws.mergeCells("F1:G1"); put("F1", rich([["Số phiếu: ", true], [code, false]]), { h: "right" });
-    ws.mergeCells("F2:G2"); put("F2", rich([["Ngày lập: ", true], [dmy, false]]), { h: "right" });
-    ws.mergeCells("F3:G3"); put("F3", rich([["Thanh toán: ", true], [payText, false]]), { h: "right" });
-    [1, 2, 3].forEach(r => { ws.getRow(r).height = 26; });
-    if (typeVal !== "EXPORT_SERVICE") {
-      try {
-        const imgId = wb.addImage({ base64: VOUCHER_QR_BASE64, extension: "png" });
-        ws.addImage(imgId, { tl: { col: 7.08, row: 0.1 }, ext: { width: 92, height: 92 } });
-      } catch (e) { console.warn("Không chèn được QR:", e); }
-    }
-    ["A", "B", "C", "D", "E", "F", "G", "H"].forEach(col => { ws.getCell(`${col}4`).border = { top: thin }; });
-    ws.getRow(4).height = 6;
-
-    // 5: tiêu đề
-    ws.mergeCells("A5:H5"); put("A5", title, { bold: true, size: 14, h: "center" });
-    ws.getRow(5).height = 26;
+    // 1-3: bỏ đầu phiếu (thu hẹp); 4: tiêu đề; 5: số phiếu, ngày lập
+    [1, 2, 3].forEach(r => { ws.getRow(r).height = 2; });
+    ws.mergeCells("A4:H4"); put("A4", title, { bold: true, size: 15, h: "center" });
+    ws.getRow(4).height = 28;
+    ws.mergeCells("A5:H5"); put("A5", rich([["Ngày lập: ", true], [dmy, false], ["      Số phiếu: ", true], [code, false]]), { h: "center" });
+    ws.getRow(5).height = 22;
 
     // 6-10: khung khách hàng (A:C) + bảng Phụ tùng / Nhớt-HC / Tổng (D:H)
     const infoLines = [
@@ -8178,7 +8164,10 @@
     ws.mergeCells(`E${r}:H${r}`); put(`E${r}`, "(Ký, ghi rõ họ tên)", { italic: true, h: "center", size: 10.5 });
     ws.pageSetup.printArea = `A1:H${r + 3}`;
 
-    const buf = await xlPolish(wb).xlsx.writeBuffer();
+    const polished = xlPolish(wb);
+    // Khung khách hàng: canh trái, thụt nhẹ (đặt sau xlPolish để không bị canh giữa lại)
+    for (let r = 6; r <= 10; r++) ws.getCell(`A${r}`).alignment = { horizontal: "left", vertical: "middle", indent: 1 };
+    const buf = await polished.xlsx.writeBuffer();
     const url = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     const link = document.createElement("a");
     link.href = url;
