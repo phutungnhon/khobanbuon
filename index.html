@@ -2364,13 +2364,10 @@
   .a1-sidebar.collapsed #cfgHeaderBtn::after{content:"⚙";font-size:16px}
   .a1-sidebar.collapsed #darkModeToggleBtn::after{content:"◐";font-size:16px}
 </style>
-<style id="vn-diacritics-fix">
-  /* Chừa đủ chỗ cho dấu chồng (Ồ, Ế, Ữ...) ở phần đầu phiếu xuất */
+<style id="voucher-head-height">
   #pane-voucher #vHeadRow input:not([type=hidden]), #pane-voucher #vHeadRow select, #pane-voucher #vPartnerSelect {
-    height:44px !important; padding-top:0 !important; padding-bottom:0 !important; line-height:normal !important; font-size:15px !important; }
-  #pane-voucher #vHeadRow .v-date-btn, #pane-voucher #btnSavePartnerCk { height:44px !important; }
-  #pane-voucher #vHeadRow label { line-height:22px !important; height:22px !important; }
-  .a1-breadcrumb, .a1-breadcrumb span { line-height:1.7 !important; overflow:visible !important; }
+    height:48px !important; padding-top:0 !important; padding-bottom:0 !important; line-height:normal !important; font-size:15px !important; }
+  #pane-voucher #vHeadRow .v-date-btn, #pane-voucher #btnSavePartnerCk { height:48px !important; }
 </style>
 </head>
 <body>
@@ -8343,6 +8340,13 @@
       || findPartnerByInputName(document.getElementById("vPartnerSelect")?.value)
       || findPartnerByInputName(pName);
 
+    // Ô tên chỉ lệch dấu so với danh mục (cùng MSKH) -> lấy đúng tên có dấu trong danh mục
+    const inp = document.getElementById("vPartnerSelect");
+    const noMark = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").trim().toLowerCase();
+    if (found?.name && inp && document.activeElement !== inp && inp.value !== found.name && noMark(inp.value) === noMark(found.name)) {
+      inp.value = found.name;
+      const hp = document.getElementById("vPartner"); if (hp) hp.value = found.name;
+    }
     document.getElementById("metaCustName").textContent = (found?.name || pName) || "Khách lẻ";
     const mskhBadge = document.getElementById("metaCustMskhBadge");
     if (mskhBadge) {
