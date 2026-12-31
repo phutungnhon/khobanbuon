@@ -5072,6 +5072,9 @@
       <label>Chọn file Excel (.xlsx, .xls, .csv)</label>
       <input type="file" id="resetStockExcelFile" accept=".xlsx,.xls,.csv" />
     </div>
+    <label style="display:flex; gap:8px; align-items:center; margin:4px 0 12px; cursor:pointer;">
+      <input type="checkbox" id="resetStockClearBin" /> Ô vị trí trống = xóa vị trí cũ (chỉ mã có trong file)
+    </label>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeResetStockFromExcelPopup()">Hủy</button>
       <button class="btn btn-primary" id="btnConfirmResetStockExcel" onclick="submitResetStockFromExcelPopup()">✓ Cập nhật tồn kho</button>
@@ -24681,6 +24684,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     setPairDateIso("resetStockDateIso", "resetStockDateDisp", iso);
     const fInp = document.getElementById("resetStockExcelFile");
     if (fInp) fInp.value = "";
+    const cb = document.getElementById("resetStockClearBin"); if (cb) cb.checked = false;
     const m = document.getElementById("resetStockExcelModal");
     if (m) m.style.display = "flex";
   }
@@ -24829,12 +24833,15 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           updated_at: nowIso
         };
         if (it.bin_location) obj.bin_location = it.bin_location;
+        else if (document.getElementById("resetStockClearBin")?.checked) obj.bin_location = "";
         return obj;
       });
-      for (let i = 0; i < invUpserts.length; i += 300) {
-        const chunk = invUpserts.slice(i, i + 300);
-        const { error: uErr } = await sb.from("inventory").upsert(chunk, { onConflict: "part_code" });
-        if (uErr) throw new Error(uErr.message);
+      // Ghi riêng dòng có / không có cột vị trí: nếu trộn chung, Supabase tự điền null và xóa mất vị trí cũ
+      for (const group of [invUpserts.filter(o => "bin_location" in o), invUpserts.filter(o => !("bin_location" in o))]) {
+        for (let i = 0; i < group.length; i += 300) {
+          const { error: uErr } = await sb.from("inventory").upsert(group.slice(i, i + 300), { onConflict: "part_code" });
+          if (uErr) throw new Error(uErr.message);
+        }
       }
 
       // Sau khi ghi mốc chốt ngày được chọn (vd 31/10 23:59:00), tính lại tồn kho hiện tại = Tồn chốt + Nhập sau mốc - Xuất sau mốc
@@ -25132,6 +25139,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     setPairDateIso("resetStockDateIso", "resetStockDateDisp", iso);
     const fInp = document.getElementById("resetStockExcelFile");
     if (fInp) fInp.value = "";
+    const cb = document.getElementById("resetStockClearBin"); if (cb) cb.checked = false;
     const m = document.getElementById("resetStockExcelModal");
     if (m) m.style.display = "flex";
   }
