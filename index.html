@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 390</title>
+  <title>KHO PT SỈ NHƠN - Ver 395</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -607,9 +607,11 @@
     .row-cancelled td { opacity: 0.6; text-decoration: line-through; }
     .row-cancelled td:last-child, .row-cancelled td:nth-child(5) { text-decoration: none; }
     .p-header { display: flex; justify-content: space-between; border-bottom: 1.5px solid #000; padding-bottom: 6px; margin-bottom: 8px; }
-    .p-shop-name { font-size: 14px; font-weight: bold; text-transform: uppercase; }
-    .p-shop-sub { font-size: 9.5px; }
-    .p-voucher-meta { text-align: right; font-size: 11.5px; }
+    .p-shop-name { font-size: 18px; font-weight: bold; text-transform: uppercase; }
+    .p-shop-sub { font-size: 12px; }
+    /* v394: A4 dọc - tên phụ tùng dài thì xuống dòng, không bị cắt "..." */
+    #printSheet.a4portrait .p-table-main td.p-one-line { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; word-break: break-word; font-size: 12.5px !important; line-height: 1.2; }
+    .p-voucher-meta { text-align: right; font-size: 14px; }
     .p-title { text-align: center; font-size: 16px; font-weight: bold; text-transform: uppercase; margin: 4px 0 2px; }
     .p-date { text-align: center; font-style: italic; font-size: 11.5px; margin-bottom: 8px; }
     .p-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-bottom: 8px; font-size: 12px; }
@@ -2375,7 +2377,13 @@
   /* khung hẹp: dòng chấm tự co lại, Mức CK luôn hiện đủ */
   #printSheet .p-box-row { display:flex; align-items:baseline; gap:4px; flex:0 1 auto; min-width:0; }
   #printSheet .p-box-row .p-box-blank { flex:0 1 auto; width:170px; min-width:24px !important; }
-  #printSheet:not(.a4landscape) .p-box-row .p-box-blank { width:113px; }
+  #printSheet:not(.a4landscape) .p-box-row .p-box-blank { width:170px; }
+</style>
+<style id="print-big-money">
+  /* số tiền lớn: bảng Doanh thu được đủ bề rộng, tiêu đề không bị xếp dọc */
+  #printSheet .p-sumgrid { grid-template-columns:minmax(0,1fr) minmax(max-content,1.25fr) !important; }
+  #printSheet .p-sumgrid table th, #printSheet .p-sumgrid table td { white-space:nowrap !important; word-break:keep-all !important; padding-left:4px !important; padding-right:4px !important; }
+  #printSheet.portrait .p-sumgrid table th, #printSheet.portrait .p-sumgrid table td { font-size:11px !important; }
 </style>
 </head>
 <body>
@@ -2510,7 +2518,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 390</span>
+        <span>KHO PT SỈ NHƠN - Ver 395</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -2795,13 +2803,13 @@
         <!-- KHỐI THÔNG TIN KHÁCH & BẢNG TỔNG HỢP KIỂU MẪU EXCEL -->
         <div class="sheet-top-banner" style="margin:8px 0 10px 0;">
           <div class="cust-meta-box" style="padding:6px 10px; line-height:1.4;">
-            <div class="cust-meta-row" style="justify-content:space-between; gap:8px;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">CH:</span><span id="metaCustName" style="font-weight:700;">Khách lẻ</span></span><span id="metaCustMskhBadge" style="font-family:Consolas,monospace; font-weight:700; color:var(--primary); font-size:12px;"></span></div>
+            <div class="cust-meta-row" style="justify-content:space-between; gap:8px;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">CH:</span><span id="metaCustName" style="font-weight:700;">Khách lẻ</span> <span id="metaCustMskhBadge" style="font-family:Consolas,monospace; font-weight:700; color:var(--primary); font-size:12px;"></span></span><span style="flex:none;"><span class="cust-meta-lbl" style="display:inline-block; min-width:auto; margin-right:4px;">Mức CK:</span><strong id="metaCustCk" style="color:var(--primary);">0%</strong></span></div>
             <div class="cust-meta-row" style="justify-content:space-between; gap:10px;">
               <span><span class="cust-meta-lbl" style="display:inline; min-width:0;">Đ.T:</span> <span id="metaCustPhone">—</span></span>
               <span><span class="cust-meta-lbl" style="display:inline; min-width:0;">TỈNH:</span> <span id="metaCustProv">—</span></span>
             </div>
             <div class="cust-meta-row"><span class="cust-meta-lbl">Đ.C:</span><span id="metaCustAddr">—</span></div>
-            <div class="cust-meta-row" style="justify-content:space-between; align-items:center;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span><input type="text" id="vBoxManual" maxlength="12" autocomplete="off" placeholder="" oninput="onBoxManualInput()" title="Gõ số thùng khi cần (để trống = tự lấy theo mã thùng của hàng)" style="width:180px; height:24px; padding:1px 6px; font-size:13px; font-weight:700; text-align:center; margin:0 4px 0 0;" /><span id="metaBoxSummary" style="white-space:pre;">Thùng</span></span><span><span class="cust-meta-lbl" style="display:inline-block; min-width:auto; margin-right:4px;">Mức CK:</span><strong id="metaCustCk" style="color:var(--primary);">0%</strong></span></div>
+            <div class="cust-meta-row" style="justify-content:space-between; align-items:center;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span><input type="text" id="vBoxManual" maxlength="12" autocomplete="off" placeholder="" oninput="onBoxManualInput()" title="Gõ số thùng khi cần (để trống = tự lấy theo mã thùng của hàng)" style="width:180px; height:24px; padding:1px 6px; font-size:13px; font-weight:700; text-align:center; margin:0 4px 0 0;" /><span id="metaBoxSummary" style="white-space:pre;">Thùng</span></span></div>
           </div>
 
           <div>
@@ -3944,6 +3952,7 @@
             <span id="ordTotalDebtBadge" class="is-debt" title="Chỉ tính đơn bán cho khách, không tính đơn nội bộ">Công nợ: 0 đ</span>
             <span id="ordersPendingBadge">Đã lưu: 0</span>
             <span id="ordersDoneBadge">Đã chuyển hàng: 0</span>
+            <span id="ordReturnBadge" class="is-debt" style="display:none;" title="Phiếu khách trả lại đang hiển thị (không trừ vào Phụ Tùng Xuất và Công nợ ở đây)">NHTL: 0 đ</span>
           </div>
           <button class="btn btn-primary btn-sm" id="btnBulkTransfer" onclick="transferSelectedOrders()" disabled>Chuyển hàng đã chọn (0)</button>
           <button class="btn btn-outline btn-sm" onclick="resetOrdersTab()">Tạo lại</button>
@@ -3978,6 +3987,8 @@
             <option value="DELETED">Đã xóa (7 ngày)</option>
           </select>
         </div>
+        <label style="display:inline-flex; align-items:center; gap:5px; margin:0; height:34px; cursor:pointer; font-weight:700; color:#b91c1c;" title="Hiện thêm phiếu Nhập hàng trả lại (NHTL) cùng các đơn đã chọn">
+          <input type="checkbox" id="ordShowReturns" checked onchange="onOrdReturnsToggle()" /> NHTL</label>
         <button type="button" class="btn btn-outline" onclick="exportOrdersCatalogExcel()" title="Tải Excel các đơn đang hiển thị sau khi Truy xuất (theo đúng bộ lọc Số đơn / Khách / Tình trạng)">Xuất Excel</button>
         <button style="margin-left:auto;" type="button" class="btn btn-primary" id="btnRunOrders" onclick="loadOrdersCatalog()">Truy xuất</button>
       </div>
@@ -8056,21 +8067,15 @@
     ws.getRow(5).height = 22;
 
     // 6-10: khung khách hàng (A:C) + bảng Phụ tùng / Nhớt-HC / Tổng (D:H)
-    const infoLines = [
-      rich([["CH: ", true], [`${info.name || partner}`, false]]),
-      rich([["Đ.T: ", true], [info.phone || "—", false]]),
-      rich([["TỈNH: ", true], [info.province || "—", false]]),
-      rich([["Đ.C: ", true], [info.address || "—", false]]),
-      rich([["Số Thùng: ", true], [buildBoxText(items, getManualBoxText()) || "      Thùng", false], ["      Mức CK: ", true], [`${ckPct}%`, false]])
-    ];
-    infoLines.forEach((v, k) => {
-      const r = 6 + k;
-      ws.mergeCells(`A${r}:C${r}`);
-      put(`A${r}`, v, {});
-      ws.getRow(r).height = 22;
-    });
-    for (let r = 6; r <= 10; r++) {
-      const t = r === 6 ? thin : undefined, b = r === 10 ? thin : undefined;
+    const infoRight = { h: "right" };
+    ws.mergeCells("A6:B6"); put("A6", rich([["CH: ", true], [`${info.name || partner}`, true]]), {}); put("C6", rich([["Mức CK: ", true], [`${ckPct}%`, false]]), infoRight);
+    ws.mergeCells("A7:B7"); put("A7", rich([["Đ.T: ", true], [info.phone || "—", false]]), {}); put("C7", rich([["TỈNH: ", true], [info.province || "—", false]]), infoRight);
+    ws.mergeCells("A8:C8"); put("A8", rich([["Đ.C: ", true], [info.address || "—", false]]), {});
+    ws.mergeCells("A9:C9"); put("A9", rich([["Số Thùng: ", true], [buildBoxText(items, getManualBoxText()) || "      Thùng", false]]), {});
+    [6, 7, 8, 9].forEach(r => { ws.getRow(r).height = 22; });
+    ws.getRow(10).height = 2;
+    for (let r = 6; r <= 9; r++) {
+      const t = r === 6 ? thin : undefined, b = r === 9 ? thin : undefined;
       ws.getCell(`A${r}`).border = { left: thin, top: t, bottom: b };
       ws.getCell(`B${r}`).border = { top: t, bottom: b };
       ws.getCell(`C${r}`).border = { right: thin, top: t, bottom: b };
@@ -13753,62 +13758,36 @@ async function loadPartnersDebtSummary() {
       ws.getCell("A4").alignment = { horizontal: "center", vertical: "middle" };
       ws.getRow(4).height = 24;
 
-      // ----- KHỐI THÔNG TIN KHÁCH (A5:D9) & BẢNG TỔNG HỢP (E5:H8) -----
+      // ----- KHỐI THÔNG TIN KHÁCH (A5:D8) & BẢNG TỔNG HỢP (E5:H8) -----
       const itemCkFound = sortedItems.find(it => !it.manual_price && Number(it.discount_pct || 0) > 0)?.discount_pct;
       const vCkPct = itemCkFound !== undefined ? Number(itemCkFound) : ckPct;
-      const infoLines = [
-        ["CH: ", storeName || "Khách lẻ"],
-        ["Đ.T: ", phone || "—"],
-        ["TỈNH: ", prov || "—"],
-        ["Đ.C: ", addr || "—"]
-      ];
-      infoLines.forEach(([lbl, val], idx) => {
-        const r = 5 + idx;
-        ws.mergeCells(`A${r}:D${r}`);
-        const cell = ws.getCell(`A${r}`);
-        cell.value = {
-          richText: [
-            { text: lbl, font: { name: FONT, size: 10.5, bold: true } },
-            { text: val, font: { name: FONT, size: 10.5 } }
-          ]
-        };
-        cell.alignment = { horizontal: "left", vertical: "middle" };
+      const infoCell = (range, lbl, val, align, bold) => {
+        ws.mergeCells(range);
+        const cell = ws.getCell(range.split(":")[0]);
+        cell.value = { richText: [
+          { text: lbl, font: { name: FONT, size: 10.5, bold: true } },
+          { text: val, font: { name: FONT, size: bold ? 12 : 10.5, bold: !!bold } }
+        ] };
+        cell.alignment = { horizontal: align || "left", vertical: "middle", shrinkToFit: true };
+      };
+      infoCell("A5:B5", "CH: ", storeName || "Khách lẻ", "left", true);
+      infoCell("C5:D5", "Mức CK: ", `${vCkPct}%`, "right");
+      infoCell("A6:B6", "Đ.T: ", phone || "—");
+      infoCell("C6:D6", "TỈNH: ", prov || "—", "right");
+      infoCell("A7:D7", "Đ.C: ", addr || "—");
+      infoCell("A8:D8", "Số Thùng: ", boxText);
+      for (let r = 5; r <= 8; r++) {
         for (let c = 1; c <= 4; c++) {
           const b = {};
-          if (idx === 0) b.top = thinB;
+          if (r === 5) b.top = thinB;
+          if (r === 8) b.bottom = thinB;
           if (c === 1) b.left = thinB;
           if (c === 4) b.right = thinB;
           ws.getCell(r, c).border = b;
         }
-        ws.getRow(r).height = 19;
-      });
-
-      // Dòng 9: Số Thùng bên trái (A9:B9) & Mức CK bên phải (C9:D9)
-      ws.mergeCells("A9:B9");
-      ws.getCell("A9").value = {
-        richText: [
-          { text: "Số Thùng: ", font: { name: FONT, size: 10.5, bold: true } },
-          { text: boxText, font: { name: FONT, size: 10.5 } }
-        ]
-      };
-      ws.getCell("A9").alignment = { horizontal: "left", vertical: "middle" };
-
-      ws.mergeCells("C9:D9");
-      ws.getCell("C9").value = {
-        richText: [
-          { text: "Mức CK: ", font: { name: FONT, size: 10.5, bold: true } },
-          { text: `${vCkPct}%`, font: { name: FONT, size: 10.5, bold: true } }
-        ]
-      };
-      ws.getCell("C9").alignment = { horizontal: "right", vertical: "middle" };
-
-      for (let c = 1; c <= 4; c++) {
-        const b = { bottom: thinB };
-        if (c === 1) b.left = thinB;
-        if (c === 4) b.right = thinB;
-        ws.getCell(9, c).border = b;
       }
-      ws.getRow(9).height = 19;
+      [6, 7, 8].forEach(r => { ws.getRow(r).height = 19; });
+      ws.getRow(9).height = 6;
 
       // Bảng tổng hợp bên phải (E5:H8)
       const setSumCell = (addrCell, val, o) => {
@@ -14969,6 +14948,13 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       </table>`;
   }
 
+  // v395: khung khách hàng - dòng 1: CH + Mức CK, dòng 2: Đ.T + TỈNH
+  function printCustTopRows(name, ck, phone, prov, nameSize) {
+    const row = 'style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"';
+    return `<div ${row}><span style="min-width:0; overflow-wrap:anywhere; font-size:${nameSize}px;"><strong>CH: ${escapeHtml(name)}</strong></span>${ck === null ? "" : `<span style="flex:none;"><strong>Mức CK:</strong> ${ck}%</span>`}</div>
+          <div ${row}><span style="white-space:nowrap;"><strong>Đ.T:</strong> ${escapeHtml(phone)}</span><span style="min-width:0; text-align:right;"><strong>TỈNH:</strong> ${escapeHtml(prov)}</span></div>`;
+  }
+
   async function openPrintModal(v, mode = "DEBT") {
     currentPrintVoucher = v;
     currentPrintMode = mode || "DEBT";
@@ -15098,10 +15084,12 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           const tRev = pRev + mRev;
           return `
             <div style="display:grid; grid-template-columns: 1.05fr 1.25fr; gap: 10px; margin: 4px 0 8px; align-items: stretch;">
-              <div style="border:1px solid #333; padding:5px 8px; font-size:11px; line-height:1.5; overflow:hidden; display:flex; flex-direction:column; justify-content:center;">
-                <div class="p-one-line"><strong>CH:</strong> ${escapeHtml(displayPartnerName)}</div>
-                <div class="p-one-line"><strong>Đ.T:</strong> ${escapeHtml(custPhone)}</div>
-                <div class="p-one-line"><strong>TỈNH:</strong> ${escapeHtml(custProv)}</div>
+              <div style="border:1px solid #333; padding:5px 8px; font-size:14px; line-height:1.5; overflow:hidden; display:flex; flex-direction:column; justify-content:center; min-width:0;">
+                ${printCustTopRows(displayPartnerName, (() => {
+                  const ck = (v.items || []).find(it => !it.manual_price && Number(it.discount_pct || 0) > 0)?.discount_pct;
+                  return Number(v.discount_pct ?? ck ?? resolvedP.partner?.default_discount_pct ?? 0);
+                })(), custPhone, custProv, 16.5)}
+                <div style="overflow-wrap:anywhere;"><strong>Đ.C:</strong> ${escapeHtml(custAddr)}</div>
               </div>
               <div>
                 <table class="p-table" style="margin-bottom:0; border:1.5px solid #475569;">
@@ -15248,13 +15236,11 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         return `
       <div class="p-title">${showDiscountMode ? (v.tx_type === "RETURN_CUSTOMER" ? "PHIẾU NHẬP HÀNG TRẢ LẠI" : "PHIẾU XUẤT KHO") : (v.tx_type === "RETURN_CUSTOMER" ? "BẢNG KÊ HÀNG TRẢ LẠI" : "BẢNG KÊ DOANH THU PHIẾU XUẤT KHO")}</div>
 
-      <div style="display:grid; grid-template-columns: 1.05fr 1.25fr; gap: 10px; margin: 6px 0 8px;">
-        <div style="border:1px solid #333; padding:5px 8px; font-size:13.5px; line-height:1.45; overflow:hidden;">
-          <div class="p-one-line"><strong>CH:</strong> ${escapeHtml(displayPartnerName)}</div>
-          <div class="p-one-line"><strong>Đ.T:</strong> ${escapeHtml(custPhone)}</div>
-          <div class="p-one-line"><strong>TỈNH:</strong> ${escapeHtml(custProv)}</div>
+      <div class="p-sumgrid" style="display:grid; grid-template-columns: 1.05fr 1.25fr; gap: 10px; margin: 6px 0 8px;">
+        <div style="border:1px solid #333; padding:5px 8px; font-size:13.5px; line-height:1.45; overflow:hidden; display:flex; flex-direction:column;">
+          ${printCustTopRows(displayPartnerName, showDiscountMode ? ckPctDisplay : null, custPhone, custProv, 15.5)}
           <div class="p-one-line"><strong>Đ.C:</strong> ${escapeHtml(custAddr)}</div>
-          <div class="p-one-line" style="display:flex; justify-content:space-between; gap:8px;"><span class="p-box-row"><strong>Số Thùng:</strong> ${boxSummary}</span>${showDiscountMode ? `<span style="flex:none;"><strong>Mức CK:</strong> ${ckPctDisplay}%</span>` : ""}</div>
+          <div class="p-one-line" style="margin-top:auto; flex:none;"><span class="p-box-row"><strong>Số Thùng:</strong> ${boxSummary}</span></div>
         </div>
         <div>
           <table class="p-table" style="margin-bottom:0; border:1.5px solid #475569;">
@@ -16335,10 +16321,10 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       </div>
       <div class="sheet-top-banner" style="margin:8px 0 10px 0;">
         <div class="cust-meta-box" style="padding:6px 10px; line-height:1.4;">
-          <div class="cust-meta-row" style="justify-content:space-between; gap:8px;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">CH:</span><span style="font-weight:700;">${escapeHtml(rp.name || v.partner_name || "Khách lẻ")}</span></span><span style="font-family:Consolas,monospace; font-weight:700; color:var(--primary);">${rp.mskh ? "MSKH: " + escapeHtml(rp.mskh) : ""}</span></div>
+          <div class="cust-meta-row" style="justify-content:space-between; gap:8px;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">CH:</span><span style="font-weight:700;">${escapeHtml(rp.name || v.partner_name || "Khách lẻ")}</span> <span style="font-family:Consolas,monospace; font-weight:700; color:var(--primary);">${rp.mskh ? "MSKH: " + escapeHtml(rp.mskh) : ""}</span></span><span style="flex:none; font-weight:700; color:var(--primary);">Mức CK: ${ckPct}%</span></div>
           <div class="cust-meta-row" style="justify-content:space-between; gap:10px;"><span><span ${lbl}>Đ.T:</span> ${escapeHtml(rp.phone || v.partner_phone || "—")}</span><span><span ${lbl}>TỈNH:</span> ${escapeHtml(rp.province || "—")}</span></div>
           <div class="cust-meta-row"><span class="cust-meta-lbl">Đ.C:</span><span>${escapeHtml(rp.address || "—")}</span></div>
-          <div class="cust-meta-row" style="justify-content:space-between;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span>${escapeHtml(boxTxt)}</span><span style="font-weight:700; color:var(--primary);">Mức CK: ${ckPct}%</span></div>
+          <div class="cust-meta-row" style="justify-content:space-between;"><span><span class="cust-meta-lbl" style="display:inline-block; min-width:68px;">Số Thùng:</span>${escapeHtml(boxTxt)}</span></div>
         </div>
         <div>${sumTbl}</div>
       </div>
@@ -18137,6 +18123,8 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   function resetOrdersTab() {
     ["ordFromDate", "ordToDate", "ordFromDateDisplay", "ordToDateDisplay", "ordCodeSearch", "ordCustSearch"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
     const sel = document.getElementById("ordStatusFilter"); if (sel) sel.value = "SAVED";
+    const rt = document.getElementById("ordShowReturns"); if (rt) rt.checked = true;
+    const rtb = document.getElementById("ordReturnBadge"); if (rtb) rtb.style.display = "none";
     ordersList = [];
     window._ordersQueried = false;
     initOrdersTab();
@@ -18184,7 +18172,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (Array.isArray(items) && items.length) {
       v.items = items; v._lite = false;
       v._calc_revenue = computeVoucherRevenue(v);
-      v._grand = computeVoucherGrandLikeForm(v);
+      v._grand = v._isReturn ? computeVoucherNetRounded(v) : computeVoucherGrandLikeForm(v);
       v.items = undefined; v._lite = true;
     }
     v._itemsReady = true;
@@ -18223,6 +18211,25 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         })));
         if (!data || data.length < 1000) break;
       }
+      // v391: ô NHTL được tích -> tải thêm phiếu khách trả lại (RETURN_CUSTOMER và phiếu nhập có ghi chú "Khách trả lại")
+      const wantReturns = !!document.getElementById("ordShowReturns")?.checked;
+      if (wantReturns) {
+        for (let off = 0; off < 10000; off += 1000) {
+          let q = sb.from("stock_vouchers")
+            .select("voucher_code, tx_type, partner_name, partner_phone, note, payment_status, discount_amount, total_amount, created_at, status, created_by")
+            .in("tx_type", ["RETURN_CUSTOMER", "IMPORT"])
+            .neq("status", "CANCELLED");
+          if (fromVal) q = q.gte("created_at", new Date(fromVal + "T00:00:00+07:00").toISOString());
+          if (toVal) q = q.lte("created_at", new Date(toVal + "T23:59:59.999+07:00").toISOString());
+          const { data, error } = await q.order("created_at", { ascending: false }).range(off, off + 999);
+          if (error) throw new Error(error.message);
+          all = all.concat((data || [])
+            .filter(r => r.tx_type === "RETURN_CUSTOMER" || isCustomerReturnNote(r.note))
+            .map(r => ({ ...r, _lite: true, _isReturn: true, _calc_revenue: Math.abs(Number(r.total_amount || 0) + Number(r.discount_amount || 0)) })));
+          if (!data || data.length < 1000) break;
+        }
+      }
+      window._ordReturnsLoaded = wantReturns;
       // v340: không tải dòng hàng của cả khoảng ngày nữa; renderOrdersTable() chỉ tải dòng hàng của các đơn đang hiển thị theo bộ lọc Tình trạng (và nhớ lại trong phiên)
       await loadPickedMarks(all);
       ordersList = all;
@@ -18234,6 +18241,11 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   }
   // v269: sắp xếp danh mục đơn hàng theo Ngày lưu / Số đơn hàng (bấm tiêu đề cột, bấm lại để đảo chiều)
   let _ordSort = { key: "date", dir: "desc" };
+  function onOrdReturnsToggle() {
+    const on = document.getElementById("ordShowReturns")?.checked;
+    if (on && window._ordersQueried && !window._ordReturnsLoaded) return loadOrdersCatalog();
+    renderOrdersTable();
+  }
   function setOrdersSort(key) {
     if (_ordSort.key === key) _ordSort.dir = _ordSort.dir === "asc" ? "desc" : "asc";
     else _ordSort = { key, dir: key === "date" ? "desc" : "asc" };
@@ -18247,10 +18259,10 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       const val = v => {
         if (_ordSort.key === "customer") return String(v.partner_name || "Khách lẻ").trim();
         if (_ordSort.key === "note") return String(v.note || "").trim();
-        if (_ordSort.key === "revenue") return Number(computeVoucherRevenue(v) || 0);
-        if (_ordSort.key === "total") return Number(ordGrand(v) || 0);
+        if (_ordSort.key === "revenue") return (v._isReturn ? -1 : 1) * Number(computeVoucherRevenue(v) || 0);
+        if (_ordSort.key === "total") return (v._isReturn ? -1 : 1) * Number(ordGrand(v) || 0);
         if (_ordSort.key === "picked") return v.da_soan ? 1 : 0;
-        return isSavedPending(v) ? "Đã lưu" : "Đã chuyển hàng";
+        return v._isReturn ? "Trả hàng" : isSavedPending(v) ? "Đã lưu" : "Đã chuyển hàng";
       };
       return cmpSortValues(val(a), val(b), _ordSort.dir === "asc" ? 1 : -1) || (tb - ta);
     }
@@ -18443,11 +18455,14 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       if (custKw && !`${v.partner_name || ""} ${v.partner_phone || ""}`.toLowerCase().includes(custKw)) return false;
       return true;
     });
-    const pendCnt = filteredBySearch.filter(isSavedPending).length;
+    const showReturns = !!document.getElementById("ordShowReturns")?.checked;
+    const exportsOnly = filteredBySearch.filter(v => !v._isReturn);
+    const pendCnt = exportsOnly.filter(isSavedPending).length;
     const pb = document.getElementById("ordersPendingBadge"), db = document.getElementById("ordersDoneBadge");
     if (pb) pb.textContent = `Đã lưu: ${pendCnt}`;
-    if (db) db.textContent = `Đã chuyển hàng: ${filteredBySearch.length - pendCnt}`;
+    if (db) db.textContent = `Đã chuyển hàng: ${exportsOnly.length - pendCnt}`;
     const rows = filteredBySearch.filter(v => {
+      if (v._isReturn) return showReturns;   // NHTL theo ô tích, không phụ thuộc Tình trạng
       const pend = isSavedPending(v);
       if (st === "SAVED" && !pend) return false;
       if (st === "DONE" && pend) return false;
@@ -18467,13 +18482,21 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }
     // v300: tổng theo TẤT CẢ đơn đang hiển thị, kể cả đơn Đã lưu (chưa chuyển hàng) -> tạm tính
     const rb = document.getElementById("ordTotalRevBadge"), nb = document.getElementById("ordTotalDebtBadge");
-    if (rb) rb.textContent = `Phụ Tùng Xuất: ${fmtNum(rows.reduce((t, v) => t + computeVoucherRevenue(v) + (isInternalExportType(String(v.tx_type || "")) ? ordGrand(v) : 0), 0))} đ`;
-    if (nb) nb.textContent = `Công nợ: ${fmtNum(rows.filter(v => !isInternalExportType(String(v.tx_type || ""))).reduce((t, v) => t + ordGrand(v), 0))} đ`;
+    const saleRows = rows.filter(v => !v._isReturn), retRows = rows.filter(v => v._isReturn);
+    const rtb = document.getElementById("ordReturnBadge");
+    if (rtb) {
+      rtb.style.display = showReturns ? "" : "none";
+      const retSum = retRows.reduce((t, v) => t + ordGrand(v), 0);
+      rtb.textContent = `NHTL (${retRows.length}): ${retSum ? "-" : ""}${fmtNum(retSum)} đ`;
+    }
+    if (rb) rb.textContent = `Phụ Tùng Xuất: ${fmtNum(saleRows.reduce((t, v) => t + computeVoucherRevenue(v) + (isInternalExportType(String(v.tx_type || "")) ? ordGrand(v) : 0), 0))} đ`;
+    if (nb) nb.textContent = `Công nợ: ${fmtNum(saleRows.filter(v => !isInternalExportType(String(v.tx_type || ""))).reduce((t, v) => t + ordGrand(v), 0))} đ`;
     if (!rows.length) {
       body.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:22px;">Không có đơn hàng nào phù hợp bộ lọc.</td></tr>`;
       return;
     }
     body.innerHTML = rows.map((v, i) => {
+      if (v._isReturn) return ordReturnRowHtml(v, i);
       const pend = isSavedPending(v);
       const encoded = encodeURIComponent(JSON.stringify(v));
       const code = escapeHtml(v.voucher_code || "");
@@ -18510,6 +18533,26 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     }).join("");
     updateOrdersSelectionUi();
   }
+  function ordReturnRowHtml(v, i) {
+    const encoded = encodeURIComponent(JSON.stringify(v));
+    const code = escapeHtml(v.voucher_code || "");
+    const neg = n => `${n ? "-" : ""}${fmtNum(Math.abs(n))} đ`;
+    return `<tr style="background:#fef2f2;">
+        <td></td>
+        <td style="text-align:center;">${i + 1}</td>
+        <td style="cursor:pointer;" title="Bấm để sửa ngày" onclick="ordQuickEdit('${encoded}', this, 'date')">${fmtDateOnly(v.created_at)}</td>
+        <td class="code" style="cursor:pointer; color:#b91c1c;" title="Bấm để sửa số phiếu" onclick="ordQuickEdit('${encoded}', this, 'code')">${escapeHtml(cleanCode(v.voucher_code))}</td>
+        <td style="cursor:pointer;" title="Bấm để xem chi tiết phiếu" onclick="openVoucherView('${encoded}')">${escapeHtml(v.partner_name || "Khách lẻ")}</td>
+        <td>${escapeHtml(v.note || "")}</td>
+        <td class="num" style="color:#b91c1c;">${neg(computeVoucherRevenue(v))}</td>
+        <td class="num" style="font-weight:700; color:#b91c1c;">${neg(ordGrand(v))}</td>
+        <td><span style="white-space:nowrap; color:#b91c1c; font-weight:700;">● Trả hàng</span></td>
+        <td></td>
+        <td style="text-align:center; white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="editVoucherFromHistory('${encoded}')">Sửa</button>
+          <button class="btn btn-outline btn-sm ord-sec" onclick="reprintVoucher('${encoded}', 'DEBT')" title="In phiếu trả hàng">CN</button>
+          <button class="btn btn-outline btn-sm ord-sec" onclick="showVoucherEditHistory('${code}')" title="Lịch sử chỉnh sửa">Lịch sử</button></td>
+      </tr>`;
+  }
   // v333: Xuất Excel danh mục đơn hàng — bố cục như báo giá: sheet "Tổng hợp" + MỖI ĐƠN HÀNG (của từng cửa hàng) 1 sheet riêng.
   // Đơn xuất nội bộ: sheet chỉ có phần doanh thu (SL x giá bán lẻ), không có cột giá bán / công nợ.
   function ordIsInternal(v) {
@@ -18532,7 +18575,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const pend = isSavedPending(v);
 
     ws.mergeCells(`A1:${L}1`);
-    ws.getCell("A1").value = internal ? "PHIẾU XUẤT NỘI BỘ — BẢNG KÊ DOANH THU" : "PHIẾU XUẤT KHO";
+    ws.getCell("A1").value = v._isReturn ? "PHIẾU NHẬP HÀNG TRẢ LẠI" : internal ? "PHIẾU XUẤT NỘI BỘ — BẢNG KÊ DOANH THU" : "PHIẾU XUẤT KHO";
     ws.getCell("A1").font = { bold: true, size: 16 };
     ws.getCell("A1").alignment = { horizontal: "center" };
     // v335: Ngày lập = ô ngày thật dd/mm/yyyy (bỏ giờ); bỏ dòng Tình trạng; "Người lập" đổi thành "Số Thùng: ........ Thùng"
@@ -18617,7 +18660,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     tot.getCell(4).alignment = { horizontal: "center" };
     r += 2;
 
-    const sumRows = internal ? [["Doanh thu:", rev]] : [["Doanh thu:", rev], ["Giảm giá:", disc], ["TỔNG TIỀN (CÔNG NỢ):", grand]];
+    const sumRows = internal ? [["Doanh thu:", rev]] : [["Doanh thu:", rev], ["Giảm giá:", disc], [v._isReturn ? "TỔNG TRỪ CÔNG NỢ:" : "TỔNG TIỀN (CÔNG NỢ):", grand]];
     sumRows.forEach(([lbl, val], k) => {
       const row = ws.getRow(r + k);
       ws.mergeCells(r + k, internal ? 4 : 5, r + k, ncol - 1);
@@ -18691,14 +18734,14 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         return nm;
       };
 
-      let r = 5, nSale = 0, nInt = 0, sRev = 0, sDisc = 0, sGrand = 0, iRev = 0;
+      let r = 5, nSale = 0, nInt = 0, sRev = 0, sDisc = 0, sGrand = 0, iRev = 0, nRet = 0, tRev = 0, tDisc = 0, tGrand = 0;
       rows.forEach((v, i) => {
         const nm = sheetNameOf(v.partner_name || "Khách lẻ");
         const st = ordFillSheet(wb, nm, v);
-        if (st.internal) { nInt++; iRev += st.rev; } else { nSale++; sRev += st.rev; sDisc += st.disc; sGrand += st.grand; }
+        if (v._isReturn) { nRet++; tRev += st.rev; tDisc += st.disc; tGrand += st.grand; } else if (st.internal) { nInt++; iRev += st.rev; } else { nSale++; sRev += st.rev; sDisc += st.disc; sGrand += st.grand; }
         const pend = isSavedPending(v);
         const row = sum.getRow(r++);
-        row.values = [i + 1, cleanCode(v.voucher_code), fmtDate(v.created_at), v.partner_name || "Khách lẻ", v.partner_phone || "", st.internal ? "Xuất nội bộ" : "Bán hàng", st.nItems, st.totQty, st.rev, st.internal ? "" : st.disc, st.internal ? "" : st.grand, pend ? "Đã lưu" : "Đã chuyển hàng", v.note || ""];
+        row.values = [i + 1, cleanCode(v.voucher_code), fmtDate(v.created_at), v.partner_name || "Khách lẻ", v.partner_phone || "", v._isReturn ? "Khách trả lại" : st.internal ? "Xuất nội bộ" : "Bán hàng", st.nItems, st.totQty, v._isReturn ? -st.rev : st.rev, st.internal ? "" : v._isReturn ? -st.disc : st.disc, st.internal ? "" : v._isReturn ? -st.grand : st.grand, v._isReturn ? "Trả hàng" : pend ? "Đã lưu" : "Đã chuyển hàng", v.note || ""];
         row.getCell(2).value = { text: cleanCode(v.voucher_code), hyperlink: `#'${nm}'!A1` };
         row.getCell(2).font = { bold: true, color: { argb: "FF1D4ED8" }, underline: true };
         row.eachCell({ includeEmpty: true }, (c, col) => {
@@ -18708,7 +18751,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           if ([1, 2, 3, 6, 7, 8, 12].includes(col)) c.alignment = { horizontal: "center" };
         });
         row.getCell(11).font = { bold: true };
-        row.getCell(12).font = { bold: true, color: { argb: pend ? "FFB45309" : "FF15803D" } };
+        row.getCell(12).font = { bold: true, color: { argb: v._isReturn ? "FFB91C1C" : pend ? "FFB45309" : "FF15803D" } };
       });
       const lastData = r - 1;
       const totLine = (label, rev, disc, grand, red) => {
@@ -18727,6 +18770,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
       };
       if (nSale) totLine(`TỔNG CỘNG (${nSale} đơn bán hàng):`, sRev, sDisc, sGrand, true);
       if (nInt) totLine(`Xuất nội bộ (${nInt} đơn) — chỉ có doanh thu:`, iRev, "", "", false);
+      if (nRet) totLine(`Hàng trả lại NHTL (${nRet} phiếu):`, -tRev, -tDisc, -tGrand, true);
       sum.autoFilter = { from: { row: 4, column: 1 }, to: { row: lastData, column: NC } };
 
       const buf = await xlPolish(wb).xlsx.writeBuffer();
@@ -27350,7 +27394,7 @@ document.addEventListener("click", function (e) {
             col += td.colSpan;
           });
         });
-        if (name === "SL" && !/BÁO GIÁ/.test(sheet.querySelector(".p-title")?.textContent || "")) w *= 2; // cột SL rộng gấp đôi (phiếu xuất, công nợ, soạn hàng)
+        if (name === "SL" && !/BÁO GIÁ/.test(sheet.querySelector(".p-title")?.textContent || "")) w = Math.max(w, Math.min(w * 2, 72)); // cột SL rộng gấp đôi, tối đa 72px để không ép cột Tên (phiếu xuất, công nợ, soạn hàng)
         th.style.width = w + "px";
       });
     };
@@ -27358,7 +27402,7 @@ document.addEventListener("click", function (e) {
     for (let step = 0; step < 7; step++) {
       apply();
       // Chỉ A5 dọc (giấy hẹp nhất) mới được thu chữ để giữ mỗi mã 1 dòng; các khổ khác giữ nguyên cỡ
-      if (!sheet.classList.contains("portrait")) return;
+      // khổ nào cũng thu chữ khi số tiền lớn ép cột Tên phụ tùng quá hẹp
       const used = ths.filter(th => th.dataset.w0).reduce((sum, th) => sum + parseFloat(th.style.width), 0);
       if (t.offsetWidth - used >= 110 * free || step === 6) return;
       t.querySelectorAll("tbody td").forEach(td => {
