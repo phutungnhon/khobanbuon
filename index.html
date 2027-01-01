@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KHO PT SỈ NHƠN - Ver 395</title>
+  <title>KHO PT SỈ NHƠN - Ver 397</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMxZTFlMjAiLz48cG9seWdvbiBmaWxsPSIjZjAzYTNhIiBwb2ludHM9IjE0LDE0IDI2LDE0IDM5LDM4IDM5LDE0IDUwLDE0IDUwLDUwIDM4LDUwIDI1LDI2IDI1LDUwIDE0LDUwIi8+PC9zdmc+" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2518,7 +2518,7 @@
     <div class="a1-tabstrip no-print" id="a1TabStrip"></div>
     <div class="a1-breadcrumb-bar">
       <div class="a1-breadcrumb">
-        <span>KHO PT SỈ NHƠN - Ver 395</span>
+        <span>KHO PT SỈ NHƠN - Ver 397</span>
         <span>/</span>
         <span class="cur" id="a1BreadcrumbCur">Lập Phiếu Xuất Kho</span>
       </div>
@@ -4445,6 +4445,17 @@
             <div style="font-size:12.5px; color:#1e40af;">Chọn ngày chốt và file Excel đếm kho. Tồn cuối ngày đó sẽ đúng bằng file, các ngày sau tự tính tiếp theo phiếu.</div>
           </div>
           <button class="btn btn-primary" id="btnOpenResetStockPopup" onclick="confirmOpenResetStockPopup()">📦 Cập nhật lại tồn kho</button>
+        </div>
+        <div style="border:1px solid #ddd6fe; background:#f5f3ff; border-radius:12px; padding:14px 16px;">
+          <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
+            <div style="min-width:240px; flex:1;">
+              <div style="font-weight:800; color:#5b21b6;">📍 Cập nhật mã & vị trí toàn kho (giữ nguyên số lượng)</div>
+              <div style="font-size:12.5px; color:#6d28d9;">File Excel gồm MÃ PHỤ TÙNG | VỊ TRÍ. Bấm "Xem trước" để kiểm tra, chưa ghi gì cho đến khi bấm "Áp dụng".</div>
+            </div>
+            <input type="file" id="binOnlyFile" accept=".xlsx,.xls,.csv" onchange="resetBinOnlyPreview()" style="max-width:260px;" />
+            <button class="btn btn-primary" id="btnBinOnlyPreview" onclick="previewBinOnlyUpdate()">🔍 Xem trước</button>
+          </div>
+          <div id="binOnlyPreview" style="display:none; margin-top:10px; font-size:13.5px; line-height:1.7;"></div>
         </div>
         <div style="border:1px solid #bbf7d0; background:#f0fdf4; border-radius:12px; padding:14px 16px; display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
           <div style="min-width:240px; flex:1;">
@@ -15489,7 +15500,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
   let invFilteredRows = [];
 
   async function confirmOpenResetStockPopup() {
-    if (!await uiConfirm("⚠ Bạn có chắc chắn muốn CẬP NHẬT LẠI TỒN KHO?\n\nThao tác này sẽ chốt lại tồn kho theo file Excel và ghi đè các mốc chốt tồn cũ.", "Cảnh báo", false)) return;
+    if (!await uiConfirm("⚠ Bạn có chắc chắn muốn CẬP NHẬT LẠI TỒN KHO?\n\nThao tác này sẽ chốt lại tồn kho theo file Excel và thay mốc chốt cũ của đúng ngày đó (mốc các ngày khác giữ nguyên).", "Cảnh báo", false)) return;
     openResetStockFromExcelPopup();
   }
 
@@ -24799,6 +24810,129 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     if (m) m.style.display = "none";
   }
 
+  // v396: cập nhật mã & vị trí toàn kho, KHÔNG đổi số lượng
+  let _binOnlyPlan = null;
+  function resetBinOnlyPreview() {
+    _binOnlyPlan = null;
+    const el = document.getElementById("binOnlyPreview");
+    if (el) { el.style.display = "none"; el.innerHTML = ""; }
+  }
+  const _binKey = c => String(c || "").replace(/^'+/, "").replace(/[\s-]+/g, "").toUpperCase();
+
+  async function fetchInventoryAllForBin() {
+    let all = [];
+    for (let off = 0; ; off += 1000) {
+      const { data, error } = await sb.from("inventory").select("*").order("part_code").range(off, off + 999);
+      if (error) throw new Error(error.message);
+      all = all.concat(data || []);
+      if (!data || data.length < 1000) return all;
+    }
+  }
+
+  async function previewBinOnlyUpdate() {
+    if (!sb) return showToast("Chưa kết nối Supabase!", true);
+    const file = document.getElementById("binOnlyFile")?.files?.[0];
+    if (!file) return showToast("Vui lòng chọn file Excel!", true);
+    resetBinOnlyPreview();
+    showUpdatingOverlay(true, "⏳ Đang đọc file và so với tồn kho...");
+    try {
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+      const norm = c => String(c || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+      let start = -1, colCode = 0, colBin = 1;
+      for (let r = 0; r < Math.min(8, rows.length); r++) {
+        const cells = (rows[r] || []).map(norm);
+        const c = cells.findIndex(x => x.includes("ma phu tung") || x === "ma" || x === "part_code" || x === "parts");
+        const b = cells.findIndex(x => x.includes("vi tri") || x === "bin" || x === "ke" || x.includes("location"));
+        if (c !== -1 && b !== -1) { start = r + 1; colCode = c; colBin = b; break; }
+      }
+      if (start < 0) throw new Error("File cần có dòng tiêu đề gồm MÃ PHỤ TÙNG và VỊ TRÍ.");
+      const fileMap = new Map();
+      for (let r = start; r < rows.length; r++) {
+        const code = String(rows[r]?.[colCode] || "").replace(/^'+/, "").trim().toUpperCase();
+        if (!code) continue;
+        const bin = String(rows[r]?.[colBin] ?? "").trim();
+        const k = _binKey(code);
+        if (!fileMap.has(k)) fileMap.set(k, { code, bin });
+        else if (bin) fileMap.get(k).bin = bin;
+      }
+      if (!fileMap.size) throw new Error("Không có mã hợp lệ trong file.");
+      const inv = await fetchInventoryAllForBin();
+      const dbKeys = new Set(), updates = [], adds = [], zeros = [], keeps = [];
+      for (const row of inv) {
+        const k = _binKey(row.part_code);
+        dbKeys.add(k);
+        const f = fileMap.get(k);
+        if (f) { if (f.bin && f.bin !== String(row.bin_location || "").trim()) updates.push({ part_code: row.part_code, bin_location: f.bin }); }
+        else if (Number(row.qty_on_hand || 0) === 0) zeros.push(row.part_code);
+        else keeps.push(row);
+      }
+      for (const [k, f] of fileMap) if (!dbKeys.has(k)) adds.push({ part_code: f.code, bin_location: f.bin });
+      _binOnlyPlan = { inv, updates, adds, zeros, keeps };
+
+      const sample = list => list.slice(0, 15).map(escapeHtml).join(", ") + (list.length > 15 ? ` … (+${list.length - 15})` : "");
+      const el = document.getElementById("binOnlyPreview");
+      el.innerHTML = `
+        <div><b>${fmtNum(updates.length)}</b> mã đổi vị trí</div>
+        <div><b>${fmtNum(adds.length)}</b> mã mới (thêm với tồn = 0): ${sample(adds.map(a => a.part_code))}</div>
+        <label style="display:flex; flex-direction:row; align-items:center; gap:8px; margin:0; color:#b91c1c; cursor:pointer;">
+          <input type="checkbox" id="binOnlyDelZero" style="width:18px !important; height:18px !important; min-height:0 !important; flex:0 0 18px;" />
+          <span>Xóa <b>${fmtNum(zeros.length)}</b> mã tồn = 0 không có trong file: ${sample(zeros)}</span></label>
+        <div><b>${fmtNum(keeps.length)}</b> mã còn tồn nhưng không có trong file (giữ nguyên): ${sample(keeps.map(r => r.part_code))}</div>
+        <button class="btn btn-primary" id="btnBinOnlyApply" onclick="applyBinOnlyUpdate()" style="margin-top:6px;">✓ Áp dụng</button>`;
+      el.style.display = "block";
+    } catch (err) {
+      showToast("Lỗi đọc file: " + err.message, true);
+    } finally {
+      showUpdatingOverlay(false);
+    }
+  }
+
+  async function applyBinOnlyUpdate() {
+    const plan = _binOnlyPlan;
+    if (!plan) return;
+    const del = document.getElementById("binOnlyDelZero")?.checked ? plan.zeros : [];
+    if (!plan.updates.length && !plan.adds.length && !del.length) return showToast("Không có gì thay đổi.", true);
+    if (!await uiConfirm(`Đổi vị trí ${plan.updates.length} mã, thêm ${plan.adds.length} mã, XÓA ${del.length} mã tồn 0.\nSố lượng tồn không thay đổi. File sao lưu sẽ được tải về trước khi ghi.`, "Cảnh báo", false)) return;
+    const btn = document.getElementById("btnBinOnlyApply"); if (btn) btn.disabled = true;
+    showUpdatingOverlay(true, "⏳ Đang sao lưu và cập nhật mã & vị trí...");
+    try {
+      const bk = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(bk, XLSX.utils.json_to_sheet(plan.inv), "TonKho");
+      XLSX.writeFile(bk, `SaoLuu_TonKho_${toInputDate(new Date())}_${Date.now()}.xlsx`);
+      const now = new Date().toISOString();
+      const groups = [
+        plan.updates.map(o => ({ ...o, updated_at: now })),
+        plan.adds.filter(o => o.bin_location).map(o => ({ ...o, qty_on_hand: 0, updated_at: now })),
+        plan.adds.filter(o => !o.bin_location).map(o => ({ part_code: o.part_code, qty_on_hand: 0, updated_at: now }))
+      ];
+      for (const g of groups) for (let i = 0; i < g.length; i += 300) {
+        const { error } = await sb.from("inventory").upsert(g.slice(i, i + 300), { onConflict: "part_code" });
+        if (error) throw new Error(error.message);
+      }
+      let removed = 0;
+      for (let i = 0; i < del.length; i += 200) {
+        // chỉ xóa nếu tại thời điểm ghi tồn vẫn bằng 0
+        const { data, error } = await sb.from("inventory").delete().in("part_code", del.slice(i, i + 200)).eq("qty_on_hand", 0).select("part_code");
+        if (error) throw new Error(error.message);
+        removed += (data || []).length;
+      }
+      partsCacheMap.clear();
+      if (typeof window._invFullMetaCache !== "undefined") window._invFullMetaCache.clear();
+      if (typeof window._nxtPmMetaCache !== "undefined") window._nxtPmMetaCache.clear();
+      logAuditEvent("UPDATE_BIN_EXCEL", `Cập nhật vị trí từ Excel: đổi ${plan.updates.length}, thêm ${plan.adds.length}, xóa ${removed} mã tồn 0`);
+      resetBinOnlyPreview();
+      document.getElementById("binOnlyFile").value = "";
+      await reloadInventoryIfShown();
+      showToast(`✔ Đổi vị trí ${plan.updates.length} mã, thêm ${plan.adds.length}, xóa ${removed}${removed < del.length ? ` (còn ${del.length - removed} mã không xóa được)` : ""}.`, removed < del.length);
+    } catch (err) {
+      showToast("Lỗi cập nhật vị trí: " + err.message + " — có thể đã ghi một phần, hãy Xem trước lại.", true);
+    } finally {
+      if (btn) btn.disabled = false;
+      showUpdatingOverlay(false);
+    }
+  }
+
   async function submitResetStockFromExcelPopup() {
     if (!sb) return showToast("Chưa kết nối Supabase!", true);
     syncDdMmYyyyFromIso("resetStockDateIso", "resetStockDateDisp");
@@ -24812,7 +24946,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
     const dispDate = chosenDateIso.split("-").reverse().join("/");
     const btn = document.getElementById("btnConfirmResetStockExcel");
     if (btn) btn.disabled = true;
-    showUpdatingOverlay(true, `⏳ Đang xóa tồn kho cũ & cập nhật tồn kho mới ngày ${dispDate} theo file Excel...`);
+    showUpdatingOverlay(true, `⏳ Đang cập nhật tồn kho ngày ${dispDate} theo file Excel...`);
 
     try {
       const buf = await file.arrayBuffer();
@@ -24896,10 +25030,10 @@ Hiện tại: ${fmtNum(curVal)} đ`,
         if (clrErr) throw new Error(clrErr.message);
       }
 
-      // 2. Xóa toàn bộ mốc chốt tồn SET- & TONDAU* cũ để không tính các cập nhật tồn kho cũ nữa, chỉ giữ mốc mới nhất từ file Excel này
-      const { error: delSetErr } = await sb.from("stock_ledger").delete().ilike("ref_doc_code", "SET-%");
-      if (delSetErr) throw new Error("Không xóa được mốc chốt cũ: " + delSetErr.message);
-      await sb.from("stock_ledger").delete().ilike("ref_doc_code", "TONDAU%");
+      // 2. v397: chỉ thay mốc của ĐÚNG ngày đang chốt; mốc các ngày khác giữ nguyên để số liệu kỳ khác không đổi
+      const { error: delSetErr } = await sb.from("stock_ledger").delete().eq("ref_doc_code", snapCode);
+      if (delSetErr) throw new Error("Không xóa được mốc chốt cũ cùng ngày: " + delSetErr.message);
+      await sb.from("stock_ledger").delete().ilike("ref_doc_code", `TONDAU%${chosenDateIso.replace(/-/g, "")}%`);
       const excelCodeSet = new Set(items.map(it => it.part_code));
       const zeroOutOldCodes = existingCodes.filter(c => c && !excelCodeSet.has(c));
       const ledgerRows = [
@@ -24909,7 +25043,7 @@ Hiện tại: ${fmtNum(curVal)} đ`,
           qty_change: it.qty_on_hand,
           unit_price: 0,
           ref_doc_code: snapCode,
-          note: `Xóa tồn cũ & cập nhật tồn mới ngày ${dispDate} theo file Excel`,
+          note: `Chốt tồn ngày ${dispDate} theo file Excel`,
           created_by: getActorName(),
           created_at: endOfDayIso
         })),
